@@ -262,7 +262,7 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
         <button onClick={handleScan} disabled={loading || autoFilling} className="mt-6 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
           {loading ? "Numérisation en cours…" : autoFilling ? "Numérisation en cours…" : hasResult ? "Re-vérifier et relancer le scoring complet" : "Vérifier et valider — lancer le scoring complet"}
         </button>
-        <p className="mt-2 text-center text-xs text-zinc-500">Le scan s'est lancé automatiquement à l'upload. Répondez aux questions complémentaires pour un scan dynamique et complet, puis re-validez. Aucun email demandé — analyse gratuite.</p>
+        <p className="mt-2 text-center text-xs text-zinc-500">Le scan s'est lancé automatiquement à l'upload. Cochez vos réponses puis cliquez « Re-vérifier » pour mettre à jour le score. Aucun email demandé — analyse gratuite.</p>
       </div>
 
       {hasResult && (

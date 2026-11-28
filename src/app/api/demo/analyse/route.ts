@@ -9,7 +9,7 @@ import {
 import { extrairePv, extrairePvLocal, getOcrProvider, normaliserPv } from "@/lib/ocr";
 import { consommerCreneau } from "@/lib/rate-limit";
 import { formaterLettreOfficielle, lireDocType } from "@/lib/envoi";
-import { questionsPour } from "@/lib/questions";
+import { lireReponses, questionsPour } from "@/lib/questions";
 import { lireCategorie, typeInfractionPourCategorie } from "@/lib/doc-v2";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 
@@ -188,10 +188,10 @@ export async function POST(req: Request) {
       const v = String(form.get(k) ?? "").trim();
       if (v) (data as Record<string, unknown>)[k] = v;
     }
-    // Questions complémentaires dynamiques (scan complet) — booléens
-    for (const k of ["paiementDejaFait", "vehiculeCede", "vehiculeVole", "conducteurDifferent", "plaqueIncorrecte"] as const) {
-      if (String(form.get(k) ?? "") === "on") (data as Record<string, unknown>)[k] = true;
-    }
+    // Questions complémentaires ciblées + héritées : lecture via le registre
+    // (lireReponses capte toutes les cases cochées du questionnaire selon la
+    // nature du document, y compris les nouvelles — plus de liste figée).
+    data = { ...data, ...lireReponses(form) };
     if (String(form.get("travaux_présents") ?? "") === "true") (data as Record<string, unknown>).travaux_présents = true;
     if (String(form.get("conditions_meteo") ?? "").trim()) (data as Record<string, unknown>).conditions_meteo = String(form.get("conditions_meteo") ?? "").trim();
     if (String(form.get("adresseIncorrecte") ?? "") === "on") (data as Record<string, unknown>).adresseIncorrecte = true;
