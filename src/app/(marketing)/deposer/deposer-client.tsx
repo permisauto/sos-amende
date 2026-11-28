@@ -5,10 +5,12 @@ import Link from "next/link";
 import { compresserImage } from "@/lib/compress-image";
 import { PvSurligne } from "@/components/pv-surligne";
 import { lireCategorie, typeInfractionPourCategorie } from "@/lib/doc-v2";
+import type { GroupeQuestions } from "@/lib/questions";
+import { QuestionsSupplementaires } from "@/components/questions-supplementaires";
 
 type Resultat = { titreFaille: string | null; articleLoi: string | null; score: number; proposition: boolean };
 type Preuves = { radar: { checked: boolean; found: boolean; expired: boolean | null; preuveUrl: string | null }; meteo: { checked: boolean; value: string | null; source: string | null }; travaux: { checked: boolean; value: boolean | null }; dureeMs: number };
-type Reponse = { scoreGlobal?: number; resultats?: Resultat[]; data?: Record<string, unknown>; texte?: string; erreur?: string; preuves?: Preuves };
+type Reponse = { scoreGlobal?: number; resultats?: Resultat[]; data?: Record<string, unknown>; texte?: string; erreur?: string; preuves?: Preuves; types?: string; groupes?: GroupeQuestions[] };
 
 export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPENSION" }) {
   const [type, setType] = useState<"AMENDE" | "SUSPENSION">(initialType);
@@ -20,6 +22,7 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
   const [loading, setLoading] = useState(false);
   const [autoFilling, setAutoFilling] = useState(false);
   const [reponse, setReponse] = useState<Reponse | null>(null);
+  const [reponses, setReponses] = useState<Record<string, boolean | string>>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleFileChange(f: File | null) {
@@ -95,6 +98,11 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
       if (complement.travaux) fd.set("travaux_présents", "true");
       if (complement.meteoPluie) fd.set("conditions_meteo", "Pluie");
       if (complement.adresseIncorrecte) fd.set("adresseIncorrecte", "on");
+      // Réponses du questionnaire ciblé (selon la nature du document).
+      for (const [cle, valeur] of Object.entries(reponses)) {
+        if (typeof valeur === "boolean" && valeur) fd.set(cle, "on");
+        else if (typeof valeur === "string" && valeur) fd.set(cle, valeur);
+      }
       // Réutilise l'API démo (scan réel si fichier fourni, sans stockage)
       const res = await fetch("/api/demo/analyse", { method: "POST", body: fd });
       const body = (await res.json()) as Reponse;
@@ -197,6 +205,18 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
             <pre className="mt-2 max-h-[70vh] overflow-auto whitespace-pre-wrap rounded-xl bg-white p-3 text-xs leading-relaxed text-zinc-700">
               <PvSurligne texte={reponse.texte} valeurs={(reponse.data ?? {})} />
             </pre>
+          </div>
+        )}
+
+        {reponse?.groupes && reponse.groupes.length > 0 && (
+          <div className="mt-4">
+            <QuestionsSupplementaires
+              groupes={reponse.groupes}
+              prefill={reponses}
+              onToggle={(cle, valeur) =>
+                setReponses((prev) => ({ ...prev, [cle]: valeur }))
+              }
+            />
           </div>
         )}
 

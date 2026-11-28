@@ -8,7 +8,9 @@ import {
 } from "@/lib/moteur";
 import { extrairePv, extrairePvLocal, getOcrProvider, normaliserPv } from "@/lib/ocr";
 import { consommerCreneau } from "@/lib/rate-limit";
-import { formaterLettreOfficielle } from "@/lib/envoi";
+import { formaterLettreOfficielle, lireDocType } from "@/lib/envoi";
+import { questionsPour } from "@/lib/questions";
+import { lireCategorie, typeInfractionPourCategorie } from "@/lib/doc-v2";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 
 /**
@@ -363,6 +365,23 @@ export async function POST(req: Request) {
         })
       : null;
 
+    // Correction auto du type d'après la catégorie OCR (même règle que
+    // l'espace client) : une lettre 48 / un arrêté -> SUSPENSION même si le
+    // client a choisi « Amende » — permet d'afficher les bonnes questions.
+    const deriveType = typeInfractionPourCategorie(
+      lireCategorie((data as Record<string, unknown>).categorie as string | undefined),
+    );
+    const typeQuestionnaire = deriveType ?? type;
+
+    // Questions complémentaires ciblées, remontées au client pour un affichage
+    // « selon la nature » dès le pré-remplissage (pas de questions dynamiques
+    // veille sur la page publique).
+    const groupes = questionsPour({
+      type: typeQuestionnaire,
+      texte: texte ?? "",
+      docType: lireDocType((data as Record<string, unknown>).docType),
+    });
+
     return new Response(
       JSON.stringify({
         simulation: true,
@@ -370,6 +389,8 @@ export async function POST(req: Request) {
           "Simulation de démonstration : le scan détecte des failles par règles automatiques et génère une lettre de recours à partir du template de la faille retenue. Les propositions « à valider » ne sont pas encore retenues par la base juridique. Ce résultat ne constitue pas un avis juridique et reste soumis à la validation d'un juriste.",
         texte,
         data,
+        type: typeQuestionnaire,
+        groupes,
         scoreGlobal,
         simule,
         lettre,
