@@ -32,18 +32,20 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/stripe", () => ({
   getStripe: vi.fn(),
   getStripeWebhookSecret: vi.fn(),
+  getStripeConfigError: vi.fn(),
 }));
 
 vi.mock("@/lib/notifications", () => ({
   notifierPaiementCarte: vi.fn(),
 }));
 
-import { getStripe, getStripeWebhookSecret } from "@/lib/stripe";
+import { getStripe, getStripeWebhookSecret, getStripeConfigError } from "@/lib/stripe";
 import { notifierPaiementCarte } from "@/lib/notifications";
 import { POST } from "./route";
 
 const mockGetStripe = getStripe as ReturnType<typeof vi.fn>;
 const mockGetSecret = getStripeWebhookSecret as ReturnType<typeof vi.fn>;
+const mockGetConfigError = getStripeConfigError as ReturnType<typeof vi.fn>;
 const mockNotifierCarte = notifierPaiementCarte as ReturnType<typeof vi.fn>;
 const constructEvent = vi.fn();
 
@@ -63,6 +65,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockGetSecret.mockReturnValue("whsec_test");
   mockGetStripe.mockReturnValue({ webhooks: { constructEvent } });
+  mockGetConfigError.mockReturnValue("STRIPE_WEBHOOK_SECRET_TEST manquante");
   mockNotifierCarte.mockResolvedValue(false);
   m.topTransaction.mockImplementation(async (fn: (t: typeof tx) => unknown) => fn(tx));
   m.txPaymentUpdateMany.mockResolvedValue({ count: 0 });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { getStripe, getStripeWebhookSecret } from "@/lib/stripe";
+import { getStripe, getStripeWebhookSecret, getStripeConfigError } from "@/lib/stripe";
 import { notifierPaiementCarte } from "@/lib/notifications";
 import { marquerDossierPaye } from "@/lib/paiements";
 
@@ -39,6 +39,7 @@ export async function POST(req: Request) {
   const stripe = getStripe();
   const secret = getStripeWebhookSecret();
   if (!stripe || !secret) {
+    console.error(`Stripe config incomplète : ${getStripeConfigError()}`);
     return NextResponse.json(
       { error: "Paiement par carte non configuré." },
       { status: 503 },

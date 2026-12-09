@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, getStripeConfigError } from "@/lib/stripe";
 import { prixDossier, kindPaiementAmende } from "@/lib/tarifs";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
 
@@ -57,6 +57,7 @@ export async function POST(req: Request) {
 
   const stripe = getStripe();
   if (!stripe) {
+    console.error(`Stripe config incomplète : ${getStripeConfigError()}`);
     return NextResponse.json(
       { error: "Le paiement par carte est momentanément indisponible." },
       { status: 503 },

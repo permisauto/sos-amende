@@ -13,11 +13,12 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/stripe", () => ({
   getStripe: vi.fn(),
+  getStripeConfigError: vi.fn(),
 }));
 
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, getStripeConfigError } from "@/lib/stripe";
 import { POST } from "./route";
 
 const mockRequireUser = requireUser as ReturnType<typeof vi.fn>;
@@ -26,6 +27,7 @@ const mockPrisma = prisma as unknown as {
   payment: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 };
 const mockGetStripe = getStripe as ReturnType<typeof vi.fn>;
+const mockGetStripeConfigError = getStripeConfigError as ReturnType<typeof vi.fn>;
 
 function requete(body: unknown): Request {
   return new Request("http://localhost/api/paiement/stripe/checkout", {
@@ -50,6 +52,7 @@ beforeEach(() => {
     checkout: { sessions: { create: createSession } },
     webhooks: {},
   });
+  mockGetStripeConfigError.mockReturnValue("STRIPE_SECRET_KEY_TEST manquante");
   createSession.mockResolvedValue({
     id: "cs_1",
     url: "https://checkout.stripe.com/pay/cs_1",
