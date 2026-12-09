@@ -113,11 +113,12 @@ export default function CgvPage() {
         réception par courrier électronique, à l&apos;adresse indiquée par le Client.
       </p>
       <p>
-        Le paiement s&apos;effectue par virement bancaire. Les coordonnées du compte
-        bénéficiaire (RIB) sont communiquées au Client au moment de la
-        finalisation du Dossier ; le Client effectue lui-même le virement depuis
-        son établissement bancaire. Le paiement par carte bancaire est en cours
-        de déploiement et sera proposé ultérieurement.
+        Le paiement s&apos;effectue au choix du Client : par carte bancaire
+        (paiement sécurisé géré par le prestataire Stripe — aucune donnée de
+        carte n&apos;est traitée ni conservée par SOS Amende) ou par virement
+        bancaire. Pour le virement, les coordonnées du compte bénéficiaire (RIB)
+        sont communiquées au Client au moment de la finalisation du Dossier ; le
+        Client effectue lui-même le virement depuis son établissement bancaire.
       </p>
       <p>
         Le crédit acheté est porté au compte du Client et consommé à l&apos;ouverture

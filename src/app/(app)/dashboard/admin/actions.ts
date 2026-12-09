@@ -23,6 +23,7 @@ import {
 import { synchroniserSourceLiee } from "@/lib/veille-ingestion";
 import { invalidateQuestionsDynamiquesCache } from "@/lib/questions-dyn";
 import { invaliderCacheVeille } from "@/lib/veille-cache";
+import { marquerDossierPaye } from "@/lib/paiements";
 
 export type FailleState =
   | {
@@ -631,46 +632,22 @@ export async function validerVirement(
     });
     if (verrou.count === 0) return true;
 
-    if (payment.dossierId) {
-      const dossierLie = await tx.dossier.findUnique({
-        where: { id: payment.dossierId },
-        select: { id: true, statut: true },
-      });
-      if (dossierLie && dossierLie.statut === "EN_ATTENTE_PAIEMENT") {
-        dossierEnValidation = dossierLie.id;
-        const estContentieux = payment.kind === "CONTENTIEUX";
-        await tx.dossier.update({
-          where: { id: dossierLie.id },
-          // Le client a réellement payé (virement validé) : on marque le débit
-          // pour qu'un rejet ultérieur rende bien le crédit (rejeterDossier).
-          // Un contentieux est payé 149 € : aucun crédit n'est débité — le
-          // remboursement éventuel est manuel et tracé (`REFUND_DUE`).
-          data: {
-            statut: "PAYE",
-            ...(estContentieux ? {} : { creditDebite: true }),
-          },
-        });
-        await tx.dossierEvent.create({
-          data: {
-            dossierId: dossierLie.id,
-            type: "EN_ATTENTE",
-            detail: estContentieux
-              ? "Paiement contentieux validé (149 €) — dossier payé, en attente de prise en charge"
-              : "Paiement validé — dossier payé, en attente de prise en charge par le juriste",
-          },
-        });
-        return false;
-      }
-    }
+    dossierEnValidation = await marquerDossierPaye(tx, {
+      dossierId: payment.dossierId,
+      kind: payment.kind,
+    });
 
-    // Contentieux : le paiement est consommé par le dossier, jamais converti en
-    // crédit (39 € ≠ 149 €). On ne crédite donc pas le compte.
+    // Contentieux (149 €) : le paiement est consommé par le dossier, jamais
+    // converti en crédit (39 € ≠ 149 €). On ne crédite donc pas le compte.
     if (payment.kind === "CONTENTIEUX") return false;
 
-    await tx.user.update({
-      where: { id: payment.userId },
-      data: { credits: { increment: 1 } },
-    });
+    // Top-up générique (aucun dossier en attente de paiement) : crédit +1.
+    if (!dossierEnValidation) {
+      await tx.user.update({
+        where: { id: payment.userId },
+        data: { credits: { increment: 1 } },
+      });
+    }
     return false;
   });
   if (dejaValide) {

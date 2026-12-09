@@ -107,7 +107,8 @@ export default function PricingPage() {
 
       <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
         <p>
-          <strong>Paiement</strong> : par virement bancaire.{" "}
+          <strong>Paiement</strong> : par carte bancaire (paiement sécurisé
+          Stripe, immédiat) ou par virement bancaire.{" "}
           <strong>Droit de rétractation</strong> : 14 jours (le service étant
           exécuté immédiatement, vous renoncez à ce droit en cochant la case
           prévue au moment du paiement).{" "}

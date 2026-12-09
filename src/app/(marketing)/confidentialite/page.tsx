@@ -24,9 +24,10 @@ export default function ConfidentialitePage() {
         numéro de téléphone (facultatif), le contenu de l'avis de contravention ou
         de la décision transmis (numéro de PV, plaque d'immatriculation, date,
         montant), les pièces jointes versées au Dossier, ainsi que la preuve de
-        virement téléversée lors du paiement (conservée 10 ans au titre des
-        obligations comptables — aucune donnée de carte bancaire n'est traitée ni
-        conservée, le paiement se fait par virement).
+        virement téléversée lors d&apos;un paiement par virement (conservée 10 ans au
+        titre des obligations comptables). Aucune donnée de carte bancaire
+        n&apos;est traitée ni conservée par SOS Amende : le paiement par carte est
+        intégralement géré par le prestataire Stripe.
       </p>
       <p>
         Ces données revêtent un caractère sensible et font l'objet de mesures de
@@ -90,7 +91,7 @@ export default function ConfidentialitePage() {
         <li>Veille juridique (Journal officiel uniquement, données publiques,
           aucune donnée personnelle) : Groq (analyse de texte sur données
           publiques) ;</li>
-        <li>Paiement par carte bancaire : Stripe (à venir).</li>
+        <li>Paiement par carte bancaire : Stripe.</li>
       </ul>
       <p>
         Conformément au RGPD, ces sous-traitants font l'objet d'accords encadrant

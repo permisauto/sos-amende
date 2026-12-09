@@ -45,7 +45,7 @@ const SECTIONS: { titre: string; faqs: Faq[] }[] = [
       {
         question: "Comment je paie ?",
         reponse:
-          "Par virement bancaire. Les coordonnées du compte bénéficiaire (RIB) vous sont communiquées lors de la finalisation de votre dossier ; vous effectuez le virement depuis votre établissement bancaire. Le paiement par carte bancaire est en cours de déploiement.",
+          "Par carte bancaire (paiement sécurisé Stripe, immédiat) ou par virement bancaire. Pour le virement, les coordonnées du compte bénéficiaire (RIB) vous sont communiquées lors de la finalisation de votre dossier ; vous effectuez le virement depuis votre établissement bancaire.",
       },
       {
         question: "Le scan et l'analyse sont-ils gratuits ?",

@@ -224,6 +224,11 @@ export default async function FicheClientPaiementPage(props: {
                               LRAR +{PRIX_OPTION_LRAR}&nbsp;€
                             </span>
                           )}
+                          {p.mode === "CARTE" && (
+                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-800">
+                              Carte (Stripe)
+                            </span>
+                          )}
                           {p.renonciationRetractationLe && (
                             <span
                               className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800"
@@ -259,8 +264,10 @@ export default async function FicheClientPaiementPage(props: {
                       <td className="px-4 py-3 align-top text-xs text-zinc-600">
                         {p.status === "PAID" && (
                           <span>
-                            Validé
-                            {fr(p.valideLe) ? ` le ${fr(p.valideLe)}` : ""}
+                            {p.mode === "CARTE" ? "Payé par carte" : "Validé"}
+                            {p.mode === "CARTE"
+                              ? fr(p.payeLe) ? ` le ${fr(p.payeLe)}` : ""
+                              : fr(p.valideLe) ? ` le ${fr(p.valideLe)}` : ""}
                           </span>
                         )}
                         {p.status === "REFUSED" && (

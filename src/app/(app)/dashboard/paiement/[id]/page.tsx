@@ -54,7 +54,7 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
       <div className="mt-6">
         <PaiementForm dossierId={dossier.id} type={dossier.type} voie={dossier.voieProcedure} defaultEmail={user.email ?? ""} defaultName={user.name ?? ""} defaultTelephone={profil?.telephone ?? ""} />
       </div>
-      <p className="mt-6 text-center text-xs text-zinc-500">Paiement sécurisé par virement bancaire. RIB affiché après formulaire, validation sous 24 h ouvrées.</p>
+      <p className="mt-6 text-center text-xs text-zinc-500">Paiement sécurisé par carte bancaire (Stripe) ou virement bancaire. Paiement par carte immédiat ; virement validé sous 24 h ouvrées.</p>
     </div>
   );
 }

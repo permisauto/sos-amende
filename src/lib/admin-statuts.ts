@@ -42,11 +42,22 @@ export const BADGES_PAIEMENT: Record<
     label: "En attente",
     classe: "bg-amber-100 text-amber-800",
   },
+  PENDING_CARTE: {
+    label: "Carte en cours",
+    classe: "bg-sky-100 text-sky-800",
+  },
   PAID: { label: "Validé", classe: "bg-emerald-100 text-emerald-800" },
   REFUSED: { label: "Refusé", classe: "bg-red-100 text-red-800" },
+  ABANDONNE: { label: "Abandonné", classe: "bg-zinc-100 text-zinc-600" },
   REFUND_DUE: {
     label: "Remboursement à faire",
     classe: "bg-orange-100 text-orange-800",
   },
   REFUNDED: { label: "Remboursé", classe: "bg-zinc-100 text-zinc-600" },
+};
+
+/** Libellé du mode de paiement (VIREMENT | CARTE) pour les tableaux admin. */
+export const LIBELLES_MODE_PAIEMENT: Record<string, string> = {
+  VIREMENT: "Virement",
+  CARTE: "Carte",
 };

@@ -32,9 +32,11 @@ type LignePaiement = {
   amount: unknown;
   status: string;
   kind: string;
+  mode?: string | null;
   optionLrar: boolean;
   createdAt: Date;
   valideLe: Date | null;
+  payeLe?: Date | null;
   refuseLe: Date | null;
   rembourseLe?: Date | null;
   refusMotif: string | null;

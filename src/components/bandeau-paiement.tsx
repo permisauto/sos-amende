@@ -22,12 +22,13 @@ export async function BandeauPaiement({ userId }: { userId: string }) {
     status: string;
     refusMotif: string | null;
     valideLe: Date | null;
+    payeLe: Date | null;
   } | null = null;
   try {
     dernier = await prisma.payment.findFirst({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      select: { status: true, refusMotif: true, valideLe: true },
+      select: { status: true, refusMotif: true, valideLe: true, payeLe: true },
     });
   } catch {
     return null;
@@ -61,14 +62,14 @@ export async function BandeauPaiement({ userId }: { userId: string }) {
     );
   }
 
-  if (dernier.status === "PAID" && estRecent(dernier.valideLe)) {
+  if (dernier.status === "PAID" && estRecent(dernier.payeLe ?? dernier.valideLe)) {
     return (
       <div
         data-testid="bandeau-paiement-valide"
         className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
       >
         <p className="font-semibold">
-          ✓ Virement validé — votre crédit a été ajouté à votre compte.
+          ✓ Paiement validé — votre dossier est débloqué.
         </p>
       </div>
     );

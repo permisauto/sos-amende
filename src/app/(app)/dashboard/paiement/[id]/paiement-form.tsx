@@ -32,9 +32,37 @@ export function PaiementForm({
   const [renonciation, setRenonciation] = useState(false);
 
   const [virementConfirme, setVirementConfirme] = useState(false);
+  const [cartePending, setCartePending] = useState(false);
+  const [carteError, setCarteError] = useState<string | null>(null);
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
+
+  async function handleCarte() {
+    if (!renonciation) {
+      setCarteError("Vous devez accepter la renonciation au droit de rétractation pour continuer.");
+      return;
+    }
+    setCartePending(true);
+    setCarteError(null);
+    try {
+      const res = await fetch("/api/paiement/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dossierId, optionLrar, renonciationRetractation: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Erreur");
+      if (typeof data.url === "string" && data.url.startsWith("https://")) {
+        window.location.assign(data.url);
+        return;
+      }
+      throw new Error("Réponse inattendue du serveur de paiement.");
+    } catch (e) {
+      setCarteError(e instanceof Error ? e.message : "Erreur");
+      setCartePending(false);
+    }
+  }
 
   if (virementState?.ok) {
     return (
@@ -99,8 +127,47 @@ export function PaiementForm({
         </div>
       </div>
 
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
+        <h3 className="font-semibold">Options et consentement</h3>
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+          <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" />
+          <span className="text-sm">
+            <span className="font-semibold text-emerald-800">Option « lettre recommandée » (+{PRIX_OPTION_LRAR} €)</span>
+            <span className="mt-0.5 block text-xs text-emerald-700">SOS Amende envoie votre contestation en recommandé avec accusé de réception. Sans cette option, l'envoi se fait en ligne sur le portail officiel.</span>
+          </span>
+        </label>
+        <p className="mt-4 text-2xl font-bold">{libelleMontantDossier(type, voie, optionLrar)}</p>
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
+          <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-600" />
+          <span className="text-sm text-amber-900">
+            <span className="font-semibold">Renonciation au droit de rétractation (obligatoire)</span>
+            <span className="mt-0.5 block text-xs text-amber-800">{TEXTE_RENONCIATION_RETRACTATION}</span>
+          </span>
+        </label>
+      </div>
+
       <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
-        <h4 className="font-semibold text-emerald-700">Payer par virement bancaire</h4>
+        <h4 className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</h4>
+        <p className="mt-1 text-sm text-zinc-600">
+          Paiement sécurisé hébergé par Stripe — votre lettre est débloquée dès confirmation (aucune donnée de carte n&apos;est traitée par SOS Amende).
+        </p>
+        <button
+          type="button"
+          onClick={handleCarte}
+          disabled={cartePending || !renonciation}
+          className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        >
+          {cartePending ? "Redirection vers le paiement sécurisé…" : `Payer ${libelleMontantDossier(type, voie, optionLrar)} par carte`}
+        </button>
+        {carteError && <p className="mt-2 text-xs text-red-600">{carteError}</p>}
+        {!renonciation && (
+          <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour payer par carte.</p>
+        )}
+        <p className="mt-3 text-center text-xs text-zinc-400">Vous pouvez aussi régler par virement bancaire ci-dessous.</p>
+      </div>
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
+        <h4 className="font-semibold">Payer par virement bancaire</h4>
         <p className="mt-1 text-sm text-zinc-600">Copiez le RIB ci-dessous dans votre banque. Montant à virer : {libelleMontantDossier(type, voie, optionLrar)}.</p>
         {RIB.placeholder && (
           <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
@@ -115,21 +182,6 @@ export function PaiementForm({
           <p className="mt-1 font-mono bg-amber-50 px-1 rounded">Référence obligatoire : {dossierId.slice(0, 8).toUpperCase()} — {prenom || "Prénom"} {nom || "Nom"}</p>
           <p className="mt-2 text-xs text-zinc-500">Dès que le virement est effectué, envoyez la référence par email <span className="font-semibold">contact@recours-permis-pv.com</span> avec capture d'écran.</p>
         </div>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
-          <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" />
-          <span className="text-sm">
-            <span className="font-semibold text-emerald-800">Option « lettre recommandée » (+{PRIX_OPTION_LRAR} €)</span>
-            <span className="mt-0.5 block text-xs text-emerald-700">SOS Amende envoie votre contestation en recommandé avec accusé de réception. Sans cette option, l'envoi se fait en ligne sur le portail officiel.</span>
-          </span>
-        </label>
-        <p className="mt-3 text-2xl font-bold">{libelleMontantDossier(type, voie, optionLrar)}</p>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
-          <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-600" />
-          <span className="text-sm text-amber-900">
-            <span className="font-semibold">Renonciation au droit de rétractation (obligatoire)</span>
-            <span className="mt-0.5 block text-xs text-amber-800">{TEXTE_RENONCIATION_RETRACTATION}</span>
-          </span>
-        </label>
         <form action={virementAction} className="mt-4">
           <input type="hidden" name="dossierId" value={dossierId} />
           <input type="hidden" name="nom" value={nom} />

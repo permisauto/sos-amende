@@ -153,6 +153,36 @@ export async function notifierPaiementValide(
 }
 
 /**
+ * Notifie le client qu'un paiement par carte (Stripe Checkout) a été encaissé.
+ * Contrairement au virement (validé manuellement par l'admin), la carte est
+ * réglée automatiquement par le webhook Stripe : la formulation évite le terme
+ * « virement ». Défensif : no-op sans AUTH_RESEND_KEY.
+ */
+export async function notifierPaiementCarte(
+  email: string,
+  name?: string | null,
+): Promise<boolean> {
+  if (!resend) return false;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com";
+  const prenom = (name ?? email).split(" ")[0];
+  try {
+    await resend.emails.send({
+      from: EMAIL_FROM,
+      to: email,
+      subject: "SOS Amende — paiement par carte confirmé",
+      html: `
+        <p>Bonjour ${prenom},</p>
+        <p>Votre paiement par carte a bien été reçu. Votre dossier est transmis
+        à un juriste pour validation de la lettre de contestation.</p>
+        <p><a href="${appUrl}/dashboard">Accéder à mon espace</a></p>`,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Notifie le client qu'un virement a été refusé par l'admin, avec le motif
  * exigé au refus — le client sait ce qu'il doit corriger pour refaire un
  * virement. Défensif : no-op sans AUTH_RESEND_KEY.

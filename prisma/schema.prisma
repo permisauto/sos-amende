@@ -490,12 +490,30 @@ model Payment {
   // l'admin via « Marquer remboursé ». Le statut REFUND_DUE signale un
   // remboursement dû (dossier rejeté après paiement), jamais un crédit générique.
   rembourseLe      DateTime?
+  // Mode de paiement : VIREMENT (défaut) | CARTE (Stripe Checkout). Les cartes
+  // sont encaissées par le webhook Stripe : aucun n° de carte ne transite par
+  // notre serveur, seule la référence de session est conservée pour rapprocher.
+  mode                 String?
+  stripeSessionId      String? @unique
+  stripePaymentIntentId String?
+  payeLe               DateTime? // encaissement réel par carte (posé par le webhook)
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   dossier Dossier? @relation(fields: [dossierId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Journal d'idempotence des webhooks Stripe : la clé primaire est l'`id` de
+// l'évènement. Rejouer un évènement (réessai Stripe, double réception) échoue
+// sur la contrainte d'unicité → on renvoie 200 sans re-traiter (aucun double
+// paiement, aucune double transition du dossier).
+model StripeEvent {
+  id        String   @id // id d'évènement Stripe (evt_…)
+  type      String // checkout.session.completed | checkout.session.expired | …
+  traiteLe  DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 // Lien de dépôt assisté envoyé au client quand le juriste valide la lettre
