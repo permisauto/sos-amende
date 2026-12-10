@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const m = vi.hoisted(() => ({
-  dossierFindUnique: vi.fn(),
+  userFindUnique: vi.fn(),
 }));
 
 vi.mock("@/lib/stripe-webhook", () => ({
@@ -13,21 +13,23 @@ vi.mock("@/lib/paiement-carte", () => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { dossier: { findUnique: m.dossierFindUnique } },
+  prisma: { user: { findUnique: m.userFindUnique } },
 }));
 
 vi.mock("@/lib/notifications", () => ({
   notifierPaiementCarte: vi.fn(),
+  notifierPaiementCarteCredit: vi.fn(),
 }));
 
 import { verifierSignatureStripe } from "@/lib/stripe-webhook";
 import { traiterEvenement } from "@/lib/paiement-carte";
-import { notifierPaiementCarte } from "@/lib/notifications";
+import { notifierPaiementCarte, notifierPaiementCarteCredit } from "@/lib/notifications";
 import { POST } from "./route";
 
 const mockVerifier = verifierSignatureStripe as ReturnType<typeof vi.fn>;
 const mockTraiter = traiterEvenement as ReturnType<typeof vi.fn>;
 const mockNotifierCarte = notifierPaiementCarte as ReturnType<typeof vi.fn>;
+const mockNotifierCarteCredit = notifierPaiementCarteCredit as ReturnType<typeof vi.fn>;
 
 function requete(corps: string, signature: string | null = "t=1,v1=sig"): Request {
   return new Request("http://localhost/api/paiement/stripe/webhook", {
@@ -46,9 +48,10 @@ const corpsValide = JSON.stringify({
 beforeEach(() => {
   vi.clearAllMocks();
   mockVerifier.mockReturnValue({ ok: true });
-  mockTraiter.mockResolvedValue({ statut: "paye", dossierId: "d1" });
-  m.dossierFindUnique.mockResolvedValue(null);
+  mockTraiter.mockResolvedValue({ statut: "paye", dossierId: "d1", userId: "u1" });
+  m.userFindUnique.mockResolvedValue(null);
   mockNotifierCarte.mockResolvedValue(false);
+  mockNotifierCarteCredit.mockResolvedValue(false);
 });
 
 describe("POST /api/paiement/stripe/webhook", () => {
@@ -99,15 +102,29 @@ describe("POST /api/paiement/stripe/webhook", () => {
     expect(res.status).toBe(500);
   });
 
-  it("notifie le client par email quand le dossier est marqué payé", async () => {
-    m.dossierFindUnique.mockResolvedValue({
-      user: { email: "jean@test.local", name: "Jean DUPONT" },
+  it("notifie le client (dossier) quand le dossier est marqué payé", async () => {
+    m.userFindUnique.mockResolvedValue({
+      email: "jean@test.local",
+      name: "Jean DUPONT",
     });
     const res = await POST(requete(corpsValide));
     expect(res.status).toBe(200);
-    expect(mockNotifierCarte).toHaveBeenCalledWith(
+    expect(mockNotifierCarte).toHaveBeenCalledWith("jean@test.local", "Jean DUPONT");
+    expect(mockNotifierCarteCredit).not.toHaveBeenCalled();
+  });
+
+  it("notifie le client (crédit) pour un top-up invité", async () => {
+    mockTraiter.mockResolvedValue({ statut: "paye", dossierId: null, userId: "u1" });
+    m.userFindUnique.mockResolvedValue({
+      email: "jean@test.local",
+      name: "Jean DUPONT",
+    });
+    const res = await POST(requete(corpsValide));
+    expect(res.status).toBe(200);
+    expect(mockNotifierCarteCredit).toHaveBeenCalledWith(
       "jean@test.local",
       "Jean DUPONT",
     );
+    expect(mockNotifierCarte).not.toHaveBeenCalled();
   });
 });

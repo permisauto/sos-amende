@@ -183,6 +183,35 @@ export async function notifierPaiementCarte(
 }
 
 /**
+ * Notifie un client (souvent un invité qui vient de payer par carte avant de
+ * déposer son dossier) que son compte est débloqué : son crédit est disponible.
+ * Défensif : no-op sans AUTH_RESEND_KEY.
+ */
+export async function notifierPaiementCarteCredit(
+  email: string,
+  name?: string | null,
+): Promise<boolean> {
+  if (!resend) return false;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com";
+  const prenom = (name ?? email).split(" ")[0];
+  try {
+    await resend.emails.send({
+      from: EMAIL_FROM,
+      to: email,
+      subject: "SOS Amende — paiement par carte confirmé",
+      html: `
+        <p>Bonjour ${prenom},</p>
+        <p>Votre paiement par carte a bien été reçu. Votre compte est débloqué :
+        vous pouvez désormais déposer votre dossier.</p>
+        <p><a href="${appUrl}/dashboard">Accéder à mon espace</a></p>`,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Notifie le client qu'un virement a été refusé par l'admin, avec le motif
  * exigé au refus — le client sait ce qu'il doit corriger pour refaire un
  * virement. Défensif : no-op sans AUTH_RESEND_KEY.

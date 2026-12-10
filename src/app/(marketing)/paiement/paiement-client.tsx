@@ -32,17 +32,32 @@ export function PaiementPublicClient({
   const [optionLrar, setOptionLrar] = useState(false);
   const [renonciation, setRenonciation] = useState(false);
   const [pending, setPending] = useState(false);
+  const [cartePending, setCartePending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [paymentId, setPaymentId] = useState<string | null>(null);
+  const [virementDone, setVirementDone] = useState(false);
 
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
-  const [virementDone, setVirementDone] = useState(false);
+
+  const carteDisponible = Boolean(
+    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK?.trim(),
+  );
+
+  function validerChamps(): string | null {
+    if (!nom || !prenom || !email || !whatsapp) {
+      return "Nom, prénom, email et WhatsApp requis.";
+    }
+    if (!renonciation) {
+      return "Vous devez accepter la renonciation au droit de rétractation pour continuer.";
+    }
+    return null;
+  }
 
   async function handleVirement() {
-    if (!nom || !prenom || !email || !whatsapp) return setMessage("Nom, prénom, email et WhatsApp requis.");
-    if (!renonciation) return setMessage("Vous devez accepter la renonciation au droit de rétractation pour continuer.");
+    const erreur = validerChamps();
+    if (erreur) return setMessage(erreur);
     setPending(true);
     setMessage(null);
     try {
@@ -59,6 +74,30 @@ export function PaiementPublicClient({
       setMessage(e instanceof Error ? e.message : "Erreur");
     } finally {
       setPending(false);
+    }
+  }
+
+  async function handleCarte() {
+    const erreur = validerChamps();
+    if (erreur) return setMessage(erreur);
+    setCartePending(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/paiement/stripe/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Erreur");
+      if (typeof data.url === "string" && data.url.startsWith("https://")) {
+        window.location.assign(data.url);
+        return;
+      }
+      throw new Error("Réponse inattendue du serveur de paiement.");
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Erreur");
+      setCartePending(false);
     }
   }
 
@@ -101,22 +140,8 @@ export function PaiementPublicClient({
 
       {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
 
-      <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
-        <p className="font-semibold text-emerald-700">Payer par virement bancaire</p>
-        <p className="mt-1 text-sm text-zinc-600">Copiez le RIB ci-dessous dans votre banque — virement unique.</p>
-        {RIB.placeholder && (
-          <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
-            RIB provisoire de démonstration — à remplacer par les coordonnées bancaires définitives avant mise en production.
-          </p>
-        )}
-        <div className="mt-3 rounded-xl bg-zinc-50 p-3 text-sm">
-          <div className="flex items-center justify-between"><span className="font-semibold">IBAN</span><button type="button" onClick={() => navigator.clipboard.writeText(RIB_IBAN.replace(/\s/g, ""))} className="text-xs text-emerald-700 hover:underline">Copier</button></div>
-          <p className="font-mono">{RIB_IBAN}</p>
-          <p className="mt-1 flex items-center gap-2"><span className="font-semibold">BIC</span> {RIB_BIC} <button type="button" onClick={() => navigator.clipboard.writeText(RIB_BIC)} className="text-xs text-emerald-700 hover:underline">Copier</button></p>
-          <p className="mt-1"><span className="font-semibold">Titulaire :</span> {RIB_TITULAIRE}</p>
-          <p className="mt-2 font-mono bg-amber-50 px-2 py-1 rounded text-xs">Référence : {prenom || "Prénom"} {nom || "Nom"} — {email || "email"}</p>
-          <p className="mt-1 text-xs text-zinc-500">Montant : {libelleMontantCentimes(type, optionLrar)}{optionLrar ? " — option lettre recommandée incluse" : ""}{type === "SUSPENSION" ? " — offre Suspension & Invalidation (pack REP + référé inclus)" : ""}</p>
-        </div>
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
+        <h3 className="font-semibold">Options et consentement</h3>
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
           <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" />
           <span className="text-sm">
@@ -132,9 +157,52 @@ export function PaiementPublicClient({
             <span className="mt-0.5 block text-xs text-amber-800">{TEXTE_RENONCIATION_RETRACTATION}</span>
           </span>
         </label>
-        <button onClick={handleVirement} disabled={pending} className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+      </div>
+
+      {carteDisponible && (
+        <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
+          <p className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</p>
+          <p className="mt-1 text-sm text-zinc-600">
+            Paiement sécurisé hébergé par Stripe — aucune donnée de carte n&apos;est
+            traitée par SOS Amende.
+          </p>
+          <button
+            type="button"
+            onClick={handleCarte}
+            disabled={cartePending || !renonciation}
+            className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            {cartePending ? "Redirection vers le paiement sécurisé…" : `Payer ${libelleMontant(type, optionLrar)} par carte`}
+          </button>
+          {!renonciation && (
+            <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour payer par carte.</p>
+          )}
+          <p className="mt-3 text-center text-xs text-zinc-400">Vous pouvez aussi régler par virement bancaire ci-dessous.</p>
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
+        <p className="font-semibold">Payer par virement bancaire</p>
+        <p className="mt-1 text-sm text-zinc-600">Copiez le RIB ci-dessous dans votre banque — virement unique.</p>
+        {RIB.placeholder && (
+          <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+            RIB provisoire de démonstration — à remplacer par les coordonnées bancaires définitives avant mise en production.
+          </p>
+        )}
+        <div className="mt-3 rounded-xl bg-zinc-50 p-3 text-sm">
+          <div className="flex items-center justify-between"><span className="font-semibold">IBAN</span><button type="button" onClick={() => navigator.clipboard.writeText(RIB_IBAN.replace(/\s/g, ""))} className="text-xs text-emerald-700 hover:underline">Copier</button></div>
+          <p className="font-mono">{RIB_IBAN}</p>
+          <p className="mt-1 flex items-center gap-2"><span className="font-semibold">BIC</span> {RIB_BIC} <button type="button" onClick={() => navigator.clipboard.writeText(RIB_BIC)} className="text-xs text-emerald-700 hover:underline">Copier</button></p>
+          <p className="mt-1"><span className="font-semibold">Titulaire :</span> {RIB_TITULAIRE}</p>
+          <p className="mt-2 font-mono bg-amber-50 px-2 py-1 rounded text-xs">Référence : {prenom || "Prénom"} {nom || "Nom"} — {email || "email"}</p>
+          <p className="mt-1 text-xs text-zinc-500">Montant : {libelleMontantCentimes(type, optionLrar)}{optionLrar ? " — option lettre recommandée incluse" : ""}{type === "SUSPENSION" ? " — offre Suspension & Invalidation (pack REP + référé inclus)" : ""}</p>
+        </div>
+        <button onClick={handleVirement} disabled={pending || !renonciation} className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
           {pending ? "Enregistrement…" : `Valider et recevoir le RIB (${libelleMontant(type, optionLrar)})`}
         </button>
+        {!renonciation && (
+          <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour continuer.</p>
+        )}
         {message && !virementDone && (
           <button type="button" onClick={() => setVirementDone(true)} className="mt-3 w-full rounded-full bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-black">
             J'ai effectué le virement
