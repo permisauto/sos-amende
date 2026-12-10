@@ -510,8 +510,9 @@ model Payment {
 // sur la contrainte d'unicité → on renvoie 200 sans re-traiter (aucun double
 // paiement, aucune double transition du dossier).
 model StripeEvent {
-  id        String   @id // id d'évènement Stripe (evt_…)
-  type      String // checkout.session.completed | checkout.session.expired | …
+  id        String   @id // id d'évènement Stripe (evt_…) — clé d'idempotence
+  type      String // checkout.session.completed | checkout.session.async_payment_succeeded | …
+  dossierId String? // dossier concerné (client_reference_id) — traçabilité only
   traiteLe  DateTime @default(now())
   createdAt DateTime @default(now())
 }

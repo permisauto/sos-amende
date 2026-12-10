@@ -6,6 +6,7 @@ import { PreuveVirementUpload } from "@/components/preuve-virement-upload";
 import { libelleMontantDossier, libelleMontantCentimesDossier, PRIX_OPTION_LRAR } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
+import { construireLienPaiement } from "@/lib/stripe-lien";
 
 export function PaiementForm({
   dossierId,
@@ -32,7 +33,6 @@ export function PaiementForm({
   const [renonciation, setRenonciation] = useState(false);
 
   const [virementConfirme, setVirementConfirme] = useState(false);
-  const [cartePending, setCartePending] = useState(false);
   const [carteError, setCarteError] = useState<string | null>(null);
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
@@ -43,25 +43,14 @@ export function PaiementForm({
       setCarteError("Vous devez accepter la renonciation au droit de rétractation pour continuer.");
       return;
     }
-    setCartePending(true);
-    setCarteError(null);
-    try {
-      const res = await fetch("/api/paiement/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dossierId, optionLrar, renonciationRetractation: true }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Erreur");
-      if (typeof data.url === "string" && data.url.startsWith("https://")) {
-        window.location.assign(data.url);
-        return;
-      }
-      throw new Error("Réponse inattendue du serveur de paiement.");
-    } catch (e) {
-      setCarteError(e instanceof Error ? e.message : "Erreur");
-      setCartePending(false);
+    const url = construireLienPaiement(dossierId, email);
+    if (!url) {
+      setCarteError("Le paiement par carte est momentanément indisponible.");
+      return;
     }
+    // Redirection vers la page hébergée par Stripe (aucune donnée de carte
+    // ne transite par notre site). Le webhook marquera le dossier payé.
+    window.location.assign(url);
   }
 
   if (virementState?.ok) {
@@ -101,6 +90,8 @@ export function PaiementForm({
       </div>
     );
   }
+
+  const lienCarte = construireLienPaiement(dossierId, email);
 
   return (
     <div className="flex flex-col gap-6">
@@ -146,25 +137,28 @@ export function PaiementForm({
         </label>
       </div>
 
-      <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
-        <h4 className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</h4>
-        <p className="mt-1 text-sm text-zinc-600">
-          Paiement sécurisé hébergé par Stripe — votre lettre est débloquée dès confirmation (aucune donnée de carte n&apos;est traitée par SOS Amende).
-        </p>
-        <button
-          type="button"
-          onClick={handleCarte}
-          disabled={cartePending || !renonciation}
-          className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {cartePending ? "Redirection vers le paiement sécurisé…" : `Payer ${libelleMontantDossier(type, voie, optionLrar)} par carte`}
-        </button>
-        {carteError && <p className="mt-2 text-xs text-red-600">{carteError}</p>}
-        {!renonciation && (
-          <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour payer par carte.</p>
-        )}
-        <p className="mt-3 text-center text-xs text-zinc-400">Vous pouvez aussi régler par virement bancaire ci-dessous.</p>
-      </div>
+      {lienCarte ? (
+        <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
+          <h4 className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</h4>
+          <p className="mt-1 text-sm text-zinc-600">
+            Paiement sécurisé hébergé par Stripe — votre lettre est débloquée dès
+            confirmation (aucune donnée de carte n&apos;est traitée par SOS Amende).
+          </p>
+          <button
+            type="button"
+            onClick={handleCarte}
+            disabled={!renonciation}
+            className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            Payer {libelleMontantDossier(type, voie, optionLrar)} par carte
+          </button>
+          {carteError && <p className="mt-2 text-xs text-red-600">{carteError}</p>}
+          {!renonciation && (
+            <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour payer par carte.</p>
+          )}
+          <p className="mt-3 text-center text-xs text-zinc-400">Vous pouvez aussi régler par virement bancaire ci-dessous.</p>
+        </div>
+      ) : null}
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-6">
         <h4 className="font-semibold">Payer par virement bancaire</h4>
