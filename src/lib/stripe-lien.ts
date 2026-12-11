@@ -5,8 +5,12 @@
  * Chaque tarif a SON lien (un Payment Link = un montant fixe) :
  * - AMENDE (39 €) / CONTENTIEUX (149 €) / SUSPENSION (199 €)
  * - variantes `_LRAR` (+10 €).
- * Les variables sont `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_<offre>[__LRAR]`, jamais
- * lues en dur dans le code.
+ *
+ * IMPORTANT : les variables `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_*` sont lues via
+ * un accès STATIQUE (`process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE`,
+ * etc.) — jamais `process.env[chaineCalculée]`. Next.js n'intègre dans le
+ * bundle navigateur QUE les accès statiques `NEXT_PUBLIC_*` ; un accès
+ * dynamique resterait `undefined` côté client et masquerait le bouton carte.
  *
  * `client_reference_id` porte une référence opaque (cuid) — identifiant du
  * dossier (paiement d'un dossier) ou d'une commande (top-up invité) ; AUCUNE
@@ -16,20 +20,29 @@ import { kindPaiementAmende } from "@/lib/tarifs";
 
 export type TypeCarte = "AMENDE" | "SUSPENSION";
 
-const VARIABLES_PAR_OFFRE: Record<string, string> = {
-  AMENDE: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE",
-  CONTENTIEUX: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX",
-  SUSPENSION: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSPENSION",
-};
+type Offre = "AMENDE" | "CONTENTIEUX" | "SUSPENSION";
 
-function nomVariable(
-  type: TypeCarte,
-  voie: string | null | undefined,
-  optionLrar: boolean,
-): string {
-  const offre = type === "SUSPENSION" ? "SUSPENSION" : kindPaiementAmende(voie);
-  const base = VARIABLES_PAR_OFFRE[offre];
-  return optionLrar ? `${base}_LRAR` : base;
+function offrePour(type: TypeCarte, voie: string | null | undefined): Offre {
+  return type === "SUSPENSION" ? "SUSPENSION" : kindPaiementAmende(voie);
+}
+
+function lienPour(offre: Offre, optionLrar: boolean): string | null {
+  switch (offre) {
+    case "AMENDE":
+      return optionLrar
+        ? process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE_LRAR ?? null
+        : process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE ?? null;
+    case "CONTENTIEUX":
+      return optionLrar
+        ? process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX_LRAR ?? null
+        : process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX ?? null;
+    case "SUSPENSION":
+      return optionLrar
+        ? process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSPENSION_LRAR ?? null
+        : process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSPENSION ?? null;
+    default:
+      return null;
+  }
 }
 
 /** Vrai si un lien Stripe est configuré pour ce tarif (on masque sinon). */
@@ -38,7 +51,7 @@ export function tarifLienDisponible(
   voie: string | null | undefined,
   optionLrar: boolean,
 ): boolean {
-  return Boolean(process.env[nomVariable(type, voie, optionLrar)]?.trim());
+  return Boolean(lienPour(offrePour(type, voie), optionLrar)?.trim());
 }
 
 /** Construit l'URL du lien du tarif choisi, ou "" si le lien manque. */
@@ -49,7 +62,7 @@ export function construireLienPaiementTarif(
   voie: string | null | undefined,
   optionLrar: boolean,
 ): string {
-  const base = process.env[nomVariable(type, voie, optionLrar)]?.trim();
+  const base = lienPour(offrePour(type, voie), optionLrar)?.trim();
   if (!base) return "";
   const separateur = base.includes("?") ? "&" : "?";
   const params = new URLSearchParams();
