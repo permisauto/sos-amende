@@ -9,6 +9,7 @@ import {
 } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
+import { tarifLienDisponible } from "@/lib/stripe-lien";
 
 export function PaiementPublicClient({
   initialType,
@@ -41,9 +42,7 @@ export function PaiementPublicClient({
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
 
-  const carteDisponible = Boolean(
-    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK?.trim(),
-  );
+  const carteDisponible = tarifLienDisponible(type, null, optionLrar);
 
   function validerChamps(): string | null {
     if (!nom || !prenom || !email || !whatsapp) {

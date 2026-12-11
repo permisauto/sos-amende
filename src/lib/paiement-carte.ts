@@ -2,16 +2,16 @@
  * Logique métier du paiement par carte via un Payment Link Stripe.
  *
  * Côté serveur : recevoir un évènement webhook signé et, selon la référence
- * `client_reference_id`, marquer payé soit un **dossier** (le client possédait
- * un compte + dossier en attente), soit une **commande top-up invité** (l'achat
- * crée le compte et débloque un crédit, comme la validation d'un virement).
+ * `client_reference_id`, retrouver la commande `Payment` préalablement créée
+ * (au clic) puis :
+ * - si la commande est liée à un dossier → dossier → PAYE (+ débit) ;
+ * - sinon (top-up invité) → paiement → PAID + crédit +1.
  *
- * client_reference_id porte une référence opaque (cuid), jamais de donnée
+ * `client_reference_id` porte une référence opaque (cuid), jamais de donnée
  * personnelle (nom, email, n° de PV).
  */
 import type { PrismaClient } from "@/prisma/generated-client";
 import { marquerDossierPaye } from "@/lib/paiements";
-import { kindPaiementAmende, prixDossier } from "@/lib/tarifs";
 
 export type ResultatCarte =
   | { statut: "paye"; dossierId: string | null; userId: string }
@@ -46,19 +46,12 @@ function estViolationUnicite(e: unknown): boolean {
   );
 }
 
-function deviseOk(session: SessionCheckoutStripe): boolean {
-  return (session.currency ?? "").toLowerCase() === "eur";
-}
-
 /**
  * Traite un évènement webhook Stripe de type Checkout Session. Ne marque payé
- * que si tout est réuni : type traité, `payment_status === "paid"`, montant et
- * devise conformes au prix attendu CÔTÉ SERVEUR. Idempotent par id d'évènement.
- *
- * Deux cas, selon `client_reference_id` :
- * 1. un **dossier** (encore EN_ATTENTE_PAIEMENT) → dossier → PAYE (+ débit) ;
- * 2. à défaut, une **commande top-up invité** (`Payment` `PENDING_CARTE`) →
- *    paiement → PAID + `credits +1` (même suite que la validation d'un virement).
+ * que si tout est réuni : type traité, `payment_status === "paid"`, commande
+ * `Payment` `PENDING_CARTE` retrouvée par `client_reference_id` (dont le montant
+ * et la devise correspondent à ce qui a été fixé CÔTÉ SERVEUR à la création).
+ * Idempotent par id d'évènement.
  *
  * `dep` accepte prisma (envoyé par la route) — les tests passent un mock.
  */
@@ -82,55 +75,6 @@ export async function traiterEvenement(
 
   try {
     return await dep.$transaction(async (tx) => {
-      // 1) Flux dossier : la référence pointe sur un dossier en attente.
-      const dossier = await tx.dossier.findUnique({
-        where: { id: reference },
-        select: { id: true, type: true, voieProcedure: true, userId: true, statut: true },
-      });
-      if (dossier) {
-        if (dossier.statut !== "EN_ATTENTE_PAIEMENT") {
-          return { statut: "ignore", raison: "dossier-non-attendu" };
-        }
-
-        const attenduCents = Math.round(
-          prixDossier(dossier.type, dossier.voieProcedure, false) * 100,
-        );
-        if ((session.amount_total ?? 0) !== attenduCents) {
-          return { statut: "ignore", raison: "montant-incorrect" };
-        }
-        if (!deviseOk(session)) {
-          return { statut: "ignore", raison: "devise-incorrecte" };
-        }
-
-        const kind =
-          dossier.type === "AMENDE"
-            ? kindPaiementAmende(dossier.voieProcedure)
-            : dossier.type;
-
-        // Idempotence : l'insertion de l'id d'évènement (unique) est dans la
-        // même transaction que la bascule ; un rejeu lève P2002 → ignoré.
-        await tx.stripeEvent.create({
-          data: { id: evt.id, type: evt.type, dossierId: dossier.id },
-        });
-        await tx.payment.create({
-          data: {
-            userId: dossier.userId,
-            dossierId: dossier.id,
-            amount: Number(((session.amount_total ?? 0) / 100).toFixed(2)),
-            currency: "EUR",
-            status: "PAID",
-            kind,
-            mode: "CARTE",
-            stripeSessionId: session.id,
-            stripePaymentIntentId: session.payment_intent ?? null,
-            payeLe: new Date(),
-          },
-        });
-        await marquerDossierPaye(tx, { dossierId: dossier.id, kind });
-        return { statut: "paye", dossierId: dossier.id, userId: dossier.userId };
-      }
-
-      // 2) Flux top-up invité : la référence pointe sur une commande en attente.
       const commande = await tx.payment.findUnique({ where: { id: reference } });
       if (!commande) {
         return { statut: "ignore", raison: "commande-introuvable" };
@@ -139,17 +83,21 @@ export async function traiterEvenement(
         return { statut: "ignore", raison: "commande-non-attendue" };
       }
 
+      // Montant/ devise attendus : ceux fixés côté serveur à la création.
       const attenduCents = Math.round(Number(commande.amount) * 100);
       if ((session.amount_total ?? 0) !== attenduCents) {
         return { statut: "ignore", raison: "montant-incorrect" };
       }
-      if (!deviseOk(session)) {
+      if ((session.currency ?? "").toLowerCase() !== "eur") {
         return { statut: "ignore", raison: "devise-incorrecte" };
       }
 
+      // Idempotence : l'insertion de l'id d'évènement (unique) est dans la
+      // même transaction que la bascule ; un rejeu lève P2002 → ignoré.
       await tx.stripeEvent.create({
-        data: { id: evt.id, type: evt.type, dossierId: null },
+        data: { id: evt.id, type: evt.type, dossierId: commande.dossierId ?? null },
       });
+
       const verrou = await tx.payment.updateMany({
         where: { id: reference, status: "PENDING_CARTE" },
         data: {
@@ -162,11 +110,21 @@ export async function traiterEvenement(
       if (verrou.count === 0) {
         return { statut: "ignore", raison: "commande-deja-payee" };
       }
+
+      if (commande.dossierId) {
+        // Paiement d'un dossier : bascule dossier → PAYE (même suite que le virement).
+        await marquerDossierPaye(tx, {
+          dossierId: commande.dossierId,
+          kind: commande.kind,
+        });
+        return { statut: "paye", dossierId: commande.dossierId, userId: commande.userId };
+      }
+
+      // Top-up invité : débloque un crédit.
       await tx.user.update({
         where: { id: commande.userId },
         data: { credits: { increment: 1 } },
       });
-
       return { statut: "paye", dossierId: null, userId: commande.userId };
     });
   } catch (e) {

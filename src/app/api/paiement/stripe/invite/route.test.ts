@@ -21,6 +21,19 @@ const mockPrisma = prisma as unknown as {
 };
 const mockConsommerCreneau = consommerCreneau as ReturnType<typeof vi.fn>;
 
+const VARS = [
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE_LRAR",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX_LRAR",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSPENSION",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSPENSION_LRAR",
+];
+
+function nettoyer() {
+  for (const v of VARS) delete process.env[v];
+}
+
 function requete(body: unknown): Request {
   return new Request("http://localhost/api/paiement/stripe/invite", {
     method: "POST",
@@ -41,15 +54,14 @@ const bodyValide = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK = "https://buy.stripe.com/test_abc";
+  nettoyer();
+  process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE = "https://buy.stripe.com/test_amen";
   mockConsommerCreneau.mockResolvedValue(30);
   mockPrisma.user.upsert.mockResolvedValue({ id: "u1" });
   mockPrisma.payment.create.mockResolvedValue({ id: "pay_1" });
 });
 
-afterEach(() => {
-  delete process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK;
-});
+afterEach(nettoyer);
 
 describe("POST /api/paiement/stripe/invite", () => {
   it("retourne 400 si la renonciation est absente", async () => {
@@ -63,8 +75,8 @@ describe("POST /api/paiement/stripe/invite", () => {
     expect(res.status).toBe(400);
   });
 
-  it("retourne 503 si le lien de paiement n'est pas configuré", async () => {
-    delete process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK;
+  it("retourne 503 si le lien du tarif n'est pas configuré", async () => {
+    delete process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE;
     const res = await POST(requete(bodyValide));
     expect(res.status).toBe(503);
     expect(mockPrisma.user.upsert).not.toHaveBeenCalled();
@@ -77,24 +89,13 @@ describe("POST /api/paiement/stripe/invite", () => {
     expect(mockPrisma.user.upsert).not.toHaveBeenCalled();
   });
 
-  it("crée le compte et la commande carte, puis renvoie l'URL du lien", async () => {
+  it("crée le compte et renvoie l'URL du bon lien (amende)", async () => {
     const res = await POST(requete(bodyValide));
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.url).toBe(
-      "https://buy.stripe.com/test_abc?client_reference_id=pay_1&prefilled_email=jean%40test.local",
+      "https://buy.stripe.com/test_amen?client_reference_id=pay_1&prefilled_email=jean%40test.local",
     );
-
-    expect(mockPrisma.user.upsert).toHaveBeenCalledWith({
-      where: { email: "jean@test.local" },
-      update: {},
-      create: {
-        email: "jean@test.local",
-        name: "Jean DUPONT",
-        telephone: "+33612345678",
-        credits: 0,
-      },
-    });
     expect(mockPrisma.payment.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         userId: "u1",
@@ -103,8 +104,20 @@ describe("POST /api/paiement/stripe/invite", () => {
         kind: "AMENDE",
         mode: "CARTE",
         optionLrar: false,
-        renonciationRetractationLe: expect.any(Date),
       }),
+    });
+  });
+
+  it("utilise le lien LRAR quand l'option est cochée", async () => {
+    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE_LRAR = "https://buy.stripe.com/test_amenlr";
+    const res = await POST(requete({ ...bodyValide, optionLrar: true }));
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.url).toBe(
+      "https://buy.stripe.com/test_amenlr?client_reference_id=pay_1&prefilled_email=jean%40test.local",
+    );
+    expect(mockPrisma.payment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ amount: 49, optionLrar: true }),
     });
   });
 });

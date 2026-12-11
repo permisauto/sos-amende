@@ -12,8 +12,14 @@ import {
 } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
+import {
+  construireLienPaiementTarif,
+  tarifLienDisponible,
+} from "@/lib/stripe-lien";
 
 export type VirementState = { ok?: boolean; error?: string; paymentId?: string } | undefined;
+
+export type CarteState = { url?: string; error?: string } | undefined;
 
 export async function payerParVirement(_prev: VirementState, formData: FormData): Promise<VirementState> {
   const user = await requireUser();
@@ -93,4 +99,59 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
   }
 
   return { ok: true, paymentId: payment.id };
+}
+
+export async function payerParCarte(_prev: CarteState, formData: FormData): Promise<CarteState> {
+  const user = await requireUser();
+  const dossierId = String(formData.get("dossierId") ?? "");
+  const optionLrar = formData.get("optionLrar") === "1";
+  const renonciationRetractation = formData.get("renonciationRetractation") === "1";
+
+  // Garde-fou CGV Art. 7.
+  if (!renonciationRetractation) {
+    return { error: "Vous devez accepter la renonciation au droit de rétractation pour continuer." };
+  }
+
+  const dossier = await prisma.dossier.findFirst({ where: { id: dossierId, userId: user.id } });
+  if (!dossier) return { error: "Dossier introuvable." };
+  if (dossier.statut !== "EN_ATTENTE_PAIEMENT") {
+    return { error: "Ce dossier n'est pas en attente de paiement." };
+  }
+
+  // Montant côté serveur (jamais le navigateur).
+  const montant = prixDossier(dossier.type, dossier.voieProcedure, optionLrar);
+  const kind = dossier.type === "AMENDE" ? kindPaiementAmende(dossier.voieProcedure) : dossier.type;
+
+  // Si le lien du tarif n'est pas configuré, on refuse AVANT de créer la commande.
+  if (!tarifLienDisponible(dossier.type, dossier.voieProcedure, optionLrar)) {
+    return { error: "Le paiement par carte n'est pas disponible pour ce tarif." };
+  }
+
+  const payment = await prisma.payment.create({
+    data: {
+      userId: user.id,
+      dossierId: dossier.id,
+      amount: montant,
+      currency: "EUR",
+      status: "PENDING_CARTE",
+      kind,
+      mode: "CARTE",
+      optionLrar,
+      renonciationRetractationLe: new Date(),
+      renonciationRetractationTexte: TEXTE_RENONCIATION_RETRACTATION,
+    },
+  });
+
+  const url = construireLienPaiementTarif(
+    payment.id,
+    user.email,
+    dossier.type,
+    dossier.voieProcedure,
+    optionLrar,
+  );
+  if (!url) {
+    return { error: "Le paiement par carte est momentanément indisponible." };
+  }
+
+  return { url };
 }

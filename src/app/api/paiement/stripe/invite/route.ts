@@ -4,7 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { consommerCreneau } from "@/lib/rate-limit";
 import { montantAvecOption } from "@/lib/tarifs";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
-import { construireLienPaiement } from "@/lib/stripe-lien";
+import {
+  construireLienPaiementTarif,
+  tarifLienDisponible,
+} from "@/lib/stripe-lien";
 
 /**
  * Paiement par carte pour un INVITÉ (aucun compte, aucune session) : même flux
@@ -39,10 +42,10 @@ export async function POST(req: Request) {
     );
   }
 
-  // Lien de paiement non configuré : on refuse avant de créer quoi que ce soit.
-  if (!process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK?.trim()) {
+  // Lien de paiement non configuré pour ce tarif : on refuse avant de créer quoi que ce soit.
+  if (!tarifLienDisponible(type, null, optionLrar)) {
     return NextResponse.json(
-      { error: "Le paiement par carte est momentanément indisponible." },
+      { error: "Le paiement par carte est momentanément indisponible pour ce tarif." },
       { status: 503 },
     );
   }
@@ -86,7 +89,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const url = construireLienPaiement(payment.id, email);
+    const url = construireLienPaiementTarif(payment.id, email, type, null, optionLrar);
     if (!url) {
       return NextResponse.json(
         { error: "Le paiement par carte est momentanément indisponible." },
