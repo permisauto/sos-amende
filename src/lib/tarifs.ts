@@ -1,33 +1,87 @@
 ﻿/**
  * Tarifs V1 — source unique des prix (plus de 39/59/349 éparpillés dans le
- * code). Trois offres :
- * - **Amende simple — 39 €** : contraventions des classes 1 à 3, lettre
- *   validée par un juriste, dépôt assisté (lien ANTAI par e-mail).
- * - **Contentieux contraventionnel — 149 €** : contraventions des classes 4 et
- *   5 (consignation obligatoire avant le dépôt), même service de lettre et de
- *   dépôt assisté, avec suivi de la consignation.
- * - **Suspension & Invalidation — 199 €** (offre unique) : pack combiné
- *   « requête au fond + référé-suspension (art. L. 521-1 CJA) + bordereau »
- *   pour un dépôt sur Télérecours Citoyens (arrêtés 3F et invalidation 48SI).
+ * code).
  *
- * Option « lettre recommandée » (LRAR) : +10 € (montants avec option :
- * 49 € / 159 € / 209 €).
+ * Offres (codes internes → libellé affiché → prix) :
+ * - **AMENDE → « Amende forfaitaire » (classes 1 à 3) → 39 €**
+ * - **CONTENTIEUX → « Amende de 4e ou 5e classe » → 149 €** (la consignation est
+ *   payée par le client à l'administration, pas à SOS Amende)
+ * - **SUSP_REP → « Recours en annulation » (REP seul) → 149 €**
+ * - **SUSP_REP_REFERE → « Recours en annulation + référé urgence »
+ *   (REP + référé-suspension, art. L. 521-1 CJA) → 199 €**
+ *
+ * Option « lettre recommandée » (LRAR) : +10 € sur toutes les offres.
  *
  * Les délits ne sont pas vendus (avocat obligatoire) — aucun débit.
+ *
+ * ⚠️ L'offre ne se déduit PLUS du montant (plusieurs offres partagent 149 €) :
+ * c'est la colonne `Payment.offre` qui fait foi. Voir `estOffreSuspension` /
+ * `estOffreContentieux` ci-dessous : elles lisent `offre`, jamais le montant.
  */
 
 import { estContentieux } from "./procedure";
 
+/** Codes internes des offres (champ `Payment.offre`). */
+export type Offre = "AMENDE" | "CONTENTIEUX" | "SUSP_REP" | "SUSP_REP_REFERE";
+
+export const OFFRES: readonly Offre[] = [
+  "AMENDE",
+  "CONTENTIEUX",
+  "SUSP_REP",
+  "SUSP_REP_REFERE",
+];
+
+/** Libellé client exact de chaque offre (affiché au client, jamais en dur ailleurs). */
+export const LIBELLES_OFFRE: Record<Offre, string> = {
+  AMENDE: "Amende forfaitaire",
+  CONTENTIEUX: "Amende de 4e ou 5e classe",
+  SUSP_REP: "Recours en annulation",
+  SUSP_REP_REFERE: "Recours en annulation + référé urgence",
+};
+
 export const PRIX_AMENDE = 39;
 export const PRIX_CONTENTIEUX = 149;
-export const PRIX_SUSPENSION = 199;
+export const PRIX_SUSP_REP = 149;
+export const PRIX_SUSP_REP_REFERE = 199;
 export const PRIX_OPTION_LRAR = 10;
+
+// Rétro-compat : `PRIX_SUSPENSION` est conservé le temps que les appels à
+// l'ancienne constante soient migrés (retrait au LOT A6). Il pointe sur l'offre
+// complète (REP + référé), qui correspond à l'ancienne offre unique.
+export const PRIX_SUSPENSION = PRIX_SUSP_REP_REFERE;
+
+/** Prix de base d'une offre, hors option LRAR. */
+export function prixOffreBase(offre: Offre): number {
+  switch (offre) {
+    case "AMENDE":
+      return PRIX_AMENDE;
+    case "CONTENTIEUX":
+      return PRIX_CONTENTIEUX;
+    case "SUSP_REP":
+      return PRIX_SUSP_REP;
+    case "SUSP_REP_REFERE":
+      return PRIX_SUSP_REP_REFERE;
+  }
+}
+
+/** Prix d'une offre, option LRAR incluse le cas échéant. */
+export function prixOffre(offre: Offre, optionLrar = false): number {
+  return prixOffreBase(offre) + (optionLrar ? PRIX_OPTION_LRAR : 0);
+}
+
+/** Libellé clair d'une offre (pour l'admin / les confirmations). */
+export function libelleOffre(offre: string | null | undefined): string {
+  if (offre && offre in LIBELLES_OFFRE) {
+    return LIBELLES_OFFRE[offre as Offre];
+  }
+  return "Offre à préciser";
+}
 
 export type TypeInfraction = "AMENDE" | "SUSPENSION";
 export type OffrePaiement = TypeInfraction | "CONTENTIEUX";
 
 export function prixBase(type: TypeInfraction): number {
-  return type === "SUSPENSION" ? PRIX_SUSPENSION : PRIX_AMENDE;
+  return type === "SUSPENSION" ? PRIX_SUSP_REP_REFERE : PRIX_AMENDE;
 }
 
 export function montantAvecOption(
@@ -54,13 +108,19 @@ export function libelleMontantCentimes(
 }
 
 /**
- * Un paiement porte-t-il l'offre « Suspension & Invalidation » (pack REP +
- * référé inclus) ? Le montant débité est la source de vérité (aucune colonne
- * `Payment.offre`) : pour une suspension, seul le tarif de l'offre unique
- * atteint 199 €.
+ * Un paiement porte-t-il une offre « suspension de permis » (REP seul ou
+ * REP + référé) ? La colonne `Payment.offre` est la source de vérité — plus de
+ * déduction par montant (deux offres valent 149 € : CONTENTIEUX et SUSP_REP).
  */
-export function estOffreSuspension(kind: string, amount: number): boolean {
-  return kind === "SUSPENSION" && amount >= PRIX_SUSPENSION;
+export function estOffreSuspension(offre: string | null | undefined): boolean {
+  return offre === "SUSP_REP" || offre === "SUSP_REP_REFERE";
+}
+
+/** Ce paiement porte-t-il l'offre « Amende de 4e ou 5e classe » (149 €) ? */
+export function estOffreContentieux(
+  offre: string | null | undefined,
+): boolean {
+  return offre === "CONTENTIEUX";
 }
 
 /** Prix de base d'un dossier d'amende selon sa voie de procédure. */
@@ -74,7 +134,9 @@ export function prixBaseAmende(
 
 /**
  * Prix de base d'un dossier, toutes offres confondues. `voie` n'a de sens que
- * pour une amende ; une suspension garde son tarif unique (199 €).
+ * pour une amende ; une suspension garde son tarif le plus complet (REP+référé,
+ * 199 €) car `offre` n'est pas encore posé au moment du dépôt/analyse — la
+ * distinction REP seul / REP+référé se fera à la vente (LOT A5).
  */
 export function prixDossier(
   type: TypeInfraction,
@@ -115,9 +177,3 @@ export function kindPaiementAmende(
 ): "AMENDE" | "CONTENTIEUX" {
   return estContentieux(voie) ? "CONTENTIEUX" : "AMENDE";
 }
-
-/** Ce paiement correspond-il à l'offre contentieux (149 €) ? */
-export function estOffreContentieux(kind: string, amount: number): boolean {
-  return kind === "CONTENTIEUX" && amount >= PRIX_CONTENTIEUX;
-}
-

@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRIX_AMENDE, PRIX_CONTENTIEUX, PRIX_SUSPENSION, PRIX_OPTION_LRAR } from "@/lib/tarifs";
+import {
+  PRIX_AMENDE,
+  PRIX_CONTENTIEUX,
+  PRIX_SUSP_REP,
+  PRIX_SUSP_REP_REFERE,
+  PRIX_OPTION_LRAR,
+} from "@/lib/tarifs";
 
 export const metadata: Metadata = {
   title: "Tarifs",
@@ -13,38 +19,37 @@ export default function PricingPage() {
         <h1 className="text-4xl font-bold">Des tarifs simples, sans surprise</h1>
         <p className="mx-auto mt-4 max-w-xl text-zinc-600">
           La <span className="font-semibold">démo d&apos;analyse</span> sur la page d&apos;accueil est gratuite et ne stocke rien.
-          Le dépôt d&apos;un <span className="font-semibold">vrai dossier</span> (téléversement de votre PV, génération de la lettre, validation par nos juristes spécialistes en droit routier) est facturé par dossier : {PRIX_AMENDE}&nbsp;€ / amende simple, {PRIX_CONTENTIEUX}&nbsp;€ / contentieux contraventionnel, {PRIX_SUSPENSION}&nbsp;€ / suspension. Paiement à l&apos;acte, sans abonnement.
+          Le dépôt d&apos;un <span className="font-semibold">vrai dossier</span> (téléversement de votre PV, génération de la lettre, validation par nos juristes spécialistes en droit routier) est facturé par dossier : {PRIX_AMENDE}&nbsp;€ / amende forfaitaire, {PRIX_CONTENTIEUX}&nbsp;€ / amende de 4e ou 5e classe, {PRIX_SUSP_REP}&nbsp;€ / recours en annulation, {PRIX_SUSP_REP_REFERE}&nbsp;€ / recours en annulation + référé urgence. Paiement à l&apos;acte, sans abonnement.
         </p>
       </div>
 
-      <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-3">
+      <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col rounded-2xl border-2 border-emerald-600 p-8">
           <h2 className="text-lg font-semibold text-emerald-700">
-            Contestation d'amende
+            Amende forfaitaire
           </h2>
           <p className="mt-2 text-sm text-zinc-600">
-            Requête en exonération adressée à l&apos;officier du ministère
-            public, prête à déposer sur le portail officiel.
+            Contravention de 1re à 3e classe : requête en exonération adressée à
+            l&apos;officier du ministère public, prête à déposer sur le portail officiel.
           </p>
           <p className="mt-6 text-5xl font-bold">
-            {PRIX_AMENDE} € TTC<span className="text-base font-normal text-zinc-500">/amende</span>
+            {PRIX_AMENDE} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
           </p>
           <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
             <li>Analyse des motifs de contestation</li>
             <li>Lettre de contestation générée dynamiquement</li>
             <li>Signature électronique</li>
             <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt sur le portail officiel (vous déposez vous-même)</li>
+            <li>Guide de dépôt sur le portail officiel</li>
             <li>Suivi jusqu&apos;à la décision</li>
           </ul>
           <Link href="/deposer?type=AMENDE" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Contester mon amende — analyse gratuite
+            Contester mon amende
           </Link>
-          <p className="mt-2 text-center text-xs text-zinc-500">Sans email au départ — scan + scoring offerts</p>
         </div>
 
         <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
-          <h2 className="text-lg font-semibold">Contentieux contraventionnel</h2>
+          <h2 className="text-lg font-semibold">Amende de 4e ou 5e classe</h2>
           <p className="mt-2 text-sm text-zinc-600">
             Contravention de 4e ou 5e classe (tribunal de police) : requête en
             contestation avec consignation préalable et suivi dédié.
@@ -60,8 +65,8 @@ export default function PricingPage() {
             <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
             <li>Guide de dépôt et suivi de la décision</li>
           </ul>
-          <Link href="/deposer" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Analyser mon avis — gratuit
+          <Link href="/deposer?type=AMENDE" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
+            Analyser mon avis
           </Link>
           <p className="mt-2 text-center text-xs text-zinc-500">
             La consignation est versée par vous à l&apos;administration, pas à SOS Amende
@@ -69,26 +74,48 @@ export default function PricingPage() {
         </div>
 
         <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
-          <h2 className="text-lg font-semibold">Recours suspension de permis</h2>
+          <h2 className="text-lg font-semibold">Recours en annulation</h2>
           <p className="mt-2 text-sm text-zinc-600">
-            Recours gracieux au préfet, avec chronologie d&apos;urgence et
-            suivi des délais de la commission médicale.
+            Recours pour excès de pouvoir (REP) contre la décision de suspension
+            de permis, prêt à déposer sur Télérecours Citoyens.
           </p>
           <p className="mt-6 text-5xl font-bold">
-            {PRIX_SUSPENSION} € TTC<span className="text-base font-normal text-zinc-500">/suspension</span>
+            {PRIX_SUSP_REP} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
           </p>
           <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
             <li>Analyse de la décision de suspension</li>
-            <li>Recours gracieux au préfet généré</li>
+            <li>Recours en annulation généré</li>
             <li>Signature électronique</li>
             <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Préparation du dossier + guide de dépôt sur Télérecours (vous déposez vous-même)</li>
-            <li>Suivi des délais et de la commission médicale</li>
+            <li>Guide de dépôt sur Télérecours (vous déposez vous-même)</li>
           </ul>
           <Link href="/deposer?type=SUSPENSION" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Défendre mon permis — analyse gratuite
+            Préparer mon recours
           </Link>
-          <p className="mt-2 text-center text-xs text-zinc-500">Sans email au départ — scan + scoring offerts</p>
+        </div>
+
+        <div className="flex flex-col rounded-2xl border-2 border-emerald-600 p-8">
+          <h2 className="text-lg font-semibold text-emerald-700">
+            Recours en annulation + référé urgence
+          </h2>
+          <p className="mt-2 text-sm text-zinc-600">
+            Recours pour excès de pouvoir complété d&apos;un référé-suspension
+            (art. L. 521-1 du code de justice administrative) : urgence + doute
+            sérieux sur la légalité.
+          </p>
+          <p className="mt-6 text-5xl font-bold">
+            {PRIX_SUSP_REP_REFERE} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
+          </p>
+          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
+            <li>Analyse de la décision et de l&apos;urgence</li>
+            <li>Recours en annulation + référé-suspension</li>
+            <li>Signature électronique</li>
+            <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
+            <li>Guide de dépôt sur Télérecours (vous déposez vous-même)</li>
+          </ul>
+          <Link href="/deposer?type=SUSPENSION" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
+            Préparer mon recours + référé
+          </Link>
         </div>
       </div>
 
@@ -100,7 +127,7 @@ export default function PricingPage() {
           Si vous préférez ne pas déposer vous-même sur le portail officiel,
           SOS Amende envoie votre contestation en recommandé avec accusé de
           réception et vous remet la preuve d&apos;envoi. Cette option
-          s&apos;ajoute au tarif de base ({PRIX_AMENDE}&nbsp;€ / {PRIX_CONTENTIEUX}&nbsp;€ / {PRIX_SUSPENSION}&nbsp;€)
+          s&apos;ajoute au tarif de base ({PRIX_AMENDE}&nbsp;€ / {PRIX_CONTENTIEUX}&nbsp;€ / {PRIX_SUSP_REP}&nbsp;€ / {PRIX_SUSP_REP_REFERE}&nbsp;€)
           et vous est proposée au moment du paiement.
         </p>
       </div>

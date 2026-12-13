@@ -12,13 +12,13 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 vi.mock("@/lib/stripe-lien", () => ({
-  tarifLienDisponible: vi.fn(),
-  construireLienPaiementTarif: vi.fn(),
+  offreLienDisponible: vi.fn(),
+  construireLienOffre: vi.fn(),
 }));
 
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { tarifLienDisponible, construireLienPaiementTarif } from "@/lib/stripe-lien";
+import { offreLienDisponible, construireLienOffre } from "@/lib/stripe-lien";
 import { payerParCarte } from "./actions";
 
 const mockRequireUser = requireUser as ReturnType<typeof vi.fn>;
@@ -26,8 +26,8 @@ const mockPrisma = prisma as unknown as {
   dossier: { findFirst: ReturnType<typeof vi.fn> };
   payment: { create: ReturnType<typeof vi.fn> };
 };
-const mockTarifDispo = tarifLienDisponible as ReturnType<typeof vi.fn>;
-const mockConstruire = construireLienPaiementTarif as ReturnType<typeof vi.fn>;
+const mockTarifDispo = offreLienDisponible as ReturnType<typeof vi.fn>;
+const mockConstruire = construireLienOffre as ReturnType<typeof vi.fn>;
 
 function formulaire(data: Record<string, string>): FormData {
   const fd = new FormData();
@@ -96,7 +96,59 @@ describe("payerParCarte", () => {
         status: "PENDING_CARTE",
         kind: "AMENDE",
         mode: "CARTE",
+        offre: "AMENDE",
         optionLrar: false,
+      }),
+    });
+  });
+
+  it("suspension + choix REP seul → facturé 149 € et offre SUSP_REP", async () => {
+    mockPrisma.dossier.findFirst.mockResolvedValue({
+      id: "d1",
+      type: "SUSPENSION",
+      voieProcedure: null,
+      statut: "EN_ATTENTE_PAIEMENT",
+    });
+    const res = await payerParCarte(
+      undefined,
+      formulaire({
+        dossierId: "d1",
+        offre: "SUSP_REP",
+        optionLrar: "0",
+        renonciationRetractation: "1",
+      }),
+    );
+    expect(res?.url).toBe("https://buy.stripe.com/test_amen?client_reference_id=pay_1");
+    expect(mockPrisma.payment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 149,
+        offre: "SUSP_REP",
+        kind: "SUSPENSION",
+      }),
+    });
+    expect(mockConstruire).toHaveBeenCalledWith(
+      "pay_1",
+      "jean@test.local",
+      "SUSP_REP",
+      false,
+    );
+  });
+
+  it("suspension sans choix → SUSP_REP_REFERE (199 €), par défaut", async () => {
+    mockPrisma.dossier.findFirst.mockResolvedValue({
+      id: "d1",
+      type: "SUSPENSION",
+      voieProcedure: null,
+      statut: "EN_ATTENTE_PAIEMENT",
+    });
+    await payerParCarte(
+      undefined,
+      formulaire({ dossierId: "d1", optionLrar: "0", renonciationRetractation: "1" }),
+    );
+    expect(mockPrisma.payment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 199,
+        offre: "SUSP_REP_REFERE",
       }),
     });
   });

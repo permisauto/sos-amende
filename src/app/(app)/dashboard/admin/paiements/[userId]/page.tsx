@@ -214,9 +214,11 @@ export default async function FicheClientPaiementPage(props: {
                       <td className="px-4 py-3 align-top">
                         <p>{p.kind === "AMENDE" ? "Amende" : "Suspension"}</p>
                         <div className="mt-1 flex flex-wrap gap-1">
-                          {estOffreSuspension(p.kind, montant) && (
+                          {estOffreSuspension(p.offre) && (
                             <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800">
-                              Offre Suspension &amp; Invalidation
+                              {p.offre === "SUSP_REP_REFERE"
+                                ? "Recours en annulation + référé urgence"
+                                : "Recours en annulation"}
                             </span>
                           )}
                           {p.optionLrar && (

@@ -24,6 +24,12 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
     redirect(`/dashboard/cases/${id}`);
   }
 
+  const orientation = (
+    dossier.extractedData as Record<string, unknown> | null
+  )?.orientation as
+    | { recommandation?: string; raison?: string }
+    | undefined;
+
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={`/dashboard/cases/${id}`} className="text-sm text-zinc-500 hover:text-zinc-900">← Retour au dossier</Link>
@@ -52,7 +58,7 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
         </div>
       )}
       <div className="mt-6">
-        <PaiementForm dossierId={dossier.id} type={dossier.type} voie={dossier.voieProcedure} defaultEmail={user.email ?? ""} defaultName={user.name ?? ""} defaultTelephone={profil?.telephone ?? ""} />
+        <PaiementForm dossierId={dossier.id} type={dossier.type} voie={dossier.voieProcedure} defaultEmail={user.email ?? ""} defaultName={user.name ?? ""} defaultTelephone={profil?.telephone ?? ""} recommandation={orientation?.recommandation} raisonOrientation={orientation?.raison} />
       </div>
       <p className="mt-6 text-center text-xs text-zinc-500">Paiement sécurisé par carte bancaire (Stripe) ou virement bancaire. Paiement par carte immédiat ; virement validé sous 24 h ouvrées.</p>
     </div>

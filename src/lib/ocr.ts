@@ -1,5 +1,11 @@
 import type { CategorieDocument, ExtractedData } from "@/lib/moteur";
-import { aplatirDocV2, docTypePourCategorie, parserDocV2 } from "@/lib/doc-v2";
+import {
+  aplatirDocV2,
+  docTypePourCategorie,
+  parserDocV2,
+  reconnaitreNatureInfraction,
+  reconnaitreNatureMesure,
+} from "@/lib/doc-v2";
 import { enregistrerAppelGemini, quotaGeminiRestant } from "@/lib/gemini-quota";
 import { ecrireCacheOcr, hashBuffer, lireCacheOcr } from "@/lib/ocr-cache";
 
@@ -462,7 +468,19 @@ async function geminiFlashOcrUnEssai(buffer: Buffer): Promise<OcrResult | null> 
     // clé plate n'est lue ici : le prompt est la source unique du structuré.
     const docV2 = parserDocV2(parse);
     if (!docV2) return { texte, ...(usage ? { usage } : {}) };
-    return { texte, extrait: aplatirDocV2(docV2), ...(usage ? { usage } : {}) };
+    const extrait = aplatirDocV2(docV2);
+    // Repli déterministe (LOT A4) : si Gemini n'a pas renseigné une nature
+    // (ou a renvoyé une valeur hors liste déjà écartée par le parser), on la
+    // reconstruit par mots-clés sur le texte brut. Jamais de valeur inventée.
+    if (!extrait.natureInfraction) {
+      const n = reconnaitreNatureInfraction(texte);
+      if (n) extrait.natureInfraction = n;
+    }
+    if (!extrait.natureMesure) {
+      const n = reconnaitreNatureMesure(texte);
+      if (n) extrait.natureMesure = n;
+    }
+    return { texte, extrait, ...(usage ? { usage } : {}) };
   } catch (err) {
     // Les échecs transitoires doivent remonter à avecRetry : c'est exactement
     // le cas à réessayer (503 « high demand »). Les autres renvoient null.
@@ -495,6 +513,7 @@ Règles impératives :
 - chaque valeur absente ou illisible = null (jamais "", "inconnu" ou "N/A") ;
 - "texte" : le texte brut intégral du document, lettre par lettre, sans reformuler ni résumer ;
 - "categorie" : une seule valeur parmi AMENDE_ANTAI, RETENTION_TERRAIN, SUSPENSION_PREFECTORALE, INVALIDATION_48SI, PERTE_POINTS_48, ANNULATION_JUDICIAIRE, INCONNU ;
+- "classification" : {"nature_infraction", "nature_mesure"} — nature_infraction = une seule valeur parmi STATIONNEMENT, EXCES_VITESSE, FEU_ROUGE_STOP, TELEPHONE_CEINTURE_COMPORTEMENT, DOCUMENTS_CONTROLE_TECHNIQUE, FPS, AUTRE ; nature_mesure = une seule valeur parmi SUSPENSION_PREFECTORALE, INVALIDATION_48SI, RETENTION, ANNULATION_JUDICIAIRE, PERTE_POINTS, AUTRE.
 - dates au format AAAA-MM-JJ, heure au format HH:MM, montants en euros décimaux (ex : 135.0) ;
 - "nom" en MAJUSCULES, "prenom" tel qu'imprimé ;
 - tout champ technique (préfecture, motif, radar, télépaiement, clé, dates de signature/stage/vérification) n'est renseigné qu'auprès d'un libellé explicite du document ; hors libellé = null (jamais de valeur déduite).
@@ -541,6 +560,10 @@ Objet attendu :
       "unite": null,
       "chiffre_retenu": null
     }
+  },
+  "classification": {
+    "nature_infraction": null,
+    "nature_mesure": null
   }
 }
 (unités de mesure autorisées : "mg/L", "g/L", "km/h")`;
@@ -607,6 +630,13 @@ const SCHEMA_REPONSE_OCR = {
             chiffre_retenu: { type: "NUMBER", nullable: true },
           },
         },
+      },
+    },
+    classification: {
+      type: "OBJECT",
+      properties: {
+        nature_infraction: { type: "STRING", nullable: true },
+        nature_mesure: { type: "STRING", nullable: true },
       },
     },
   },
@@ -1527,6 +1557,18 @@ export function normaliserPv(texte: string): Partial<ExtractedData> {
   if (natureM) {
     const libelle = natureM[1].replace(/\s*[-–—]+$/, "").trim();
     if (libelle.length >= 3) result.libelleInfraction = libelle.slice(0, 140);
+  }
+
+  // Repli déterministe (LOT A4) : les providers non-Gemini (vision, mistral,
+  // tesseract) n'ont pas d'extrait structuré — on reconstruit la nature par
+  // mots-clés sur le texte brut. Jamais de valeur inventée.
+  if (!result.natureInfraction) {
+    const n = reconnaitreNatureInfraction(texte);
+    if (n) result.natureInfraction = n;
+  }
+  if (!result.natureMesure) {
+    const n = reconnaitreNatureMesure(texte);
+    if (n) result.natureMesure = n;
   }
 
   return result;

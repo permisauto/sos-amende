@@ -10,6 +10,8 @@ import {
   lireCategorie,
   normaliserCategorie,
   parserDocV2,
+  reconnaitreNatureInfraction,
+  reconnaitreNatureMesure,
   typeInfractionPourCategorie,
 } from "./doc-v2";
 
@@ -451,5 +453,72 @@ describe("doc-v2 — documentNonDetermine (lot R4, alerte juriste)", () => {
   it("dossier pas encore analysé (aucune donnée) → pas d'alerte prématurée", () => {
     expect(documentNonDetermine(null)).toBe(false);
     expect(documentNonDetermine(undefined)).toBe(false);
+  });
+});
+
+describe("doc-v2 — classification (LOT A4)", () => {
+  it("parse les natures renvoyées par Gemini (minuscules/tirets/espaces entre tirets)", () => {
+    const doc = parserDocV2({
+      categorie: "AMENDE_ANTAI",
+      classification: {
+        nature_infraction: "exces_vitesse",
+        nature_mesure: null,
+      },
+    });
+    expect(doc?.nature_infraction).toBe("EXCES_VITESSE");
+    expect(doc?.nature_mesure).toBeUndefined();
+  });
+
+  it("valeur hors liste → écartée (jamais inventée)", () => {
+    const doc = parserDocV2({
+      categorie: "PERTE_POINTS_48",
+      classification: {
+        nature_infraction: "aaaa",
+        nature_mesure: "SUSPENSION_PREFECTORALE",
+      },
+    });
+    expect(doc?.nature_infraction).toBeUndefined();
+    expect(doc?.nature_mesure).toBe("SUSPENSION_PREFECTORALE");
+  });
+
+  it("aplatirDocV2 expose les natures en miroir plat", () => {
+    const doc = parserDocV2({
+      categorie: "SUSPENSION_PREFECTORALE",
+      classification: {
+        nature_infraction: "EXCES_VITESSE",
+        nature_mesure: "SUSPENSION_PREFECTORALE",
+      },
+    });
+    const m = aplatirDocV2(doc!);
+    expect(m.natureInfraction).toBe("EXCES_VITESSE");
+    expect(m.natureMesure).toBe("SUSPENSION_PREFECTORALE");
+  });
+});
+
+describe("doc-v2 — repli mots-clés (LOT A4)", () => {
+  it("reconnait la nature infraction par mots-clés", () => {
+    expect(reconnaitreNatureInfraction("Excès de vitesse retenu 128 km/h")).toBe(
+      "EXCES_VITESSE",
+    );
+    expect(reconnaitreNatureInfraction("Forfait post-stationnement n° 123")).toBe(
+      "FPS",
+    );
+    expect(reconnaitreNatureInfraction("stationnement gênant")).toBe(
+      "STATIONNEMENT",
+    );
+    expect(reconnaitreNatureInfraction("texte sans marqueur")).toBeUndefined();
+  });
+
+  it("reconnait la nature de mesure par mots-clés", () => {
+    expect(reconnaitreNatureMesure("arrêté de suspension préfectorale")).toBe(
+      "SUSPENSION_PREFECTORALE",
+    );
+    expect(reconnaitreNatureMesure("invalidation du permis solde nul")).toBe(
+      "INVALIDATION_48SI",
+    );
+    expect(reconnaitreNatureMesure("avis de rétention du permis")).toBe(
+      "RETENTION",
+    );
+    expect(reconnaitreNatureMesure("texte sans marqueur")).toBeUndefined();
   });
 });

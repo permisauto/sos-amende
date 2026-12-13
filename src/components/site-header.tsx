@@ -5,8 +5,8 @@ import { useState } from "react";
 
 const nav = [
   { href: "/#fonctionnement", label: "Fonctionnement" },
-  { href: "/#amendes", label: "Amendes" },
-  { href: "/#permis", label: "Permis" },
+  { href: "/deposer?type=AMENDE", label: "Amende" },
+  { href: "/deposer?type=SUSPENSION", label: "Suspension de permis" },
   { href: "/pricing", label: "Tarifs" },
 ];
 

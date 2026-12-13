@@ -5,21 +5,43 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
 import { Resend } from "resend";
 import {
-  libelleMontantDossier,
+  libelleOffre,
   kindPaiementAmende,
-  prixDossier,
-  PRIX_OPTION_LRAR,
+  prixOffre,
+  type Offre,
 } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
 import {
-  construireLienPaiementTarif,
-  tarifLienDisponible,
+  construireLienOffre,
+  offreLienDisponible,
+  type OffreLien,
 } from "@/lib/stripe-lien";
 
 export type VirementState = { ok?: boolean; error?: string; paymentId?: string } | undefined;
 
 export type CarteState = { url?: string; error?: string } | undefined;
+
+/**
+ * Offre à vendre pour un dossier. AMENDE/CONTENTIEUX sont fixes (déduits de la
+ * voie) ; SUSPENSION propose REP seul (SUSP_REP, 149 €) ou REP+référé
+ * (SUSP_REP_REFERE, 199 €) — le choix du client est lu dans le formulaire,
+ * borné aux deux valeurs, jamais forgé.
+ */
+export function offrePourDossier(
+  type: "AMENDE" | "SUSPENSION",
+  voie: string | null | undefined,
+  choixSusp: string | null,
+): Offre {
+  if (type === "SUSPENSION") {
+    return choixSusp === "SUSP_REP" ? "SUSP_REP" : "SUSP_REP_REFERE";
+  }
+  return kindPaiementAmende(voie) === "CONTENTIEUX" ? "CONTENTIEUX" : "AMENDE";
+}
+
+function offreLienPour(offre: Offre): OffreLien {
+  return offre as OffreLien;
+}
 
 export async function payerParVirement(_prev: VirementState, formData: FormData): Promise<VirementState> {
   const user = await requireUser();
@@ -30,6 +52,7 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
   const whatsapp = String(formData.get("whatsapp") ?? "").trim();
   const optionLrar = formData.get("optionLrar") === "1";
   const renonciationRetractation = formData.get("renonciationRetractation") === "1";
+  const choixSusp = String(formData.get("offre") ?? "");
 
   if (!nom || !prenom || !email) return { error: "Nom, prénom et email requis." };
   if (!whatsapp) return { error: "Numéro WhatsApp requis." };
@@ -43,13 +66,12 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
     return { error: "Ce dossier n'est pas en attente de paiement." };
   }
 
-  // Montant de l'offre du dossier : 39 € (amende simple), 149 € (contentieux
-  // contraventionnel) ou 199 € (suspension) + option LRAR. La voie stockée sur
-  // le dossier fait foi — jamais un montant fourni par le formulaire.
-  const montant = prixDossier(dossier.type, dossier.voieProcedure, optionLrar);
+  // Offre et montant calculés CÔTÉ SERVEUR — jamais depuis le navigateur.
+  const offre = offrePourDossier(dossier.type, dossier.voieProcedure, choixSusp);
+  const montant = prixOffre(offre, optionLrar);
   const kind = dossier.type === "AMENDE" ? kindPaiementAmende(dossier.voieProcedure) : dossier.type;
 
-  // Sauvegarde contact dans extractedData et User
+  // Sauvegarde contact dans extractedData (offre figée à la commande)
   const data = (dossier.extractedData as Record<string, unknown> | null) ?? {};
   const [payment] = await prisma.$transaction([
     prisma.payment.create({
@@ -60,6 +82,7 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
         currency: "EUR",
         status: "PENDING_VIREMENT",
         kind,
+        offre,
         optionLrar,
         renonciationRetractationLe: new Date(),
         renonciationRetractationTexte: TEXTE_RENONCIATION_RETRACTATION,
@@ -67,10 +90,10 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
     }),
     prisma.dossier.update({
       where: { id: dossier.id },
-      data: { extractedData: { ...data, contactNom: nom, contactPrenom: prenom, contactEmail: email, contactWhatsapp: whatsapp } as object },
+      data: { extractedData: { ...data, contactNom: nom, contactPrenom: prenom, contactEmail: email, contactWhatsapp: whatsapp, offre } as object },
     }),
     prisma.user.update({ where: { id: user.id }, data: { name: `${prenom} ${nom}`, telephone: whatsapp } }),
-    prisma.dossierEvent.create({ data: { dossierId: dossier.id, type: "EN_ATTENTE", detail: `Virement demandé — ${prenom} ${nom} / ${whatsapp}${optionLrar ? " (+ LRAR)" : ""}` } }),
+    prisma.dossierEvent.create({ data: { dossierId: dossier.id, type: "EN_ATTENTE", detail: `Virement demandé — ${prenom} ${nom} / ${whatsapp} / ${libelleOffre(offre)}${optionLrar ? " (+ LRAR)" : ""}` } }),
   ]);
 
   revalidatePath(`/dashboard/paiement/${dossierId}`);
@@ -81,17 +104,12 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
     if (key) {
       const resend = new Resend(key);
       const from = process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>";
-      const libelle = libelleMontantDossier(
-        dossier.type,
-        dossier.voieProcedure,
-        optionLrar,
-      );
-      const optionLinee = optionLrar ? `<p>Option « lettre recommandée » incluse (+${PRIX_OPTION_LRAR} €).</p>` : "";
+      const libelle = `${prixOffre(offre, optionLrar)} €`;
       await resend.emails.send({
         from,
         to: email,
         subject: "SOS Amende — votre compte est créé, virement en attente",
-        html: `<p>Bonjour ${prenom},</p><p>Votre dossier ${dossier.type} est en attente de virement ${libelle}.</p>${optionLinee}<p><strong>RIB :</strong> ${RIB.iban} / BIC ${RIB.bic} / Titulaire ${RIB.titulaire}</p><p><strong>Référence :</strong> ${dossier.id.slice(0, 8).toUpperCase()} — ${prenom} ${nom}</p><p>Dès que le virement est effectué, envoyez la référence + capture par email à contact@recours-permis-pv.com. Un juriste validera sous 24h.</p>`,
+        html: `<p>Bonjour ${prenom},</p><p>Votre dossier ${dossier.type} est en attente de virement ${libelle} (${libelleOffre(offre)})${optionLrar ? " (+ lettre recommandée)" : ""}.</p><p><strong>RIB :</strong> ${RIB.iban} / BIC ${RIB.bic} / Titulaire ${RIB.titulaire}</p><p><strong>Référence :</strong> ${dossier.id.slice(0, 8).toUpperCase()} — ${prenom} ${nom}</p><p>Dès que le virement est effectué, envoyez la référence + capture par email à contact@recours-permis-pv.com. Un juriste validera sous 24h.</p>`,
       });
     }
   } catch (e) {
@@ -106,6 +124,7 @@ export async function payerParCarte(_prev: CarteState, formData: FormData): Prom
   const dossierId = String(formData.get("dossierId") ?? "");
   const optionLrar = formData.get("optionLrar") === "1";
   const renonciationRetractation = formData.get("renonciationRetractation") === "1";
+  const choixSusp = String(formData.get("offre") ?? "");
 
   // Garde-fou CGV Art. 7.
   if (!renonciationRetractation) {
@@ -118,12 +137,12 @@ export async function payerParCarte(_prev: CarteState, formData: FormData): Prom
     return { error: "Ce dossier n'est pas en attente de paiement." };
   }
 
-  // Montant côté serveur (jamais le navigateur).
-  const montant = prixDossier(dossier.type, dossier.voieProcedure, optionLrar);
+  const offre = offrePourDossier(dossier.type, dossier.voieProcedure, choixSusp);
+  const montant = prixOffre(offre, optionLrar);
   const kind = dossier.type === "AMENDE" ? kindPaiementAmende(dossier.voieProcedure) : dossier.type;
 
   // Si le lien du tarif n'est pas configuré, on refuse AVANT de créer la commande.
-  if (!tarifLienDisponible(dossier.type, dossier.voieProcedure, optionLrar)) {
+  if (!offreLienDisponible(offreLienPour(offre), optionLrar)) {
     return { error: "Le paiement par carte n'est pas disponible pour ce tarif." };
   }
 
@@ -135,6 +154,7 @@ export async function payerParCarte(_prev: CarteState, formData: FormData): Prom
       currency: "EUR",
       status: "PENDING_CARTE",
       kind,
+      offre,
       mode: "CARTE",
       optionLrar,
       renonciationRetractationLe: new Date(),
@@ -142,11 +162,10 @@ export async function payerParCarte(_prev: CarteState, formData: FormData): Prom
     },
   });
 
-  const url = construireLienPaiementTarif(
+  const url = construireLienOffre(
     payment.id,
     user.email,
-    dossier.type,
-    dossier.voieProcedure,
+    offreLienPour(offre),
     optionLrar,
   );
   if (!url) {

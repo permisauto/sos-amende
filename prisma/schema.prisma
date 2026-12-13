@@ -472,7 +472,11 @@ model Payment {
   amount           Decimal   @db.Decimal(10, 2)
   currency         String    @default("EUR")
   status           String
-  kind             String    @default("AMENDE") // AMENDE | SUSPENSION
+  kind             String    @default("AMENDE") // AMENDE | SUSPENSION | CONTENTIEUX
+  // Offre vendue (source de vérité — plus de déduction par montant) :
+  // AMENDE | CONTENTIEUX | SUSP_REP | SUSP_REP_REFERE. Nullable : les anciens
+  // paiements sont backfillés via `kind` + montant (migration dédiée).
+  offre            String?
   optionLrar       Boolean   @default(false) // +10 € lettre recommandée avec accusé de réception
   // Renonciation au droit de rétractation (CGV Art. 4) — consentement recueilli
   // avant l'exécution immédiate du service. Trace : horodatage + texte exact accepté.

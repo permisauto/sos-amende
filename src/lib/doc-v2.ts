@@ -1,10 +1,14 @@
 import { z } from "zod";
 import {
   CATEGORIES_DOCUMENT,
+  NATURES_INFRACTION,
+  NATURES_MESURE,
   type CategorieDocument,
   type DocV2,
   type ExtractedData,
   type Mesure,
+  type NatureInfraction,
+  type NatureMesure,
 } from "@/lib/moteur";
 import type { DocTypeAnalyse } from "@/lib/envoi";
 
@@ -217,6 +221,36 @@ const schemaImpact = z.object({
   mesure_technique: schemaMesure,
 });
 
+/** Normalisation défensive d'une valeur de classification (nature infraction /
+ * mesure) : minuscules/espaces/tirets → MAJUSCULES_UNDERSCORE, sinon indéfini. */
+function normaliserValeurEnum(
+  v: unknown,
+  liste: readonly string[],
+): string | undefined {
+  if (typeof v !== "string") return undefined;
+  const t = v.trim().toUpperCase().replace(/[\s-]+/g, "_");
+  return liste.includes(t) ? t : undefined;
+}
+
+/** Classification documentaire (LOT A4) : renvoyée par Gemini à la racine.
+ * Les deux valeurs sont bornées à leurs listes — jamais inventées. */
+const schemaClassification = z.object({
+  nature_infraction: z
+    .unknown()
+    .transform((v): NatureInfraction | undefined => {
+      const n = normaliserValeurEnum(v, NATURES_INFRACTION as readonly string[]);
+      return n as NatureInfraction | undefined;
+    })
+    .optional(),
+  nature_mesure: z
+    .unknown()
+    .transform((v): NatureMesure | undefined => {
+      const n = normaliserValeurEnum(v, NATURES_MESURE as readonly string[]);
+      return n as NatureMesure | undefined;
+    })
+    .optional(),
+});
+
 /** Parse une section sans jamais lever ; rend `undefined` si la section est
  * absente, d'un type inattendu, ou vide (aucun champ exploitable). */
 function lireSection<S extends z.ZodType>(
@@ -264,6 +298,18 @@ export function parserDocV2(brut: unknown): DocV2 | null {
     lu("impact_et_sanctions_financieres"),
   );
   if (impact) doc.impact_et_sanctions_financieres = impact;
+
+  // Classification documentaire (LOT A4) : racine « classification » repliée
+  // vers la racine (`lu`) pour la tolérance de forme, comme les sections.
+  const classification = lireSection(schemaClassification, lu("classification"));
+  if (classification) {
+    if (classification.nature_infraction) {
+      doc.nature_infraction = classification.nature_infraction;
+    }
+    if (classification.nature_mesure) {
+      doc.nature_mesure = classification.nature_mesure;
+    }
+  }
   return doc;
 }
 
@@ -416,6 +462,10 @@ export function aplatirDocV2(doc: DocV2): Partial<ExtractedData> {
     if (impact.mesure_technique) m.mesure = impact.mesure_technique;
   }
 
+  // Classification documentaire (LOT A4) — miroir plat.
+  if (doc.nature_infraction) m.natureInfraction = doc.nature_infraction;
+  if (doc.nature_mesure) m.natureMesure = doc.nature_mesure;
+
   return m;
 }
 
@@ -479,4 +529,67 @@ export function alignerDocType(
   }
   if (docType) data.docType = docType;
   else delete data.docType;
+}
+
+// ---------------------------------------------------------------------------
+// Repli déterministe (LOT A4) : reconnaissance de la nature de l'infraction et
+// de la mesure sur le permis par mots-clés, quand Gemini ne renvoie rien ou
+// renvoie une valeur hors liste. Module pur — aucun réseau, aucun fondement.
+// ---------------------------------------------------------------------------
+
+function normaliserIndex(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/** Mots-clés → nature d'infraction. L'ordre importe : les marqueurs les plus
+ * spécifiques d'abord (FPS avant stationnement générique, etc.). */
+const NATURES_MOTS_CLES: readonly {
+  nature: NatureInfraction;
+  motif: RegExp;
+}[] = [
+  { nature: "FPS", motif: /forfait post[- ]?stationnement|\bfps\b|\brapo\b/ },
+  { nature: "EXCES_VITESSE", motif: /exces de vitesse|vitesse (retenue|relevee|constatee)|depassement|radar/ },
+  { nature: "FEU_ROUGE_STOP", motif: /feu (rouge|tricolore)|arret (non respecte|non marque)|\bstop\b|cedez[- ]le[- ]passage/ },
+  { nature: "TELEPHONE_CEINTURE_COMPORTEMENT", motif: /telephone|ceinture|casque|usage d['e ]un tele|bande d'arret d'urgence/ },
+  { nature: "DOCUMENTS_CONTROLE_TECHNIQUE", motif: /controle technique|assurance|permis de conduire (non presente|absent)|carte grise|documents? (afferent|du vehicule)/ },
+  { nature: "STATIONNEMENT", motif: /stationnement|parking|zone payante|horodateur/ },
+];
+
+/** Reconstruction de la nature d'infraction depuis le texte brut du document. */
+export function reconnaitreNatureInfraction(
+  texte: string | null | undefined,
+): NatureInfraction | undefined {
+  if (!texte) return undefined;
+  const t = normaliserIndex(texte);
+  for (const { nature, motif } of NATURES_MOTS_CLES) {
+    if (motif.test(t)) return nature;
+  }
+  return undefined;
+}
+
+/** Mots-clés → nature de la mesure sur le permis (suspension, invalidation…). */
+const MESURE_MOTS_CLES: readonly {
+  nature: NatureMesure;
+  motif: RegExp;
+}[] = [
+  { nature: "INVALIDATION_48SI", motif: /invalidation|solde (de points )?nul|perte de validite|notification 48/ },
+  { nature: "ANNULATION_JUDICIAIRE", motif: /annulation judiciaire|tribunal|jugement|ordonnance/ },
+  { nature: "PERTE_POINTS", motif: /retrait de points|perte de points|solde de points|notification de retrait/ },
+  { nature: "RETENTION", motif: /retention (du permis|immediate)|avis de retention|permis retenu/ },
+  { nature: "SUSPENSION_PREFECTORALE", motif: /suspension (du permis|administrative|prefectorale)|arrete (de suspension|prefectoral)/ },
+];
+
+/** Repli mots-clés : nature de la mesure sur le permis. */
+export function reconnaitreNatureMesure(
+  texte: string | null | undefined,
+): NatureMesure | undefined {
+  if (!texte) return undefined;
+  const t = normaliserIndex(texte);
+  for (const { nature, motif } of MESURE_MOTS_CLES) {
+    if (motif.test(t)) return nature;
+  }
+  return undefined;
 }

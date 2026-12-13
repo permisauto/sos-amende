@@ -33,6 +33,10 @@ import {
 } from "@/lib/procedure";
 import { prixBase, prixDossier } from "@/lib/tarifs";
 import {
+  extraireDureeMois,
+  orienterSuspension,
+} from "@/lib/orientation-suspension";
+import {
   formaterLettreOfficielle,
   identiteExtrait,
   type CanalEnvoi,
@@ -597,6 +601,35 @@ export async function analyserDossier(
     where: { dossierId: dossier.id, type: "ANALYSE" },
     select: { id: true },
   }));
+
+  // Orientation de la formule pour une suspension (LOT A5) : trace factuelle
+  // des critères évalués + recommandation, stockée dans `extractedData` (JSON,
+  // aucune migration). Aucun pourcentage, jamais bloquant. L'orientation est
+  // écrite AVANT la transaction (elle alimente `data`, qui devient
+  // `extractedData`).
+  if (dossier.type === "SUSPENSION") {
+    const limite = dateLimitePv(data.date, "SUSPENSION");
+    const delegationRecoursDepassee =
+      limite !== null && limite.getTime() < Date.now();
+    const urgence = data.urgencePro === true || Boolean(data.urgenceSituation);
+    const orientation = orienterSuspension({
+      delegationRecoursDepassee,
+      motifCorrobore: faille !== null,
+      urgence,
+      dureeTotaleMois: extraireDureeMois(data as Record<string, unknown>),
+    });
+    (data as Record<string, unknown>).orientation = {
+      criteres: {
+        delegationRecoursDepassee,
+        motifCorrobore: faille !== null,
+        urgence,
+        dureeTotaleMois: extraireDureeMois(data as Record<string, unknown>),
+      },
+      recommandation: orientation.recommandation,
+      raison: orientation.raison,
+      horodatage: new Date().toISOString(),
+    };
+  }
 
   const contentieux = voie === "CONTENTIEUX_CONTRAVENTION";
   // Un dossier contentieux est payé à part (149 €) : la validation du virement

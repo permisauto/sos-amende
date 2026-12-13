@@ -21,6 +21,7 @@ type Paiement = {
   amount: unknown;
   status: string;
   kind: string;
+  offre?: string | null;
   mode?: string | null;
   optionLrar: boolean;
   createdAt: Date;
@@ -126,7 +127,8 @@ export function PaiementsAdmin({
               const enAttente = p.status === "PENDING_VIREMENT";
               const aRembourser = p.status === "REFUND_DUE";
               const montant = Number(p.amount);
-              const estContentieux = estOffreContentieux(p.kind, montant);
+              const estContentieux = estOffreContentieux(p.offre);
+              const estSuspension = estOffreSuspension(p.offre);
               return (
                 <tr key={p.id} className="hover:bg-zinc-50">
                   <td className="px-4 py-3 align-top">
@@ -155,9 +157,11 @@ export function PaiementsAdmin({
                           Offre Contentieux (tribunal de police)
                         </span>
                       )}
-                      {estOffreSuspension(p.kind, montant) && (
+                      {estSuspension && (
                         <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800">
-                          Offre Suspension &amp; Invalidation
+                          {p.offre === "SUSP_REP_REFERE"
+                            ? "Recours en annulation + référé urgence"
+                            : "Recours en annulation"}
                         </span>
                       )}
                       {p.optionLrar && (

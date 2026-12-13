@@ -5,6 +5,8 @@ import {
   PRIX_CONTENTIEUX,
   PRIX_OPTION_LRAR,
   PRIX_SUSPENSION,
+  PRIX_SUSP_REP,
+  PRIX_SUSP_REP_REFERE,
   estOffreContentieux,
   estOffreSuspension,
   kindPaiementAmende,
@@ -16,6 +18,9 @@ import {
   prixBase,
   prixBaseAmende,
   prixDossier,
+  prixOffre,
+  prixOffreBase,
+  libelleOffre,
 } from "./tarifs";
 
 describe("prixBase", () => {
@@ -70,15 +75,13 @@ describe("offre Suspension & Invalidation (offre unique 199 €)", () => {
     expect(montantAvecOption("SUSPENSION", true)).toBe(209);
   });
 
-  it("estOffreSuspension s'appuie sur le montant débité (source de vérité)", () => {
-    expect(estOffreSuspension("SUSPENSION", 199)).toBe(true);
-    expect(estOffreSuspension("SUSPENSION", 209)).toBe(true);
-    // Anciens paiements à 59 € / 69 € : ce n'était pas l'offre 199 €.
-    expect(estOffreSuspension("SUSPENSION", 59)).toBe(false);
-    expect(estOffreSuspension("SUSPENSION", 69)).toBe(false);
-    // Une amende à 199 € n'existe pas : jamais d'offre suspension sur AMENDE.
-    expect(estOffreSuspension("AMENDE", 199)).toBe(false);
-    expect(estOffreSuspension("AMENDE", 39)).toBe(false);
+  it("estOffreSuspension lit la colonne offre (plus de déduction par montant)", () => {
+    expect(estOffreSuspension("SUSP_REP")).toBe(true);
+    expect(estOffreSuspension("SUSP_REP_REFERE")).toBe(true);
+    expect(estOffreSuspension("AMENDE")).toBe(false);
+    expect(estOffreSuspension("CONTENTIEUX")).toBe(false);
+    expect(estOffreSuspension(null)).toBe(false);
+    expect(estOffreSuspension(undefined)).toBe(false);
   });
 
   it("l'amende reste étanche : 39 € partout", () => {
@@ -127,10 +130,46 @@ describe("contentieux contraventionnel (149 €)", () => {
     expect(kindPaiementAmende(null)).toBe("AMENDE");
   });
 
-  it("estOffreContentieux s'appuie sur le montant débité", () => {
-    expect(estOffreContentieux("CONTENTIEUX", 149)).toBe(true);
-    expect(estOffreContentieux("CONTENTIEUX", 159)).toBe(true);
-    expect(estOffreContentieux("CONTENTIEUX", 39)).toBe(false);
-    expect(estOffreContentieux("AMENDE", 149)).toBe(false);
+  it("estOffreContentieux lit la colonne offre", () => {
+    expect(estOffreContentieux("CONTENTIEUX")).toBe(true);
+    expect(estOffreContentieux("AMENDE")).toBe(false);
+    expect(estOffreContentieux("SUSP_REP")).toBe(false);
+    expect(estOffreContentieux(null)).toBe(false);
+  });
+});
+
+describe("offres (enum Offre + prixOffre)", () => {
+  it("expose les bons prix de base", () => {
+    expect(PRIX_SUSP_REP).toBe(149);
+    expect(PRIX_SUSP_REP_REFERE).toBe(199);
+    expect(prixOffreBase("AMENDE")).toBe(39);
+    expect(prixOffreBase("CONTENTIEUX")).toBe(149);
+    expect(prixOffreBase("SUSP_REP")).toBe(149);
+    expect(prixOffreBase("SUSP_REP_REFERE")).toBe(199);
+  });
+
+  it("prixOffre ajoute l'option LRAR (+10 €) sur toutes les offres", () => {
+    expect(prixOffre("AMENDE")).toBe(39);
+    expect(prixOffre("AMENDE", true)).toBe(49);
+    expect(prixOffre("CONTENTIEUX", true)).toBe(159);
+    expect(prixOffre("SUSP_REP")).toBe(149);
+    expect(prixOffre("SUSP_REP", true)).toBe(159);
+    expect(prixOffre("SUSP_REP_REFERE", true)).toBe(209);
+  });
+
+  it("deux offres valent 149 € : l'offre ne se déduit plus du montant", () => {
+    // CONTENTIEUX et SUSP_REP ont le même prix (149 €) mais sont distinctes.
+    expect(prixOffreBase("CONTENTIEUX")).toBe(prixOffreBase("SUSP_REP"));
+    expect(estOffreContentieux("SUSP_REP")).toBe(false);
+    expect(estOffreSuspension("SUSP_REP")).toBe(true);
+  });
+
+  it("libelleOffre rend un libellé clair ou un repli", () => {
+    expect(libelleOffre("AMENDE")).toBe("Amende forfaitaire");
+    expect(libelleOffre("CONTENTIEUX")).toBe("Amende de 4e ou 5e classe");
+    expect(libelleOffre("SUSP_REP")).toBe("Recours en annulation");
+    expect(libelleOffre("SUSP_REP_REFERE")).toBe("Recours en annulation + référé urgence");
+    expect(libelleOffre(null)).toBe("Offre à préciser");
+    expect(libelleOffre("INCONNU")).toBe("Offre à préciser");
   });
 });

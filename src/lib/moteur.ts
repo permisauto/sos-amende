@@ -25,6 +25,32 @@ export const CATEGORIES_DOCUMENT = [
 ] as const;
 export type CategorieDocument = (typeof CATEGORIES_DOCUMENT)[number];
 
+/** Nature de l'infraction (LOT A4 — reconnaissance structurée du document).
+ * Distincte de la catégorie (le contenant) : la nature décrit le fait reproché
+ * (stationnement, excès de vitesse…). Repli déterministe par mots-clés si Gemini
+ * ne renvoie rien ou renvoie une valeur hors liste. */
+export const NATURES_INFRACTION = [
+  "STATIONNEMENT",
+  "EXCES_VITESSE",
+  "FEU_ROUGE_STOP",
+  "TELEPHONE_CEINTURE_COMPORTEMENT",
+  "DOCUMENTS_CONTROLE_TECHNIQUE",
+  "FPS",
+  "AUTRE",
+] as const;
+export type NatureInfraction = (typeof NATURES_INFRACTION)[number];
+
+/** Nature de la mesure prise sur le permis (LOT A4). */
+export const NATURES_MESURE = [
+  "SUSPENSION_PREFECTORALE",
+  "INVALIDATION_48SI",
+  "RETENTION",
+  "ANNULATION_JUDICIAIRE",
+  "PERTE_POINTS",
+  "AUTRE",
+] as const;
+export type NatureMesure = (typeof NATURES_MESURE)[number];
+
 /** Mesure technique lue sur le document (alcootest mg/L, vitesse km/h). */
 export type Mesure = {
   valeur: number;
@@ -97,6 +123,10 @@ export type DocV2 = {
   profil_client?: DocV2ProfilClient;
   faits_et_infraction?: DocV2FaitsInfraction;
   impact_et_sanctions_financieres?: DocV2ImpactSanctions;
+  /** Nature de l'infraction (LOT A4) — racine « classification ». */
+  nature_infraction?: NatureInfraction;
+  /** Nature de la mesure sur le permis (LOT A4) — racine « classification ». */
+  nature_mesure?: NatureMesure;
 };
 
 export type ExtractedData = {
@@ -214,6 +244,10 @@ export type ExtractedData = {
   // miroir assuré par `aplatirDocV2` + alignement par `alignerDocType`.
   categorie?: CategorieDocument;
   doc_v2?: DocV2;
+  /** Nature de l'infraction reconnue (LOT A4) — miroir plat de `doc_v2`. */
+  natureInfraction?: NatureInfraction;
+  /** Nature de la mesure sur le permis reconnue (LOT A4). */
+  natureMesure?: NatureMesure;
   neph?: string;
   libelleInfraction?: string;
   dateEmission?: string;
