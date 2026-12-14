@@ -20,6 +20,11 @@ const VARIABLES_AUTORISEES = [
   "{metier}",
   "{entreprise}",
   "{risque_licenciement}",
+  // FPS — forfait de post-stationnement (phase B) : champs du questionnaire FPS.
+  "{numAvisFps}",
+  "{organismeFps}",
+  "{dateNotifFps}",
+  "{faitsFps}",
 ];
 
 function variablesDuTemplate(template: string): string[] {

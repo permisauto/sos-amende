@@ -951,4 +951,305 @@ En application des articles L. 223-6 et L. 223-1 du Code de la route, l'attestat
 En conséquence, je vous demande de bien vouloir recréditer les points ouverts par mon stage, reconstituer mon solde de points et retirer la décision d'invalidation prise à mon encontre.`,
     templateRefere: REFERE_SUSPENSION_PACK,
   },
+  // ── FPS — forfait de post-stationnement (phase B) ─────────────────────────
+  // 13 failles sourcées sur le CGCT (articles + identifiants Légifrance).
+  // Le RAPO est obligatoire (R. 2333-120-13) ; le tribunal compétent est le
+  // TSP (L. 2333-87-3, ex-CCSP). Les 5 failles #6/#7/#8/#9/#12 reposent sur un
+  // fait et/ou un arrêté local : le régime général (L. 2333-87) est cité, et
+  // l'arrêté local doit être confirmé par le juriste (jamais inventé).
+  {
+    id: "faille-fps-01-mentions-avis",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Avis de forfait de post-stationnement sans mentions obligatoires",
+    articleLoi: "art. R. 2333-120-4 et R. 2333-120-8 à R. 2333-120-10 du CGCT",
+    source:
+      "Légifrance — art. R. 2333-120-4 ; R. 2333-120-8 à R. 2333-120-10 (CGCT)",
+    regle:
+      "L'avis de paiement du forfait de post-stationnement doit comporter les mentions obligatoires prévues par l'article R. 2333-120-4 du CGCT (autorité émettrice, identification du véhicule, montant, délai et modalités de paiement et de contestation). Leur absence ou inexactitude entache l'avis d'irrégularité et justifie son annulation.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+L'avis de paiement contesté ne comporte pas l'ensemble des mentions obligatoires prescrites par l'article R. 2333-120-4 du CGCT, notamment les indications relatives à l'autorité émettrice, à l'identification du véhicule et aux modalités de contestation. Cette irrégularité entache l'avis d'illégalité.
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de l'avis de paiement n° {numAvisFps} et copie du certificat d'immatriculation.`,
+  },
+  {
+    id: "faille-fps-02-erreur-plaque",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement notifié sur une plaque ou un véhicule erroné",
+    articleLoi: "art. L. 2333-87 et R. 2333-120-13 du CGCT",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; R. 2333-120-13 (LEGIARTI000030622745)",
+    regle:
+      "Le forfait de post-stationnement est dû par le titulaire du certificat d'immatriculation du véhicule (art. L. 2333-87 CGCT). Une erreur sur l'identification du véhicule ou sur sa plaque d'immatriculation prive l'avis de base légale.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+L'avis identifie un véhicule ou une plaque d'immatriculation qui ne correspond pas au véhicule dont je suis titulaire ({plaque}). Le forfait de post-stationnement n'étant dû que par le titulaire du certificat d'immatriculation du véhicule concerné (art. L. 2333-87 du CGCT), l'avis contesté repose sur une identification erronée et doit être annulé.
+
+En application de l'article R. 2333-120-13 du CGCT, je joins à mon recours la copie de l'avis contesté et la copie du certificat d'immatriculation de mon véhicule.
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps}.`,
+  },
+  {
+    id: "faille-fps-03-redevance-payee",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement émis alors que la redevance était réglée",
+    articleLoi: "art. L. 2333-87 (II) du CGCT",
+    source: "Légifrance — art. L. 2333-87 (LEGIARTI000049919622)",
+    regle:
+      "Le forfait de post-stationnement n'est dû que lorsque la redevance de stationnement n'a pas été acquittée (art. L. 2333-87 CGCT). La preuve du paiement (ticket, application mobile, abonnement) fait obstacle au forfait.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+J'avais acquitté la redevance de stationnement pour la période concernée, au moyen d'un ticket, d'une application mobile ou d'un abonnement, comme en attestent les pièces jointes. Le forfait de post-stationnement n'étant dû que lorsque la redevance n'a pas été réglée (art. L. 2333-87 du CGCT), l'avis contesté est sans objet.
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : preuve de paiement de la redevance, copie de l'avis n° {numAvisFps} et copie du certificat d'immatriculation.`,
+  },
+  {
+    id: "faille-fps-04-vehicule-vendu",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement notifié après la cession du véhicule",
+    articleLoi: "art. L. 2333-87 (VII) et R. 2333-120-13 du CGCT",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; R. 2333-120-13 (LEGIARTI000030622745)",
+    regle:
+      "Le redevable est le titulaire du certificat d'immatriculation ; en cas de cession du véhicule antérieure à l'avis et enregistrée au système d'immatriculation des véhicules, l'acquéreur devient redevable (art. L. 2333-87, VII CGCT). La déclaration de cession et son accusé d'enregistrement écartent la responsabilité du vendeur.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+J'ai cédé le véhicule concerné avant la date de l'avis contesté ; la déclaration de cession et son accusé d'enregistrement au système d'immatriculation des véhicules figurent parmi les pièces jointes. Le redevable étant, après cession, l'acquéreur du véhicule (art. L. 2333-87, VII du CGCT), le forfait ne peut m'être réclamé.
+
+En application de l'article R. 2333-120-13 du CGCT, je joins la copie de l'avis contesté, la déclaration de cession du véhicule et son accusé d'enregistrement.
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps}.`,
+  },
+  {
+    id: "faille-fps-05-vehicule-vole",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement sur un véhicule volé ou une plaque usurpée",
+    articleLoi: "art. L. 2333-87 du CGCT",
+    source: "Légifrance — art. L. 2333-87 (LEGIARTI000049919622)",
+    regle:
+      "Le forfait de post-stationnement suppose que le véhicule identifié se trouvait sous la garde de son titulaire ; le vol du véhicule ou l'usurpation de sa plaque d'immatriculation, établis par une plainte, écartent la responsabilité du titulaire (art. L. 2333-87 CGCT ; fait à établir).",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+À la date des faits, mon véhicule avait été volé (ou sa plaque d'immatriculation usurpée), comme l'atteste la plainte déposée et jointe au présent recours. Le véhicule n'étant plus sous ma garde, le forfait de post-stationnement ne peut m'être imputé (art. L. 2333-87 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de la plainte, copie de l'avis n° {numAvisFps} et copie du certificat d'immatriculation.`,
+  },
+  {
+    id: "faille-fps-06-carte-mobilite-inclusion",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Stationnement sur emplacement réservé avec une carte mobilité inclusion valide",
+    articleLoi: "art. L. 2333-87 du CGCT (gratuité selon arrêté local)",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; gratuité CMI selon arrêté local (à confirmer)",
+    regle:
+      "Les véhicules dont le titulaire dispose d'une carte mobilité inclusion portant la mention « stationnement » bénéficient de la gratuité sur les emplacements réservés, dans les conditions fixées par l'arrêté local. La carte valide fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+Mon véhicule était stationné sur un emplacement réservé aux personnes titulaires de la carte mobilité inclusion portant la mention « stationnement », dont je dispose et dont la copie est jointe. Le stationnement étant gratuit dans cette situation, le forfait contesté est infondé (régime de l'art. L. 2333-87 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de la carte mobilité inclusion, copie de l'avis n° {numAvisFps} et copie du certificat d'immatriculation.`,
+  },
+  {
+    id: "faille-fps-07-abonnement-resident",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement alors qu'un abonnement résident était valide",
+    articleLoi: "art. L. 2333-87 du CGCT (abonnement résident selon arrêté local)",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; abonnement résident selon arrêté local (à confirmer)",
+    regle:
+      "Le stationnement des résidents peut être couvert par un abonnement délivré par la commune selon l'arrêté local ; un abonnement valide fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+Je bénéficiais, à la date des faits, d'un abonnement résident valide pour la zone concernée, dont la copie est jointe. Ce stationnement étant couvert par mon abonnement, le forfait contesté est infondé (régime de l'art. L. 2333-87 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de l'abonnement résident, copie de l'avis n° {numAvisFps} et copie du certificat d'immatriculation.`,
+  },
+  {
+    id: "faille-fps-08-signalisation-insuffisante",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement sur un emplacement sans signalisation suffisante",
+    articleLoi: "art. L. 2333-87 du CGCT (signalisation selon arrêté local)",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; signalisation selon arrêté local (à confirmer)",
+    regle:
+      "Le caractère payant d'un emplacement doit être signalé de manière suffisante selon l'arrêté local ; à défaut, le forfait est inopposable au titulaire (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+L'emplacement sur lequel mon véhicule était stationné ({lieu}) ne comportait aucune signalisation suffisante permettant d'établir que le stationnement y était payant. Le caractère payant de l'emplacement ne m'étant pas opposable, le forfait contesté est infondé (régime de l'art. L. 2333-87 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatriculation et photographies du lieu.`,
+  },
+  {
+    id: "faille-fps-09-horodateur-panne",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement alors qu'aucun moyen de paiement n'était disponible",
+    articleLoi: "art. L. 2333-87 du CGCT",
+    source: "Légifrance — art. L. 2333-87 (LEGIARTI000049919622)",
+    regle:
+      "Le forfait suppose la possibilité effective de s'acquitter de la redevance ; l'indisponibilité de tout moyen de paiement (horodateur en panne, application hors service) fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT ; fait à établir).",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+Au moment des faits, aucun moyen de paiement de la redevance n'était disponible : l'horodateur était hors service et l'application de paiement ne permettait pas de régler le stationnement. L'impossibilité de payer la redevance fait obstacle au forfait contesté (régime de l'art. L. 2333-87 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatriculation et éléments attestant l'indisponibilité du moyen de paiement.`,
+  },
+  {
+    id: "faille-fps-10-notification-mauvaise-adresse",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement notifié à une adresse erronée",
+    articleLoi: "art. R. 2333-120-8 à R. 2333-120-10 du CGCT",
+    source:
+      "Légifrance — art. R. 2333-120-8 à R. 2333-120-10 (CGCT) ; R. 2333-120-9 (LEGIARTI000039066466)",
+    regle:
+      "L'avis de paiement doit être délivré au titulaire du certificat d'immatriculation ; une notification adressée à une adresse erronée, faute de délivrance régulière, prive le forfait d'opposabilité (art. R. 2333-120-8 à R. 2333-120-10 CGCT).",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+L'avis de paiement contesté ne m'a pas été régulièrement délivré : il a été adressé à une adresse qui n'est pas la mienne. À défaut de délivrance régulière au titulaire du certificat d'immatriculation (art. R. 2333-120-8 à R. 2333-120-10 du CGCT), le forfait ne m'est pas opposable.
+
+En conséquence, je vous demande de bien vouloir annuler le forfait de post-stationnement n° {numAvisFps} qui m'est réclamé.
+
+Pièces jointes : copie de l'avis n° {numAvisFps} et justificatif de domicile.`,
+  },
+  {
+    id: "faille-fps-11-majoration-irreguliere",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Majoration du forfait de post-stationnement notifiée irrégulièrement",
+    articleLoi: "art. L. 2333-87 (IV) et R. 2333-120-33 du CGCT",
+    source:
+      "Légifrance — art. L. 2333-87 (LEGIARTI000049919622) ; R. 2333-120-33 (LEGIARTI000035976477)",
+    regle:
+      "La majoration du forfait suppose un FPS demeuré impayé à l'expiration du délai de trois mois et une notification régulière de l'avertissement ; à défaut, la majoration est irrégulière (art. L. 2333-87, IV et R. 2333-120-33 CGCT).",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "majoré" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste la majoration appliquée au forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+La majoration contestée ne m'a pas été notifiée dans des conditions régulières, de sorte que je n'ai pas été mis en mesure de m'en acquitter ni de la contester utilement. Or la majoration suppose un forfait demeuré impayé à l'expiration du délai de trois mois et une notification régulière de l'avertissement (art. L. 2333-87, IV et R. 2333-120-33 du CGCT).
+
+En conséquence, je vous demande de bien vouloir annuler la majoration appliquée et ramener le montant réclamé à celui du forfait initial.
+
+Pièces jointes : copie de l'avis majoré et de l'avertissement contestés.`,
+  },
+  {
+    id: "faille-fps-12-incoherence-zone-tarif",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Montant du forfait de post-stationnement incohérent avec la zone ou le tarif",
+    articleLoi: "art. L. 2333-87 (II) du CGCT",
+    source: "Légifrance — art. L. 2333-87 (LEGIARTI000049919622)",
+    regle:
+      "Le forfait ne peut excéder la redevance due pour la durée maximale de stationnement prévue par le barème de la zone (art. L. 2333-87, II CGCT) ; une incohérence de zone ou de tarif entache le montant d'illégalité. ⚠️ barème local à confirmer par le juriste.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+Le montant qui m'est réclamé est incohérent avec la zone de stationnement et le tarif applicables : il excède la redevance due pour la durée maximale de stationnement prévue par le barème de la zone concernée. Le forfait ne pouvant excéder cette redevance (art. L. 2333-87, II du CGCT), le montant contesté est illégal.
+
+En conséquence, je vous demande de bien vouloir annuler ou rectifier le forfait de post-stationnement n° {numAvisFps}.
+
+Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatriculation et justificatifs du tarif applicable.`,
+  },
+  {
+    id: "faille-fps-13-erreur-delais",
+    typeInfraction: "AMENDE",
+    titreFaille:
+      "Forfait de post-stationnement contesté dans les délais légaux (erreur de calcul)",
+    articleLoi: "art. R. 2333-120-13 et R. 2333-120-33 du CGCT",
+    source:
+      "Légifrance — art. R. 2333-120-13 (LEGIARTI000030622745) ; R. 2333-120-33 (LEGIARTI000035976477)",
+    regle:
+      "Le recours administratif préalable obligatoire s'exerce dans le délai d'un mois à compter de la notification (art. R. 2333-120-13 CGCT) et le recours devant le tribunal du stationnement payant dans le mois suivant le rejet (art. R. 2333-120-33 CGCT) ; ces délais légaux ne peuvent être raccourcis par l'administration.",
+    reglesDetection: [
+      { type: "texteContient", motif: "post-stationnement" },
+      { type: "texteContient", motif: "RAPO" },
+    ],
+    jurisprudence: [],
+    templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
+
+Le délai de recours qui m'a été opposé est erroné : le recours administratif préalable obligatoire s'exerce dans le délai d'un mois à compter de la notification (art. R. 2333-120-13 du CGCT), sans que ce délai puisse être raccourci par l'administration. Mon recours est donc formé dans les délais légaux.
+
+En conséquence, je vous demande de bien vouloir déclarer mon recours recevable et annuler le forfait de post-stationnement n° {numAvisFps}.
+
+Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatriculation et justificatif de la date de notification.`,
+  },
 ];
