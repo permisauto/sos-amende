@@ -1,0 +1,20 @@
+{
+  "description": "Failles CANDIDATES (statut PROPOSEE) pour la procédure FPS (forfait de post-stationnement). Aucun article de loi ni jurisprudence n'est rédigé ici : chaque entrée est une piste d'analyse à faire valider par un juriste. Les champs `articleLoi`, `regle` et `templateLettre` sont volontairement vides (source à fournir). Aucune écriture en base n'est effectuée.",
+  "typeInfraction": "AMENDE",
+  "statut": "PROPOSEE",
+  "candidats": [
+    { "id": "fps-candidat-01", "titre": "Mentions manquantes ou erronées sur l'avis de FPS" },
+    { "id": "fps-candidat-02", "titre": "Erreur de plaque ou d'identification du véhicule" },
+    { "id": "fps-candidat-03", "titre": "Redevance payée par ticket ou application mais ignorée" },
+    { "id": "fps-candidat-04", "titre": "Véhicule vendu" },
+    { "id": "fps-candidat-05", "titre": "Véhicule volé ou usurpation de plaque" },
+    { "id": "fps-candidat-06", "titre": "Carte mobilité inclusion ou handicap" },
+    { "id": "fps-candidat-07", "titre": "Abonnement résident" },
+    { "id": "fps-candidat-08", "titre": "Signalisation insuffisante" },
+    { "id": "fps-candidat-09", "titre": "Horodateur ou application en panne" },
+    { "id": "fps-candidat-10", "titre": "Notification à une mauvaise adresse" },
+    { "id": "fps-candidat-11", "titre": "Notification irrégulière d'un FPS majoré" },
+    { "id": "fps-candidat-12", "titre": "Incohérence de zone ou de tarif" },
+    { "id": "fps-candidat-13", "titre": "Erreur de calcul des délais" }
+  ]
+}

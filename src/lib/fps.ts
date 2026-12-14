@@ -1,0 +1,64 @@
+/**
+ * Procédure « Forfait de post-stationnement » (FPS) — phase B.
+ *
+ * Le FPS n'est pas une amende ANTAI ni un contentieux contraventionnel : c'est
+ * une procédure administrative locale en deux temps :
+ *  1. RAPO (recours administratif préalable obligatoire) dans le mois suivant
+ *     la notification — offre FPS_RAPO (29 €) ;
+ *  2. recours devant la Commission du contentieux du stationnement payant
+ *     (CCSP, Limoges) dans le mois suivant la décision de rejet (ou le silence
+ *     d'un mois) — offre FPS_CCSP (39 €). SOS Amende ne fait que préparer le
+ *     dossier, n'envoie rien par la poste pour cette étape.
+ *
+ * Module PUR : aucune dépendance, aucune valeur en dur hors les libellés de
+ * statut. Aucun article de loi ni jurisprudence n'est inventé ici.
+ */
+
+/** Statuts de progression d'un dossier FPS (colonne `Dossier.statutFps`). */
+export const STATUTS_FPS = [
+  "A_ENVOYER",
+  "RAPO_ENVOYE",
+  "ATTENTE_REPONSE",
+  "FAVORABLE",
+  "REFUS_OU_SILENCE",
+  "CCSP_PREPARE",
+  "CLOS",
+] as const;
+
+export type StatutFps = (typeof STATUTS_FPS)[number];
+
+/** Libellé court côté client/juriste, sans fondement juridique. */
+export const LIBELLES_STATUT_FPS: Record<StatutFps, string> = {
+  A_ENVOYER: "Recours à envoyer (RAPO)",
+  RAPO_ENVOYE: "RAPO envoyé",
+  ATTENTE_REPONSE: "En attente de réponse",
+  FAVORABLE: "Réponse favorable",
+  REFUS_OU_SILENCE: "Refus ou silence (étape CCSP possible)",
+  CCSP_PREPARE: "Recours CCSP préparé",
+  CLOS: "Dossier clôturé",
+};
+
+/** Ordre linéaire de progression (les retours ne sont pas prévus ici). */
+const ORDRE: readonly StatutFps[] = STATUTS_FPS;
+
+/** Statut suivant dans la progression, `null` si déjà au dernier. */
+export function statutFpsSuivant(actuel: StatutFps): StatutFps | null {
+  const i = ORDRE.indexOf(actuel);
+  if (i < 0 || i >= ORDRE.length - 1) return null;
+  return ORDRE[i + 1];
+}
+
+/** Valide une valeur (formulaire) — jamais de statut hors liste. */
+export function lireStatutFps(v: unknown): StatutFps | null {
+  return typeof v === "string" && (STATUTS_FPS as readonly string[]).includes(v)
+    ? (v as StatutFps)
+    : null;
+}
+
+/** Libellé de progression d'un dossier FPS, repli neutre si absent. */
+export function libelleStatutFps(v: string | null | undefined): string {
+  if (v && (STATUTS_FPS as readonly string[]).includes(v)) {
+    return LIBELLES_STATUT_FPS[v as StatutFps];
+  }
+  return "Statut à préciser";
+}
