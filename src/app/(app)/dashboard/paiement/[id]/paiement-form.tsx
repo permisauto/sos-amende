@@ -12,12 +12,13 @@ import {
 } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
-import { tarifLienDisponible } from "@/lib/stripe-lien";
+import { tarifLienDisponible, offreLienDisponible } from "@/lib/stripe-lien";
 
 export function PaiementForm({
   dossierId,
   type,
   voie,
+  offreFps,
   defaultEmail,
   defaultName,
   defaultTelephone,
@@ -27,6 +28,8 @@ export function PaiementForm({
   dossierId: string;
   type: "AMENDE" | "SUSPENSION";
   voie?: string | null;
+  /** FPS : offre imposée par l'étape (RAPO ou CCSP) — pas de sélecteur. */
+  offreFps?: "FPS_RAPO" | "FPS_CCSP";
   defaultEmail: string;
   defaultName: string;
   defaultTelephone?: string;
@@ -51,11 +54,13 @@ export function PaiementForm({
   const [optionLrar, setOptionLrar] = useState(false);
   const [renonciation, setRenonciation] = useState(false);
   const [offre, setOffre] = useState<Offre>(
-    type === "SUSPENSION"
-      ? recommandation === "REP_SEUL"
-        ? "SUSP_REP"
-        : "SUSP_REP_REFERE"
-      : "AMENDE",
+    offreFps
+      ? offreFps
+      : type === "SUSPENSION"
+        ? recommandation === "REP_SEUL"
+          ? "SUSP_REP"
+          : "SUSP_REP_REFERE"
+        : "AMENDE",
   );
 
   const [virementConfirme, setVirementConfirme] = useState(false);
@@ -66,14 +71,18 @@ export function PaiementForm({
   // Prix affiché : pour une suspension, l'offre choisie (REP seul vs REP+référé)
   // fixe le montant ; pour une amende, le catalogue conserve le calcul 39/149.
   const libelleMontantAffiche =
-    type === "SUSPENSION"
-      ? `${prixOffre(offre, optionLrar)} €`
-      : libelleMontantDossier(type, voie, optionLrar);
+    offreFps
+      ? `${prixOffre(offreFps, optionLrar)} €`
+      : type === "SUSPENSION"
+        ? `${prixOffre(offre, optionLrar)} €`
+        : libelleMontantDossier(type, voie, optionLrar);
 
   const libelleMontantCentimesAffiche =
-    type === "SUSPENSION"
-      ? `${prixOffre(offre, optionLrar).toFixed(2).replace(".", ",")} €`
-      : libelleMontantCentimesDossier(type, voie, optionLrar);
+    offreFps
+      ? `${prixOffre(offreFps, optionLrar).toFixed(2).replace(".", ",")} €`
+      : type === "SUSPENSION"
+        ? `${prixOffre(offre, optionLrar).toFixed(2).replace(".", ",")} €`
+        : libelleMontantCentimesDossier(type, voie, optionLrar);
 
   if (virementState?.ok) {
     return (
@@ -113,7 +122,9 @@ export function PaiementForm({
     );
   }
 
-  const carteDisponible = tarifLienDisponible(type, voie, optionLrar);
+  const carteDisponible = offreFps
+    ? offreLienDisponible(offreFps, optionLrar)
+    : tarifLienDisponible(type, voie, optionLrar);
 
   return (
     <div className="flex flex-col gap-6">

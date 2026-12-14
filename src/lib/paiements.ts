@@ -17,15 +17,39 @@ import type { PrismaClient } from "@/prisma/generated-client";
  */
 export async function marquerDossierPaye(
   dep: Pick<PrismaClient, "dossier" | "dossierEvent">,
-  payment: { dossierId: string | null; kind: string },
+  payment: { dossierId: string | null; kind: string; offre?: string | null },
 ): Promise<string | null> {
   if (!payment.dossierId) return null;
 
   const dossierLie = await dep.dossier.findUnique({
     where: { id: payment.dossierId },
-    select: { id: true, statut: true },
+    select: { id: true, statut: true, statutFps: true },
   });
-  if (!dossierLie || dossierLie.statut !== "EN_ATTENTE_PAIEMENT") {
+  if (!dossierLie) return null;
+
+  // Étape 2 FPS (CCSP) : le dossier a déjà été payé à l'étape 1. On prépare le
+  // recours CCSP — jamais de bascule du statut principal ni de crédit générique.
+  if (payment.offre === "FPS_CCSP") {
+    if (
+      dossierLie.statutFps !== "CCSP_PREPARE" &&
+      dossierLie.statutFps !== "CLOS"
+    ) {
+      await dep.dossier.update({
+        where: { id: dossierLie.id },
+        data: { statutFps: "CCSP_PREPARE" },
+      });
+      await dep.dossierEvent.create({
+        data: {
+          dossierId: dossierLie.id,
+          type: "EN_ATTENTE",
+          detail: "Paiement étape 2 CCSP validé — recours en préparation (29 €)",
+        },
+      });
+    }
+    return null;
+  }
+
+  if (dossierLie.statut !== "EN_ATTENTE_PAIEMENT") {
     return null;
   }
 

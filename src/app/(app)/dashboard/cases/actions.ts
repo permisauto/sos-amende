@@ -719,6 +719,8 @@ export async function analyserDossier(
                 voieProcedure: voie,
                 classeContravention: data.classeContravention ?? null,
                 consignationMontant: data.consignationMontant ?? null,
+                // Phase B — FPS : démarre le parcours à l'étape 1 (RAPO).
+                ...(voie === "FPS" ? { statutFps: "A_ENVOYER" } : {}),
               }
             : {}),
           ...(creditDebite ? { creditDebite: true } : {}),

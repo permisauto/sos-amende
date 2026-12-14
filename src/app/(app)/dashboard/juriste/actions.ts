@@ -5,6 +5,11 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireJuriste, requireJuristeRedacteur } from "@/lib/dal";
 import {
+  LIBELLES_STATUT_FPS,
+  lireStatutFps,
+  transitionsFpsAutorisees,
+} from "@/lib/fps";
+import {
   FAILLE_IDS,
   detecterFailles,
   remplirLettreMulti,
@@ -1410,6 +1415,53 @@ export async function retournerDossier(
   revalidatePath(`/dashboard/cases/${dossier.id}`);
   revalidatePath("/dashboard/admin/dossiers");
   redirect(`/dashboard/juriste/${dossier.id}?retourne=ok`);
+}
+
+export type FpsState = { error?: string; ok?: boolean } | undefined;
+
+/**
+ * Avance l'étape d'un dossier FPS (RAPO → réponse → CCSP → clôture). Le juriste
+ * est le seul à piloter ces étapes ; les transitions sont bornées par
+ * `transitionsFpsAutorisees` (aucune étape sautée, aucun retour arrière).
+ */
+export async function avancerStatutFps(
+  _prev: FpsState,
+  formData: FormData,
+): Promise<FpsState> {
+  await requireJuriste();
+
+  const dossierId = String(formData.get("dossierId") ?? "");
+  const cible = lireStatutFps(formData.get("statutFps"));
+  if (!cible) return { error: "Statut FPS invalide." };
+
+  const dossier = await prisma.dossier.findUnique({ where: { id: dossierId } });
+  if (!dossier) return { error: "Dossier introuvable." };
+  if (dossier.voieProcedure !== "FPS") {
+    return { error: "Ce dossier n'est pas un forfait de post-stationnement." };
+  }
+  const actuel = lireStatutFps(dossier.statutFps);
+  if (!actuel) return { error: "Statut FPS du dossier inconnu." };
+  if (!transitionsFpsAutorisees(actuel).includes(cible)) {
+    return { error: "Transition d'étape FPS non autorisée." };
+  }
+
+  await prisma.$transaction([
+    prisma.dossier.update({
+      where: { id: dossier.id },
+      data: { statutFps: cible },
+    }),
+    prisma.dossierEvent.create({
+      data: {
+        dossierId: dossier.id,
+        type: "EN_ATTENTE",
+        detail: `Étape FPS : ${LIBELLES_STATUT_FPS[cible]}`,
+      },
+    }),
+  ]);
+
+  revalidatePath(`/dashboard/juriste/${dossier.id}`);
+  revalidatePath(`/dashboard/cases/${dossier.id}`);
+  return { ok: true };
 }
 
 export async function rejeterDossier(

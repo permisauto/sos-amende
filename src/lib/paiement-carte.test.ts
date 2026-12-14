@@ -141,4 +141,37 @@ describe("traiterEvenement", () => {
     });
     expect(tx.dossier.update).not.toHaveBeenCalled();
   });
+
+  it("FPS CCSP (carte) : prépare le CCSP, aucun crédit", async () => {
+    tx.payment.findUnique.mockResolvedValue({
+      id: "pay_ccsp",
+      userId: "u1",
+      amount: 29,
+      status: "PENDING_CARTE",
+      dossierId: "d1",
+      kind: "AMENDE",
+      offre: "FPS_CCSP",
+    });
+    tx.stripeEvent.create.mockResolvedValue({});
+    tx.payment.updateMany.mockResolvedValue({ count: 1 });
+    tx.dossier.findUnique.mockResolvedValue({
+      id: "d1",
+      statut: "ENVOYE",
+      statutFps: "REFUS_OU_SILENCE",
+    });
+    tx.dossier.update.mockResolvedValue({});
+    tx.dossierEvent.create.mockResolvedValue({});
+
+    const res = await traiterEvenement(
+      dep,
+      evenement("checkout.session.completed", { client_reference_id: "pay_ccsp", amount_total: 2900 }),
+    );
+
+    expect(res).toEqual({ statut: "paye", dossierId: "d1", userId: "u1" });
+    expect(tx.dossier.update).toHaveBeenCalledWith({
+      where: { id: "d1" },
+      data: { statutFps: "CCSP_PREPARE" },
+    });
+    expect(tx.user.update).not.toHaveBeenCalled();
+  });
 });

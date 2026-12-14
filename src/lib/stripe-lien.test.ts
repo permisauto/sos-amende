@@ -3,6 +3,7 @@ import {
   construireLienOffre,
   construireLienPaiementTarif,
   offreLienDisponible,
+  offreParDefaut,
   tarifLienDisponible,
 } from "./stripe-lien";
 
@@ -15,6 +16,10 @@ const VARS = [
   "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_LRAR",
   "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_REFERE",
   "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_REFERE_LRAR",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO_LRAR",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_CCSP",
+  "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_CCSP_LRAR",
 ];
 
 afterEach(() => {
@@ -70,5 +75,26 @@ describe("API offre explicite : construireLienOffre / offreLienDisponible", () =
     expect(
       construireLienPaiementTarif("ref1", null, "AMENDE", "AMENDE_FORFAITAIRE", false),
     ).toBe("https://buy.stripe.com/test_amen?client_reference_id=ref1");
+  });
+});
+
+describe("FPS — Payment Links stationnement", () => {
+  it("offreParDefaut d'un dossier FPS → FPS_RAPO", () => {
+    expect(offreParDefaut("AMENDE", "FPS")).toBe("FPS_RAPO");
+  });
+
+  it("FPS_RAPO / FPS_CCSP lisent leur variable statique", () => {
+    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO = "https://buy.stripe.com/fps_rapo";
+    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_CCSP = "https://buy.stripe.com/fps_ccsp";
+    expect(offreLienDisponible("FPS_RAPO", false)).toBe(true);
+    expect(offreLienDisponible("FPS_CCSP", false)).toBe(true);
+    expect(construireLienOffre("ref1", null, "FPS_CCSP", false)).toBe(
+      "https://buy.stripe.com/fps_ccsp?client_reference_id=ref1",
+    );
+  });
+
+  it("FPS + LRAR utilise la variante _LRAR", () => {
+    process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO_LRAR = "https://buy.stripe.com/fps_rapo_lr";
+    expect(offreLienDisponible("FPS_RAPO", true)).toBe(true);
   });
 });

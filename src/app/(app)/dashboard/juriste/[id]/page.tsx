@@ -10,6 +10,7 @@ import { RefereEdition } from "./refere-edition";
 import { GenerateurLettre } from "./generateur-lettre";
 import { AvocatTraitement } from "./avocat-traitement";
 import { SuggestionsDrawer } from "./suggestions-drawer";
+import { FpsStatut } from "./fps-statut";
 import { PiecesManquantes } from "../pieces-manquantes";
 import { PreuvesApiBlock } from "@/components/preuves-api";
 import { Preuves, type PreuveDto } from "@/components/preuves";
@@ -138,6 +139,8 @@ type JuristeCaseDetail = {
   userId: string;
   type: "AMENDE" | "SUSPENSION";
   statut: string;
+  voieProcedure: string | null;
+  statutFps: string | null;
   pvUrl: string | null;
   pvTexte: string | null;
   extractedData: Record<string, unknown> | null;
@@ -277,6 +280,8 @@ function demoJuristeDossier(id: string): JuristeCaseDetail | null {
     userId: "dev-user",
     type: mock.type,
     statut: mock.statut,
+    voieProcedure: null,
+    statutFps: null,
     pvUrl: "/uploads/demo-pv.jpg",
     pvTexte: mock.pvTexte,
     extractedData: mock.extractedData,
@@ -826,6 +831,10 @@ export default async function JuristeCasePage(
           </div>
         )}
       </div>
+
+      {item.voieProcedure === "FPS" && (
+        <FpsStatut dossierId={item.id} statutFps={item.statutFps} />
+      )}
 
       {forclusion48si?.depasse && (
         <div

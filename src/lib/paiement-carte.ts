@@ -116,6 +116,7 @@ export async function traiterEvenement(
         await marquerDossierPaye(tx, {
           dossierId: commande.dossierId,
           kind: commande.kind,
+          offre: commande.offre,
         });
         return { statut: "paye", dossierId: commande.dossierId, userId: commande.userId };
       }

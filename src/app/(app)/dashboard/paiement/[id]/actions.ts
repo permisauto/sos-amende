@@ -32,9 +32,13 @@ function offrePourDossier(
   type: "AMENDE" | "SUSPENSION",
   voie: string | null | undefined,
   choixSusp: string | null,
+  statutFps: string | null | undefined,
 ): Offre {
   if (type === "SUSPENSION") {
     return choixSusp === "SUSP_REP" ? "SUSP_REP" : "SUSP_REP_REFERE";
+  }
+  if (voie === "FPS") {
+    return statutFps === "REFUS_OU_SILENCE" ? "FPS_CCSP" : "FPS_RAPO";
   }
   return kindPaiementAmende(voie) === "CONTENTIEUX" ? "CONTENTIEUX" : "AMENDE";
 }
@@ -62,12 +66,21 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
 
   const dossier = await prisma.dossier.findFirst({ where: { id: dossierId, userId: user.id } });
   if (!dossier) return { error: "Dossier introuvable." };
-  if (dossier.statut !== "EN_ATTENTE_PAIEMENT") {
+  // Étape 2 FPS (CCSP) : le dossier a déjà été payé et traité à l'étape 1 ; il
+  // n'est donc plus EN_ATTENTE_PAIEMENT mais reste payable pour ce second recours.
+  const etapeCcsp =
+    dossier.voieProcedure === "FPS" && dossier.statutFps === "REFUS_OU_SILENCE";
+  if (dossier.statut !== "EN_ATTENTE_PAIEMENT" && !etapeCcsp) {
     return { error: "Ce dossier n'est pas en attente de paiement." };
   }
 
   // Offre et montant calculés CÔTÉ SERVEUR — jamais depuis le navigateur.
-  const offre = offrePourDossier(dossier.type, dossier.voieProcedure, choixSusp);
+  const offre = offrePourDossier(
+    dossier.type,
+    dossier.voieProcedure,
+    choixSusp,
+    dossier.statutFps,
+  );
   const montant = prixOffre(offre, optionLrar);
   const kind = dossier.type === "AMENDE" ? kindPaiementAmende(dossier.voieProcedure) : dossier.type;
 
@@ -133,11 +146,18 @@ export async function payerParCarte(_prev: CarteState, formData: FormData): Prom
 
   const dossier = await prisma.dossier.findFirst({ where: { id: dossierId, userId: user.id } });
   if (!dossier) return { error: "Dossier introuvable." };
-  if (dossier.statut !== "EN_ATTENTE_PAIEMENT") {
+  const etapeCcsp =
+    dossier.voieProcedure === "FPS" && dossier.statutFps === "REFUS_OU_SILENCE";
+  if (dossier.statut !== "EN_ATTENTE_PAIEMENT" && !etapeCcsp) {
     return { error: "Ce dossier n'est pas en attente de paiement." };
   }
 
-  const offre = offrePourDossier(dossier.type, dossier.voieProcedure, choixSusp);
+  const offre = offrePourDossier(
+    dossier.type,
+    dossier.voieProcedure,
+    choixSusp,
+    dossier.statutFps,
+  );
   const montant = prixOffre(offre, optionLrar);
   const kind = dossier.type === "AMENDE" ? kindPaiementAmende(dossier.voieProcedure) : dossier.type;
 

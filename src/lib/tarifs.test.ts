@@ -7,8 +7,12 @@ import {
   PRIX_SUSPENSION,
   PRIX_SUSP_REP,
   PRIX_SUSP_REP_REFERE,
+  PRIX_FPS_RAPO,
+  PRIX_FPS_CCSP,
   estOffreContentieux,
   estOffreSuspension,
+  estOffreFps,
+  offreFpsPourEtape,
   kindPaiementAmende,
   libelleMontant,
   libelleMontantCentimes,
@@ -171,5 +175,37 @@ describe("offres (enum Offre + prixOffre)", () => {
     expect(libelleOffre("SUSP_REP_REFERE")).toBe("Recours en annulation + référé urgence");
     expect(libelleOffre(null)).toBe("Offre à préciser");
     expect(libelleOffre("INCONNU")).toBe("Offre à préciser");
+  });
+});
+
+describe("FPS — offres stationnement payant", () => {
+  it("RAPO et CCSP à 29 € chacun", () => {
+    expect(PRIX_FPS_RAPO).toBe(29);
+    expect(PRIX_FPS_CCSP).toBe(29);
+    expect(prixOffreBase("FPS_RAPO")).toBe(29);
+    expect(prixOffreBase("FPS_CCSP")).toBe(29);
+    expect(prixOffre("FPS_RAPO", true)).toBe(39);
+  });
+
+  it("le prix d'un dossier FPS est celui du RAPO (29 €), pas 39 €", () => {
+    expect(prixBaseAmende("FPS")).toBe(29);
+    expect(prixDossier("AMENDE", "FPS")).toBe(29);
+    expect(libelleMontantDossier("AMENDE", "FPS")).toBe("29 €");
+    expect(prixDossier("AMENDE", "FPS", true)).toBe(39);
+  });
+
+  it("estOffreFps lit la colonne offre", () => {
+    expect(estOffreFps("FPS_RAPO")).toBe(true);
+    expect(estOffreFps("FPS_CCSP")).toBe(true);
+    expect(estOffreFps("AMENDE")).toBe(false);
+    expect(estOffreFps("CONTENTIEUX")).toBe(false);
+    expect(estOffreFps(null)).toBe(false);
+  });
+
+  it("offreFpsPourEtape : CCSP seulement après refus ou silence", () => {
+    expect(offreFpsPourEtape("REFUS_OU_SILENCE")).toBe("FPS_CCSP");
+    expect(offreFpsPourEtape("ATTENTE_REPONSE")).toBe("FPS_RAPO");
+    expect(offreFpsPourEtape("A_ENVOYER")).toBe("FPS_RAPO");
+    expect(offreFpsPourEtape(null)).toBe("FPS_RAPO");
   });
 });

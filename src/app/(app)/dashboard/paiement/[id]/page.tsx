@@ -20,7 +20,15 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
     }),
   ]);
   if (!dossier) notFound();
-  if (dossier.statut !== "EN_ATTENTE_PAIEMENT" || !dossier.lettreGeneree) {
+  const etapeCcsp =
+    dossier.voieProcedure === "FPS" && dossier.statutFps === "REFUS_OU_SILENCE";
+  const eligible = dossier.statut === "EN_ATTENTE_PAIEMENT" || etapeCcsp;
+  // Étape 1 : la lettre doit exister. Étape 2 CCSP : pas de nouvelle lettre
+  // exigée pour régler le second recours.
+  if (
+    !eligible ||
+    (dossier.statut === "EN_ATTENTE_PAIEMENT" && !dossier.lettreGeneree)
+  ) {
     redirect(`/dashboard/cases/${id}`);
   }
 
@@ -33,7 +41,7 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={`/dashboard/cases/${id}`} className="text-sm text-zinc-500 hover:text-zinc-900">← Retour au dossier</Link>
-      <h1 className="mt-2 text-2xl font-bold">Finaliser — {dossier.type === "AMENDE" ? (dossier.voieProcedure === "CONTENTIEUX_CONTRAVENTION" ? "Contentieux contraventionnel" : "Contestation d'amende") : "Recours suspension"}</h1>
+      <h1 className="mt-2 text-2xl font-bold">Finaliser — {dossier.type === "AMENDE" ? (dossier.voieProcedure === "FPS" ? (etapeCcsp ? "Forfait post-stationnement — étape 2 (CCSP)" : "Forfait post-stationnement — étape 1 (RAPO)") : dossier.voieProcedure === "CONTENTIEUX_CONTRAVENTION" ? "Contentieux contraventionnel" : "Contestation d'amende") : "Recours suspension"}</h1>
       <div className="mt-4">
         <BandeauPaiement userId={user.id} />
       </div>
@@ -58,7 +66,7 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
         </div>
       )}
       <div className="mt-6">
-        <PaiementForm dossierId={dossier.id} type={dossier.type} voie={dossier.voieProcedure} defaultEmail={user.email ?? ""} defaultName={user.name ?? ""} defaultTelephone={profil?.telephone ?? ""} recommandation={orientation?.recommandation} raisonOrientation={orientation?.raison} />
+        <PaiementForm dossierId={dossier.id} type={dossier.type} voie={dossier.voieProcedure} offreFps={dossier.voieProcedure === "FPS" ? (etapeCcsp ? "FPS_CCSP" : "FPS_RAPO") : undefined} defaultEmail={user.email ?? ""} defaultName={user.name ?? ""} defaultTelephone={profil?.telephone ?? ""} recommandation={orientation?.recommandation} raisonOrientation={orientation?.raison} />
       </div>
       <p className="mt-6 text-center text-xs text-zinc-500">Paiement sécurisé par carte bancaire (Stripe) ou virement bancaire. Paiement par carte immédiat ; virement validé sous 24 h ouvrées.</p>
     </div>

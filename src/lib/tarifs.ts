@@ -54,7 +54,7 @@ export const PRIX_CONTENTIEUX = 149;
 export const PRIX_SUSP_REP = 149;
 export const PRIX_SUSP_REP_REFERE = 199;
 export const PRIX_FPS_RAPO = 29;
-export const PRIX_FPS_CCSP = 39;
+export const PRIX_FPS_CCSP = 29;
 export const PRIX_OPTION_LRAR = 10;
 
 // Rétro-compat : `PRIX_SUSPENSION` est conservé le temps que les appels à
@@ -139,11 +139,30 @@ export function estOffreContentieux(
   return offre === "CONTENTIEUX";
 }
 
+/** Ce paiement porte-t-il une offre FPS (stationnement payant) ? */
+export function estOffreFps(offre: string | null | undefined): boolean {
+  return offre === "FPS_RAPO" || offre === "FPS_CCSP";
+}
+
+/**
+ * Offre FPS à vendre selon l'étape du dossier : l'étape 1 (RAPO) par défaut,
+ * l'étape 2 (CCSP) une fois le refus ou le silence constaté.
+ */
+export function offreFpsPourEtape(
+  statutFps: string | null | undefined,
+): "FPS_RAPO" | "FPS_CCSP" {
+  return statutFps === "REFUS_OU_SILENCE" ? "FPS_CCSP" : "FPS_RAPO";
+}
+
 /** Prix de base d'un dossier d'amende selon sa voie de procédure. */
 export function prixBaseAmende(
   voie: string | null | undefined,
   optionLrar = false,
 ): number {
+  // FPS : étape 1 (RAPO) à 29 € — l'étape 2 (CCSP) est vendue via `offre`.
+  if (voie === "FPS") {
+    return PRIX_FPS_RAPO + (optionLrar ? PRIX_OPTION_LRAR : 0);
+  }
   const base = estContentieux(voie) ? PRIX_CONTENTIEUX : PRIX_AMENDE;
   return base + (optionLrar ? PRIX_OPTION_LRAR : 0);
 }

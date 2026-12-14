@@ -48,6 +48,30 @@ export function statutFpsSuivant(actuel: StatutFps): StatutFps | null {
   return ORDRE[i + 1];
 }
 
+/**
+ * Transitions autorisées depuis un statut FPS (branchement FAVORABLE /
+ * REFUS_OU_SILENCE). Sert au juriste qui avance le dossier ; ne permet jamais
+ * de sauter une étape ni de revenir en arrière.
+ */
+export function transitionsFpsAutorisees(actuel: StatutFps): StatutFps[] {
+  switch (actuel) {
+    case "A_ENVOYER":
+      return ["RAPO_ENVOYE"];
+    case "RAPO_ENVOYE":
+      return ["ATTENTE_REPONSE"];
+    case "ATTENTE_REPONSE":
+      return ["FAVORABLE", "REFUS_OU_SILENCE"];
+    case "FAVORABLE":
+      return ["CLOS"];
+    case "REFUS_OU_SILENCE":
+      return ["CCSP_PREPARE", "CLOS"];
+    case "CCSP_PREPARE":
+      return ["CLOS"];
+    case "CLOS":
+      return [];
+  }
+}
+
 /** Valide une valeur (formulaire) — jamais de statut hors liste. */
 export function lireStatutFps(v: unknown): StatutFps | null {
   return typeof v === "string" && (STATUTS_FPS as readonly string[]).includes(v)

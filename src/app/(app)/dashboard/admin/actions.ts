@@ -24,6 +24,7 @@ import { synchroniserSourceLiee } from "@/lib/veille-ingestion";
 import { invalidateQuestionsDynamiquesCache } from "@/lib/questions-dyn";
 import { invaliderCacheVeille } from "@/lib/veille-cache";
 import { marquerDossierPaye } from "@/lib/paiements";
+import { estOffreFps } from "@/lib/tarifs";
 
 export type FailleState =
   | {
@@ -635,11 +636,16 @@ export async function validerVirement(
     dossierEnValidation = await marquerDossierPaye(tx, {
       dossierId: payment.dossierId,
       kind: payment.kind,
+      offre: payment.offre,
     });
 
     // Contentieux (149 €) : le paiement est consommé par le dossier, jamais
     // converti en crédit (39 € ≠ 149 €). On ne crédite donc pas le compte.
     if (payment.kind === "CONTENTIEUX") return false;
+
+    // Offres FPS : rattachées au dossier (étape 1 ou 2), jamais un crédit
+    // générique — l'étape 2 CCSP bascule `statutFps` sans créditer le compte.
+    if (estOffreFps(payment.offre)) return false;
 
     // Top-up générique (aucun dossier en attente de paiement) : crédit +1.
     if (!dossierEnValidation) {

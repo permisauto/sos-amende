@@ -4,6 +4,7 @@ import {
   libelleStatutFps,
   lireStatutFps,
   statutFpsSuivant,
+  transitionsFpsAutorisees,
 } from "./fps";
 
 describe("statuts FPS", () => {
@@ -34,5 +35,21 @@ describe("statuts FPS", () => {
   it("libellé ou repli neutre", () => {
     expect(libelleStatutFps("RAPO_ENVOYE")).toBe("RAPO envoyé");
     expect(libelleStatutFps(undefined)).toBe("Statut à préciser");
+  });
+});
+
+describe("transitionsFpsAutorisees", () => {
+  it("suit le parcours et branche sur la réponse", () => {
+    expect(transitionsFpsAutorisees("A_ENVOYER")).toEqual(["RAPO_ENVOYE"]);
+    expect(transitionsFpsAutorisees("RAPO_ENVOYE")).toEqual(["ATTENTE_REPONSE"]);
+    expect(transitionsFpsAutorisees("ATTENTE_REPONSE")).toEqual([
+      "FAVORABLE",
+      "REFUS_OU_SILENCE",
+    ]);
+    expect(transitionsFpsAutorisees("REFUS_OU_SILENCE")).toEqual([
+      "CCSP_PREPARE",
+      "CLOS",
+    ]);
+    expect(transitionsFpsAutorisees("CLOS")).toEqual([]);
   });
 });

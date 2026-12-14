@@ -22,18 +22,20 @@ import { kindPaiementAmende } from "@/lib/tarifs";
 export type TypeCarte = "AMENDE" | "SUSPENSION";
 
 /**
- * Offres vendues par carte Stripe. Les offres FPS (phase B) sont vendues par
- * virement uniquement à ce stade — elles n'ont pas de Payment Link.
+ * Offres vendues par carte Stripe. Les offres FPS (phase B) ont leur propre
+ * Payment Link (étape 1 RAPO / étape 2 CCSP) — vendues par virement **et** carte.
  */
 export type OffreLien =
   | "AMENDE"
   | "CONTENTIEUX"
   | "SUSP_REP"
-  | "SUSP_REP_REFERE";
+  | "SUSP_REP_REFERE"
+  | "FPS_RAPO"
+  | "FPS_CCSP";
 
 /**
  * Offre par défaut d'un dossier avant choix client :
- * - AMENDE → amende simple / contentieux selon la voie ;
+ * - AMENDE → amende simple / contentieux / FPS selon la voie ;
  * - SUSPENSION → SUSP_REP_REFERE (l'offre la plus complète, 199 €) tant que le
  *   client n'a pas choisi REP seul au paywall.
  */
@@ -42,29 +44,48 @@ export function offreParDefaut(
   voie: string | null | undefined,
 ): OffreLien {
   if (type === "SUSPENSION") return "SUSP_REP_REFERE";
+  if (voie === "FPS") return "FPS_RAPO";
   return kindPaiementAmende(voie) === "CONTENTIEUX" ? "CONTENTIEUX" : "AMENDE";
 }
 
-/** Variable d'environnement correspondant à une offre (+ éventuellement LRAR). */
-function variablePour(offre: OffreLien, optionLrar: boolean): string {
-  const base = (() => {
+/**
+ * URL du Payment Link d'une offre. ACCÈS STATIQUE OBLIGATOIRE : Next.js
+ * n'intègre dans le bundle navigateur que les accès `process.env.NEXT_PUBLIC_*`
+ * littéraux — un `process.env[cléCalculée]` resterait indéfini côté client et
+ * masquerait le bouton carte.
+ */
+function lienPour(offre: OffreLien, optionLrar: boolean): string | null {
+  const v = (s: string | undefined) => s?.trim() || null;
+  if (optionLrar) {
     switch (offre) {
       case "AMENDE":
-        return "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE";
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE_LRAR);
       case "CONTENTIEUX":
-        return "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX";
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX_LRAR);
       case "SUSP_REP":
-        return "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP";
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_LRAR);
       case "SUSP_REP_REFERE":
-        return "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_REFERE";
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_REFERE_LRAR);
+      case "FPS_RAPO":
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO_LRAR);
+      case "FPS_CCSP":
+        return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_CCSP_LRAR);
     }
-  })();
-  return optionLrar ? `${base}_LRAR` : base;
-}
-
-function lienPour(offre: OffreLien, optionLrar: boolean): string | null {
-  const brute = process.env[variablePour(offre, optionLrar)];
-  return brute?.trim() || null;
+  }
+  switch (offre) {
+    case "AMENDE":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AMENDE);
+    case "CONTENTIEUX":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_CONTENTIEUX);
+    case "SUSP_REP":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP);
+    case "SUSP_REP_REFERE":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_SUSP_REP_REFERE);
+    case "FPS_RAPO":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_RAPO);
+    case "FPS_CCSP":
+      return v(process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK_FPS_CCSP);
+  }
 }
 
 /** Vrai si un lien Stripe est configuré pour cette offre. */
