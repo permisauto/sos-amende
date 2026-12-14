@@ -104,6 +104,12 @@ model Dossier {
   userId           String
   type             DossierType   @default(AMENDE) // AMENDE | SUSPENSION
   statut           DossierStatut @default(BROUILLON)
+  // Progression spécifique FPS (phase B), indépendante de `statut` (qui suit le
+  // flux de traitement générique). Un dossier FPS est `type = AMENDE` avec
+  // `voieProcedure = "FPS"` — on ne touche pas à l'enum DossierType (additif).
+  // Valeurs : A_ENVOYER | RAPO_ENVOYE | ATTENTE_REPONSE | FAVORABLE |
+  // REFUS_OU_SILENCE | CCSP_PREPARE | CLOS. Null hors dossier FPS.
+  statutFps        String?
   // Voie de procédure détectée à l'analyse (module src/lib/procedure.ts) :
   // AMENDE_FORFAITAIRE (classes 1-3, offre 39 €) | CONTENTIEUX_CONTRAVENTION
   // (classes 4-5, offre 149 € + consignation) | DELIT (avocat, aucun débit) |

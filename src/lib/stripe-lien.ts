@@ -17,12 +17,19 @@
  * dossier (paiement d'un dossier) ou d'une commande (top-up invité) ; AUCUNE
  * donnée personnelle. C'est ce que Stripe renverra dans le webhook.
  */
-import { kindPaiementAmende, type Offre } from "@/lib/tarifs";
+import { kindPaiementAmende } from "@/lib/tarifs";
 
 export type TypeCarte = "AMENDE" | "SUSPENSION";
 
-/** Offre interne de lien (identique à `tarifs.Offre`). */
-export type OffreLien = Offre;
+/**
+ * Offres vendues par carte Stripe. Les offres FPS (phase B) sont vendues par
+ * virement uniquement à ce stade — elles n'ont pas de Payment Link.
+ */
+export type OffreLien =
+  | "AMENDE"
+  | "CONTENTIEUX"
+  | "SUSP_REP"
+  | "SUSP_REP_REFERE";
 
 /**
  * Offre par défaut d'un dossier avant choix client :

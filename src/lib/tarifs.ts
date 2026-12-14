@@ -22,13 +22,21 @@
 import { estContentieux } from "./procedure";
 
 /** Codes internes des offres (champ `Payment.offre`). */
-export type Offre = "AMENDE" | "CONTENTIEUX" | "SUSP_REP" | "SUSP_REP_REFERE";
+export type Offre =
+  | "AMENDE"
+  | "CONTENTIEUX"
+  | "SUSP_REP"
+  | "SUSP_REP_REFERE"
+  | "FPS_RAPO"
+  | "FPS_CCSP";
 
 export const OFFRES: readonly Offre[] = [
   "AMENDE",
   "CONTENTIEUX",
   "SUSP_REP",
   "SUSP_REP_REFERE",
+  "FPS_RAPO",
+  "FPS_CCSP",
 ];
 
 /** Libellé client exact de chaque offre (affiché au client, jamais en dur ailleurs). */
@@ -37,12 +45,16 @@ export const LIBELLES_OFFRE: Record<Offre, string> = {
   CONTENTIEUX: "Amende de 4e ou 5e classe",
   SUSP_REP: "Recours en annulation",
   SUSP_REP_REFERE: "Recours en annulation + référé urgence",
+  FPS_RAPO: "Recours préalable (RAPO) — stationnement",
+  FPS_CCSP: "Recours CCSP — stationnement",
 };
 
 export const PRIX_AMENDE = 39;
 export const PRIX_CONTENTIEUX = 149;
 export const PRIX_SUSP_REP = 149;
 export const PRIX_SUSP_REP_REFERE = 199;
+export const PRIX_FPS_RAPO = 29;
+export const PRIX_FPS_CCSP = 39;
 export const PRIX_OPTION_LRAR = 10;
 
 // Rétro-compat : `PRIX_SUSPENSION` est conservé le temps que les appels à
@@ -61,6 +73,10 @@ export function prixOffreBase(offre: Offre): number {
       return PRIX_SUSP_REP;
     case "SUSP_REP_REFERE":
       return PRIX_SUSP_REP_REFERE;
+    case "FPS_RAPO":
+      return PRIX_FPS_RAPO;
+    case "FPS_CCSP":
+      return PRIX_FPS_CCSP;
   }
 }
 

@@ -82,6 +82,13 @@ export type AnalysePrefill = {
   metier?: string;
   entreprise?: string;
   risque_licenciement?: string;
+  // Phase B — FPS : capteurs de fait pour le RAPO (jamais pré-remplis par l'OCR).
+  dateNotifFps?: string;
+  organismeFps?: string;
+  numAvisFps?: string;
+  faitsFps?: string;
+  redevancePayeeFps?: boolean;
+  vehiculeVenduVoleFps?: boolean;
 };
 
 export function AnalyseForm({

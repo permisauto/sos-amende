@@ -894,11 +894,47 @@ describe("faillesDepuisReponses — N3 (capteur de fait → candidature)", () =>
     ).toEqual(["faille-stationnement-panneau"]);
   });
 
-  it("ne référence que des failles du catalogue validé", async () => {
+it("ne référence que des failles du catalogue validé", async () => {
     const { CATALOGUE_SOURCES } = await import("./catalogue-sources");
     const ids = new Set(CATALOGUE_SOURCES.map((f) => f.id));
     for (const cible of Object.values(FAILLES_PAR_REPONSE)) {
       for (const id of cible ?? []) expect(ids.has(id)).toBe(true);
     }
+  });
+});
+
+describe("questionnaire FPS (phase B)", () => {
+  it("le groupe FPS apparaît sur un texte de forfait de post-stationnement", () => {
+    const groupes = questionsPour({
+      type: "AMENDE",
+      texte: "Forfait de post-stationnement n° 123456 — RAPO à adresser à la commune",
+    });
+    const noms = groupes.map((g) => g.groupe);
+    expect(noms).toContain("Contexte stationnement (FPS)");
+  });
+
+  it("le groupe FPS est absent d'une amende classique", () => {
+    const groupes = questionsPour({
+      type: "AMENDE",
+      texte: "Excès de vitesse 128 km/h retenu",
+    });
+    const noms = groupes.map((g) => g.groupe);
+    expect(noms).not.toContain("Contexte stationnement (FPS)");
+  });
+
+  it("naturesPv détecte la nature fps", () => {
+    const n = naturesPv("Forfait de post-stationnement");
+    expect(n.has("fps")).toBe(true);
+  });
+
+  it("lireReponses écrit les capteurs FPS", () => {
+    const fd = new FormData();
+    fd.set("dateNotifFps", "2026-01-15");
+    fd.set("organismeFps", "Ville de Paris");
+    fd.set("redevancePayeeFps", "on");
+    const out = lireReponses(fd);
+    expect(out.dateNotifFps).toBe("2026-01-15");
+    expect(out.organismeFps).toBe("Ville de Paris");
+    expect(out.redevancePayeeFps).toBe(true);
   });
 });

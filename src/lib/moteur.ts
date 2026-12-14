@@ -248,6 +248,14 @@ export type ExtractedData = {
   natureInfraction?: NatureInfraction;
   /** Nature de la mesure sur le permis reconnue (LOT A4). */
   natureMesure?: NatureMesure;
+  // Phase B — FPS (forfait de post-stationnement) : capteurs de fait pour le
+  // RAPO, transmis au juriste — jamais un fondement automatique.
+  dateNotifFps?: string;
+  organismeFps?: string;
+  numAvisFps?: string;
+  faitsFps?: string;
+  redevancePayeeFps?: boolean;
+  vehiculeVenduVoleFps?: boolean;
   neph?: string;
   libelleInfraction?: string;
   dateEmission?: string;

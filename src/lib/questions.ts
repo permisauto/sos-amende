@@ -57,7 +57,13 @@ export const PREUVE_CLIENT_TYPES = [
 export type PreuveClient = (typeof PREUVE_CLIENT_TYPES)[number];
 
 /** Nature du document détectée dans le texte scanné. */
-export type Nature = "stationnement" | "travaux" | "radar" | "visibilite" | "alcool";
+export type Nature =
+  | "stationnement"
+  | "travaux"
+  | "radar"
+  | "visibilite"
+  | "alcool"
+  | "fps";
 
 /** Champs d'`extractedData` écrits par le questionnaire. */
 export type ChampReponse =
@@ -103,7 +109,15 @@ export type ChampReponse =
   | "urgenceSituation"
   | "siret"
   // Lot 5 (2026-10-10) — enclavement du domicile (référé L. 521-1).
-  | "domicileEnclave";
+  | "domicileEnclave"
+  // Phase B — FPS (forfait de post-stationnement) : capteurs de fait pour le
+  // RAPO (recours administratif préalable obligatoire). Jamais un fondement.
+  | "dateNotifFps"
+  | "organismeFps"
+  | "numAvisFps"
+  | "faitsFps"
+  | "redevancePayeeFps"
+  | "vehiculeVenduVoleFps";
 
 export type QuestionCiblee = {
   /** Nom du champ dans le formulaire (FormData). */
@@ -493,6 +507,65 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
     groupe: "Accès au domicile",
     types: ["SUSPENSION"],
   },
+
+  // ── FPS — forfait de post-stationnement (phase B) ────────────────────────
+  // Capteurs de fait pour le RAPO (recours administratif préalable obligatoire),
+  // transmis au juriste — jamais un fondement automatique. Affichés uniquement
+  // quand la nature du document est `fps` (détection par mots-clés).
+  {
+    cle: "dateNotifFps",
+    champ: "dateNotifFps",
+    libelle: "Date de notification du forfait de post-stationnement",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    typeChamp: "texte",
+  },
+  {
+    cle: "organismeFps",
+    champ: "organismeFps",
+    libelle: "Organisme destinataire indiqué sur l'avis (commune, établissement…)",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    typeChamp: "texte",
+  },
+  {
+    cle: "numAvisFps",
+    champ: "numAvisFps",
+    libelle: "Numéro d'avis ou référence du forfait",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    typeChamp: "texte",
+  },
+  {
+    cle: "faitsFps",
+    champ: "faitsFps",
+    libelle: "Décrivez les faits que vous contestez (libre)",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    typeChamp: "texte",
+  },
+  {
+    cle: "redevancePayeeFps",
+    champ: "redevancePayeeFps",
+    libelle: "J'avais déjà réglé la redevance (ticket, application ou abonnement)",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    preuveClient: "RELEVE_PAIEMENT",
+  },
+  {
+    cle: "vehiculeVenduVoleFps",
+    champ: "vehiculeVenduVoleFps",
+    libelle: "Mon véhicule était vendu, volé ou sa plaque usurpée à cette date",
+    groupe: "Contexte stationnement (FPS)",
+    types: ["AMENDE"],
+    natures: ["fps"],
+    preuveClient: "ATTESTATION_VOL",
+  },
 ];
 
 const MOTIFS_NATURE: Record<Nature, RegExp> = {
@@ -502,6 +575,7 @@ const MOTIFS_NATURE: Record<Nature, RegExp> = {
   radar: /radar|km\/h|exc[eè]s de vitesse|limite de vitesse/i,
   visibilite: /pluie|brouillard|verglas|orage|nuit|visibilit/i,
   alcool: /alcool|éthylom|éthylot|stup[ée]fiant|gobelet/i,
+  fps: /forfait (?:de )?post[- ]?stationnement|\bfps\b|\brapo\b|stationnement payant|forfait de stationnement/i,
 };
 
 /** Natures détectées dans le texte du document (OCR + champs saisis). */
