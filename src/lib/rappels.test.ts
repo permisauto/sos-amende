@@ -15,6 +15,7 @@ import {
   dateSeuilRelancePreuves,
   chercherRappelsPreuves,
   RAPPEL_TYPE_PREUVES,
+  rappelFpsDue,
 } from "./rappels";
 
 /** Date limite placée dans `jours` jours (positif = recours encore ouvert).
@@ -152,3 +153,26 @@ describe("chercherRappelsPreuves", () => {
     expect(prisma.rappel.create).not.toHaveBeenCalled();
   });
 });
+
+describe("rappelFpsDue (J-15 / J-3 date limite de paiement FPS)", () => {
+  const ref = new Date("2026-04-01T00:00:00Z");
+
+  it("pas de rappel sans date limite", () => {
+    expect(rappelFpsDue(null, 15, ref)).toBe(false);
+    expect(rappelFpsDue(null, 3, ref)).toBe(false);
+  });
+
+  it("J-15 dû entre 4 et 15 jours restants, pas avant ni passé 3 jours", () => {
+    expect(rappelFpsDue(new Date("2026-04-14T00:00:00Z"), 15, ref)).toBe(true); // 13 j
+    expect(rappelFpsDue(new Date("2026-04-20T00:00:00Z"), 15, ref)).toBe(false); // 19 j
+    expect(rappelFpsDue(new Date("2026-04-02T00:00:00Z"), 15, ref)).toBe(false); // 1 j → J-3
+  });
+
+  it("J-3 dû entre 1 et 3 jours restants, jamais échu", () => {
+    expect(rappelFpsDue(new Date("2026-04-03T00:00:00Z"), 3, ref)).toBe(true); // 2 j
+    expect(rappelFpsDue(new Date("2026-04-01T00:00:00Z"), 3, ref)).toBe(false); // 0 j
+    expect(rappelFpsDue(new Date("2026-03-31T00:00:00Z"), 3, ref)).toBe(false); // échu
+    expect(rappelFpsDue(new Date("2026-04-20T00:00:00Z"), 3, ref)).toBe(false); // 19 j
+  });
+});
+

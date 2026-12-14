@@ -4,6 +4,7 @@ import { joursRestants } from "@/lib/moteur";
 import { suggestionsPreuvesClient } from "@/lib/questions";
 import { chargerQuestionsDynamiques } from "@/lib/questions-dyn";
 import { libellePreuve } from "@/lib/preuve-labels";
+import { CONFIG_FPS_DELAIS, calculerEcheancesFps } from "@/lib/fps-delais";
 
 const cleanKey = process.env.AUTH_RESEND_KEY?.replace(/^\uFEFF/, "").trim();
 const resend = cleanKey ? new Resend(cleanKey) : null;
@@ -377,6 +378,142 @@ export async function chercherRappelsPreuves(): Promise<RappelPreuvesResultat[]>
       email: dossier.user.email,
       libelles,
     });
+  }
+  return resultats;
+}
+
+// ── Rappels FPS : date limite de paiement (J-15 / J-3) ──────────────────────
+
+const MOIS_FR_RAPPEL = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+] as const;
+
+function dateLongueFrUtc(date: Date): string {
+  return `${date.getUTCDate()} ${MOIS_FR_RAPPEL[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/**
+ * Fenêtre d'un rappel FPS avant la date limite de paiement (pure, testée).
+ * 15 → il reste 15 jours ou moins mais plus de 3 ; 3 → 3 jours ou moins et non
+ * échu. Aucun rappel une fois la date dépassée (l'échéance est alors signalée
+ * dans l'espace, pas par un e-mail ambigu).
+ */
+export function rappelFpsDue(
+  dateLimitePaiement: Date | null,
+  jours: number,
+  ref: Date = new Date(),
+): boolean {
+  if (!dateLimitePaiement) return false;
+  const restants = Math.floor(
+    (dateLimitePaiement.getTime() - ref.getTime()) / (24 * 3600 * 1000),
+  );
+  if (jours === 3) return restants <= 3 && restants > 0;
+  return restants <= jours && restants > 3;
+}
+
+async function envoyerRappelFps(opts: {
+  email: string;
+  nom?: string | null;
+  numPv?: string;
+  jours: number;
+  dateLimite: Date;
+  dossierId: string;
+}): Promise<boolean> {
+  if (!resend) return false;
+
+  const dateStr = dateLongueFrUtc(opts.dateLimite);
+  await resend.emails.send({
+    from: EMAIL_FROM,
+    to: opts.email,
+    subject: `Rappel J-${opts.jours} : date limite de paiement de votre FPS`,
+    html: `
+      <p>Bonjour${opts.nom ? ` ${opts.nom}` : ""},</p>
+      <p>Votre forfait de post-stationnement${
+        opts.numPv ? ` (avis n° ${opts.numPv})` : ""
+      } a une date limite de paiement au <strong>${dateStr}</strong>.</p>
+      <p>Rappel factuel : contester un FPS ne suspend pas le délai de paiement.
+      Vous décidez de payer ou non pendant votre contestation — SOS Amende ne
+      décide pas à votre place.</p>
+      <p><a href="${APP_URL}/dashboard/cases/${opts.dossierId}">Ouvrir mon dossier</a></p>
+      <p style="font-size: 12px; color: #666;">Rappel automatique (J-${opts.jours}).</p>
+    `,
+  });
+  return true;
+}
+
+export type RappelFpsResultat = {
+  dossierId: string;
+  jours: number;
+  envoye: boolean;
+  email: string;
+};
+
+/**
+ * Rappels FPS J-15 / J-3 avant la date limite de paiement (3 mois après la
+ * notification). Dédupliqué via `Rappel.type = "FPS_PAIEMENT_J15"|"..._J3"`
+ * (String, `@@unique([dossierId, type])` — aucune migration). Aucun conseil de
+ * payer ou non : le texte rappelle seulement la date et la neutralité.
+ * Défensif sans `AUTH_RESEND_KEY` (rappel enregistré, `envoye = false`).
+ */
+export async function chercherRappelsFps(): Promise<RappelFpsResultat[]> {
+  const dossiers = await prisma.dossier.findMany({
+    where: {
+      type: "AMENDE",
+      voieProcedure: "FPS",
+      statut: { notIn: [...STATUTS_HORS_RELANCE_PREUVES] },
+    },
+    include: {
+      rappels: { select: { type: true } },
+      user: { select: { email: true, name: true } },
+    },
+  });
+
+  const resultats: RappelFpsResultat[] = [];
+  for (const dossier of dossiers) {
+    const data = (dossier.extractedData ?? {}) as {
+      dateNotifFps?: string;
+      date?: string;
+      num_pv?: string;
+    };
+    const dateNotif = data.dateNotifFps ?? data.date ?? null;
+    const e = calculerEcheancesFps({ dateNotification: dateNotif });
+    if (!e.dateLimitePaiement) continue;
+
+    for (const jours of CONFIG_FPS_DELAIS.rappelsJours) {
+      const type = `FPS_PAIEMENT_J${jours}`;
+      if (dossier.rappels.some((r) => r.type === type)) continue;
+      if (!rappelFpsDue(e.dateLimitePaiement, jours)) continue;
+
+      const envoye = await envoyerRappelFps({
+        email: dossier.user.email,
+        nom: dossier.user.name,
+        numPv: data.num_pv,
+        jours,
+        dateLimite: e.dateLimitePaiement,
+        dossierId: dossier.id,
+      });
+      await prisma.rappel
+        .create({ data: { dossierId: dossier.id, type } })
+        .catch(() => {});
+
+      resultats.push({
+        dossierId: dossier.id,
+        jours,
+        envoye,
+        email: dossier.user.email,
+      });
+    }
   }
   return resultats;
 }

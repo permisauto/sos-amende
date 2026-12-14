@@ -23,6 +23,7 @@ import { FilMessages, type MessageDto } from "@/components/messages";
 import { Avancement } from "@/components/avancement";
 import { PvSurligne } from "@/components/pv-surligne";
 import { marquerMessagesLus } from "../../messages/actions";
+import { EcheancesFps } from "./echeances-fps";
 
 const statusLabels: Record<string, string> = {
   BROUILLON: "Brouillon",
@@ -370,6 +371,21 @@ export default async function CaseDetailPage(
         )
       : null;
 
+  // Phase B — FPS : dossier de forfait de post-stationnement (type AMENDE +
+  // voie de procédure FPS, ou nature d'infraction reconnue). On affiche les
+  // échéances (RAPO / CCSP / paiement) calculées depuis la notification.
+  const estFps =
+    item.type === "AMENDE" &&
+    (item.voieProcedure === "FPS" ||
+      dataExtraite?.natureInfraction === "FPS" ||
+      dataExtraite?.voieProcedure === "FPS");
+  const dateNotifFps =
+    typeof dataExtraite?.dateNotifFps === "string"
+      ? dataExtraite.dateNotifFps
+      : typeof dataExtraite?.date === "string"
+        ? dataExtraite.date
+        : null;
+
   // La lettre n'est révélée au client qu'après l'envoi effectif de la
   // contestation (vérifiée et validée par le juriste).
   const lettreVisible = item.statut === "ENVOYE" || item.statut === "RESOLU";
@@ -470,6 +486,13 @@ export default async function CaseDetailPage(
               assister par un avocat.
             </p>
           </div>
+        )}
+
+      {estFps &&
+        item.statut !== "REJETE" &&
+        item.statut !== "RESOLU" &&
+        item.statut !== "ANNULE" && (
+          <EcheancesFps dateNotification={dateNotifFps} />
         )}
 
       {item.statut === "AVOCAT_REQUIS" && (

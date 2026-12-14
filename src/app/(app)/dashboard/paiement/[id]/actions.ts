@@ -28,7 +28,7 @@ export type CarteState = { url?: string; error?: string } | undefined;
  * (SUSP_REP_REFERE, 199 €) — le choix du client est lu dans le formulaire,
  * borné aux deux valeurs, jamais forgé.
  */
-export function offrePourDossier(
+function offrePourDossier(
   type: "AMENDE" | "SUSPENSION",
   voie: string | null | undefined,
   choixSusp: string | null,
