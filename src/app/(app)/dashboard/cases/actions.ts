@@ -82,6 +82,14 @@ export async function createDossier(
   const type = formData.get("type");
   const file = formData.get("pv");
   const signature = String(formData.get("signature") ?? "");
+  // Nature du document choisie dans le menu déroulant (amende / contentieux /
+  // FPS / suspension) — indicatif, corrigible par l'OCR.
+  const rawNature = formData.get("natureDocument");
+  const natureDocument =
+    typeof rawNature === "string" &&
+    ["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"].includes(rawNature)
+      ? rawNature
+      : null;
 
   const parsedType = z.enum(["AMENDE", "SUSPENSION"]).safeParse(type);
   if (!parsedType.success) {
@@ -143,7 +151,7 @@ export async function createDossier(
         pvUrl,
         pvTexte: null, // complété après l'OCR (best-effort)
         prix,
-        extractedData: {},
+        extractedData: natureDocument ? { natureDocument } : {},
       },
     });
     await tx.dossierEvent.create({
@@ -206,6 +214,8 @@ export async function createDossier(
         ocr.extrait,
         ocr.texte,
       );
+      // Conserve la nature de document choisie dans le menu (indicative, corrigible).
+      if (natureDocument) prefill.natureDocument = natureDocument;
       await prisma.dossier.update({
         where: { id: dossier.id },
         data: {

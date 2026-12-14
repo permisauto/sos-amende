@@ -6,6 +6,7 @@ import {
   PRIX_SUSP_REP,
   PRIX_SUSP_REP_REFERE,
   PRIX_OPTION_LRAR,
+  PRIX_FPS_RAPO,
 } from "@/lib/tarifs";
 
 export const metadata: Metadata = {
@@ -19,11 +20,11 @@ export default function PricingPage() {
         <h1 className="text-4xl font-bold">Des tarifs simples, sans surprise</h1>
         <p className="mx-auto mt-4 max-w-xl text-zinc-600">
           La <span className="font-semibold">démo d&apos;analyse</span> sur la page d&apos;accueil est gratuite et ne stocke rien.
-          Le dépôt d&apos;un <span className="font-semibold">vrai dossier</span> (téléversement de votre PV, génération de la lettre, validation par nos juristes spécialistes en droit routier) est facturé par dossier : {PRIX_AMENDE}&nbsp;€ / amende forfaitaire, {PRIX_CONTENTIEUX}&nbsp;€ / amende de 4e ou 5e classe, {PRIX_SUSP_REP}&nbsp;€ / recours en annulation, {PRIX_SUSP_REP_REFERE}&nbsp;€ / recours en annulation + référé urgence. Paiement à l&apos;acte, sans abonnement.
+          Le dépôt d&apos;un <span className="font-semibold">vrai dossier</span> (téléversement de votre PV, génération de la lettre, validation par nos juristes spécialistes en droit routier) est facturé par dossier : {PRIX_AMENDE}&nbsp;€ / amende forfaitaire, {PRIX_CONTENTIEUX}&nbsp;€ / amende de 4e ou 5e classe, {PRIX_FPS_RAPO}&nbsp;€ / forfait de post-stationnement, {PRIX_SUSP_REP}&nbsp;€ / recours en annulation, {PRIX_SUSP_REP_REFERE}&nbsp;€ / recours en annulation + référé urgence. Paiement à l&apos;acte, sans abonnement.
         </p>
       </div>
 
-      <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col rounded-2xl border-2 border-emerald-600 p-8">
           <h2 className="text-lg font-semibold text-emerald-700">
             Amende forfaitaire
@@ -71,6 +72,28 @@ export default function PricingPage() {
           <p className="mt-2 text-center text-xs text-zinc-500">
             La consignation est versée par vous à l&apos;administration, pas à SOS Amende
           </p>
+        </div>
+
+        <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
+          <h2 className="text-lg font-semibold">Forfait de post-stationnement (FPS)</h2>
+          <p className="mt-2 text-sm text-zinc-600">
+            Stationnement payant sur voirie : recours administratif préalable
+            obligatoire (RAPO) puis saisine du Tribunal du stationnement payant
+            (TSP) si rejet.
+          </p>
+          <p className="mt-6 text-5xl font-bold">
+            {PRIX_FPS_RAPO} € TTC<span className="text-base font-normal text-zinc-500">/étape</span>
+          </p>
+          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
+            <li>Analyse de l&apos;avis de FPS</li>
+            <li>Étape 1 : RAPO prêt à envoyer en lettre recommandée</li>
+            <li>Étape 2 : recours TSP préparé si rejet du RAPO</li>
+            <li>Relue et validée par nos juristes spécialistes en droit routier</li>
+            <li>Guide de dépôt et suivi de la décision</li>
+          </ul>
+          <Link href="/deposer?type=AMENDE&nature=FPS" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
+            Contester mon FPS
+          </Link>
         </div>
 
         <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
@@ -127,7 +150,7 @@ export default function PricingPage() {
           Si vous préférez ne pas déposer vous-même sur le portail officiel,
           SOS Amende envoie votre contestation en recommandé avec accusé de
           réception et vous remet la preuve d&apos;envoi. Cette option
-          s&apos;ajoute au tarif de base ({PRIX_AMENDE}&nbsp;€ / {PRIX_CONTENTIEUX}&nbsp;€ / {PRIX_SUSP_REP}&nbsp;€ / {PRIX_SUSP_REP_REFERE}&nbsp;€)
+          s&apos;ajoute au tarif de base ({PRIX_AMENDE}&nbsp;€ / {PRIX_CONTENTIEUX}&nbsp;€ / {PRIX_FPS_RAPO}&nbsp;€ / {PRIX_SUSP_REP}&nbsp;€ / {PRIX_SUSP_REP_REFERE}&nbsp;€)
           et vous est proposée au moment du paiement.
         </p>
       </div>

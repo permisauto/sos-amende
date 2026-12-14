@@ -13,16 +13,29 @@ const ETAPES_TRAITEMENT = [
   "Vérification par un juriste",
 ];
 
+/** Mapping nature (AMENDE/CONTENTIEUX/FPS/SUSPENSION) → type dossier. */
+const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
+  AMENDE: "AMENDE",
+  CONTENTIEUX: "AMENDE",
+  FPS: "AMENDE",
+  SUSPENSION: "SUSPENSION",
+};
+
 export function UploadForm({
   defaultType,
+  defaultNature,
   signatureExistante,
 }: {
   defaultType?: "AMENDE" | "SUSPENSION" | null;
+  defaultNature?: string | null;
   /** Signature déjà enregistrée sur le compte (User.signatureUrl) : plus besoin de resigner. */
   signatureExistante?: string | null;
 }) {
   const [state, formAction, pending] = useActionState(createDossier, undefined);
-  const [type, setType] = useState(defaultType ?? "AMENDE");
+  const [nature, setNature] = useState(
+    defaultNature ?? (defaultType === "SUSPENSION" ? "SUSPENSION" : "AMENDE"),
+  );
+  const type = NATURE_TO_TYPE[nature] ?? "AMENDE";
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
@@ -197,18 +210,21 @@ export function UploadForm({
 
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-zinc-700">
-          Type d&apos;infraction
+          Type de document
         </span>
         <select
-          name="type"
-          value={type}
+          name="natureDocument"
+          value={nature}
           disabled={pending}
-          onChange={(e) => setType(e.target.value as "AMENDE" | "SUSPENSION")}
+          onChange={(e) => setNature(e.target.value)}
           className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <option value="AMENDE">Amende</option>
+          <option value="AMENDE">Amende (contravention)</option>
+          <option value="CONTENTIEUX">Contentieux contraventionnel (4e ou 5e classe)</option>
+          <option value="FPS">Forfait de post-stationnement (FPS)</option>
           <option value="SUSPENSION">Suspension de permis</option>
         </select>
+        <input type="hidden" name="type" value={type} />
       </label>
 
       {state?.error && (
