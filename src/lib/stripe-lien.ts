@@ -4,7 +4,7 @@
  *
  * Chaque offre a SON lien (un Payment Link = un montant fixe) :
  * - AMENDE (39 €) / CONTENTIEUX (149 €) / SUSP_REP (149 €) /
- *   SUSP_REP_REFERE (199 €)
+ *   SUSP_REP_REFERE (199 €) / FPS_RAPO (29 €) / FPS_CCSP (29 €)
  * - variantes `_LRAR` (+10 €).
  *
  * IMPORTANT : les variables `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_*` sont lues via

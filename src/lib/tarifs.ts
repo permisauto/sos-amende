@@ -9,6 +9,8 @@
  * - **SUSP_REP → « Recours en annulation » (REP seul) → 149 €**
  * - **SUSP_REP_REFERE → « Recours en annulation + référé urgence »
  *   (REP + référé-suspension, art. L. 521-1 CJA) → 199 €**
+ * - **FPS_RAPO → « Recours préalable (RAPO) — stationnement » → 29 €**
+ * - **FPS_CCSP → « Recours CCSP — stationnement » → 29 €**
  *
  * Option « lettre recommandée » (LRAR) : +10 € sur toutes les offres.
  *
