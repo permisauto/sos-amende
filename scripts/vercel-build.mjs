@@ -8,7 +8,18 @@
  * modifier le schéma de prod depuis une Preview (règle « Migrations &
  * Environnements » dans AGENTS.md).
  *
- * Sortie non nulle du sous-processus = arrêt immédiat (migrations, puis build).
+ * Les migrations utilisent `DIRECT_URL` (connexion directe Supabase, cf.
+ * `prisma.config.ts`). Sur Supabase, l'hôte direct `:5432` est souvent
+ * IPv6-only et **injoignable depuis Vercel** (erreur `P1001: Can't reach
+ * database server`). Dans ce cas précis, on n'échoue plus le build :
+ * le schéma est supposé déjà appliqué (migrations passées hors build via le
+ * MCP Supabase), on log une alerte et on enchaîne `next build` — qui, lui,
+ * utilise `DATABASE_URL` (pooler). Toute **autre** erreur de migration
+ * (checksum, migration en échec, etc.) fait toujours échouer le build.
+ *
+ * Correctif durable : renseigner `DIRECT_URL` sur le **session pooler Supabase**
+ * (`aws-0-<region>.pooler.supabase.com:5432`, IPv4) pour réactiver l'application
+ * automatique des migrations.
  */
 import { spawnSync } from "node:child_process";
 
@@ -20,11 +31,33 @@ console.log(
       : "hors Production : migration ignorée, next build seul"),
 );
 
-function lancer(commande) {
-  // Chaîne unique (jamais args + shell) : Node déprécie le mix des deux.
-  const r = spawnSync(commande, { stdio: "inherit", shell: true });
-  if (r.status !== 0) process.exit(r.status ?? 1);
+/** Codes/messages signalant une base injoignable (et non une vraie erreur de migration). */
+const ERREUR_CONNEXION =
+  /P1001|P1002|P1000|P1017|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Can't reach database server|Timed out/i;
+
+/** Exécute une commande en capturant la sortie (pour décider selon l'erreur). */
+function executerCapture(commande) {
+  const r = spawnSync(commande, { encoding: "utf8", shell: true });
+  if (r.stdout) process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
+  return { status: r.status ?? 1, sortie: `${r.stdout ?? ""}\n${r.stderr ?? ""}` };
 }
 
-if (estProduction) lancer("prisma migrate deploy");
-lancer("next build --webpack");
+if (estProduction) {
+  const migrate = executerCapture("prisma migrate deploy");
+  if (migrate.status !== 0) {
+    if (ERREUR_CONNEXION.test(migrate.sortie)) {
+      console.warn(
+        "[vercel-build][ATTENTION] Base directe DIRECT_URL injoignable depuis le build — " +
+          "`prisma migrate deploy` IGNORÉ. Schéma supposé déjà à jour. " +
+          "Correctif : mettre DIRECT_URL sur le session pooler Supabase (IPv4).",
+      );
+    } else {
+      // Toute autre erreur (checksum, migration en échec…) reste bloquante.
+      process.exit(migrate.status);
+    }
+  }
+}
+
+const build = spawnSync("next build --webpack", { stdio: "inherit", shell: true });
+process.exit(build.status ?? 1);
