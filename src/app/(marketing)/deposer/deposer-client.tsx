@@ -8,12 +8,34 @@ import { lireCategorie, typeInfractionPourCategorie } from "@/lib/doc-v2";
 import type { GroupeQuestions } from "@/lib/questions";
 import { QuestionsSupplementaires } from "@/components/questions-supplementaires";
 
+const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
+  AMENDE: "AMENDE",
+  CONTENTIEUX: "AMENDE",
+  FPS: "AMENDE",
+  SUSPENSION: "SUSPENSION",
+};
+type NatureDoc = "AMENDE" | "CONTENTIEUX" | "FPS" | "SUSPENSION";
+
 type Resultat = { titreFaille: string | null; articleLoi: string | null; score: number; proposition: boolean };
 type Preuves = { radar: { checked: boolean; found: boolean; expired: boolean | null; preuveUrl: string | null }; meteo: { checked: boolean; value: string | null; source: string | null }; travaux: { checked: boolean; value: boolean | null }; dureeMs: number };
 type Reponse = { scoreGlobal?: number; resultats?: Resultat[]; data?: Record<string, unknown>; texte?: string; erreur?: string; preuves?: Preuves; types?: string; groupes?: GroupeQuestions[] };
 
-export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPENSION" }) {
-  const [type, setType] = useState<"AMENDE" | "SUSPENSION">(initialType);
+export function DeposerClient({
+  initialType,
+  defaultNature,
+}: {
+  initialType: "AMENDE" | "SUSPENSION";
+  defaultNature?: string | null;
+}) {
+  const [nature, setNature] = useState<NatureDoc>(
+    (typeof defaultNature === "string" &&
+    ["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"].includes(defaultNature)
+      ? defaultNature
+      : initialType === "SUSPENSION"
+        ? "SUSPENSION"
+        : "AMENDE") as NatureDoc,
+  );
+  const type = NATURE_TO_TYPE[nature] ?? "AMENDE";
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [infos, setInfos] = useState({ nom: "", plaque: "", num_pv: "", date: "", montant: "", heure: "", adresse: "", lieu: "", prefecture: "", duree: "", motif: "" });
@@ -74,7 +96,7 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
         const cat = lireCategorie(body.data?.categorie as string | undefined);
         const typeCorrige = typeInfractionPourCategorie(cat);
         const typeFinal = typeCorrige ?? type;
-        if (typeCorrige && typeCorrige !== type) setType(typeCorrige);
+        if (typeCorrige && typeCorrige !== type) setNature(typeCorrige as NatureDoc);
         if (body.data) sessionStorage.setItem("deposer_data", JSON.stringify({ type: typeFinal, data: body.data, scoreGlobal: body.scoreGlobal, resultats: body.resultats }));
       }
     } catch {}
@@ -123,11 +145,14 @@ export function DeposerClient({ initialType }: { initialType: "AMENDE" | "SUSPEN
     <div className="flex flex-col gap-6">
       <div className="rounded-2xl border border-zinc-200 bg-white p-6">
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Type</span>
-          <select value={type} onChange={(e) => setType(e.target.value as never)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm">
-            <option value="AMENDE">Amende</option>
+          <span className="text-sm font-medium">Type de document</span>
+          <select value={nature} onChange={(e) => setNature(e.target.value as NatureDoc)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm">
+            <option value="AMENDE">Amende (contravention)</option>
+            <option value="CONTENTIEUX">Contentieux contraventionnel (4e ou 5e classe)</option>
+            <option value="FPS">Forfait de post-stationnement (FPS)</option>
             <option value="SUSPENSION">Suspension de permis</option>
           </select>
+          <input type="hidden" name="type" value={type} />
         </label>
 
         <div className="mt-4">
