@@ -78,7 +78,7 @@ Pistes à contrôler (thèmes, pas de citation validée) :
   confirmer*.
 - **Recours administratif préalable obligatoire (RAPO)** : CGCT, partie
   réglementaire — *article et délai à confirmer*.
-- **Recours devant la Commission du contentieux du stationnement payant (CCSP)**
+- **Recours devant le Tribunal de stationnement payant (TSP)**
   : CGCT, partie réglementaire — *article, délai et modalités à confirmer*.
 - **Majoration de la redevance à défaut de paiement** : *taux et minimum
   (20 % / 50 € dans la configuration produit) à confirmer*.
@@ -87,7 +87,7 @@ Pistes à contrôler (thèmes, pas de citation validée) :
   règle applicable du FPS.
 
 Questions à trancher par le juriste :
-1. Les articles exacts du CGCT applicables au RAPO et au CCSP (législatif et
+1. Les articles exacts du CGCT applicables au RAPO et au TSP (législatif et
    réglementaire) et le délai exact de chacun.
 2. La formulation des moyens selon les faits (paiement, cession, vol, panne,
    signalisation) et les pièces exigées.

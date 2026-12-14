@@ -33,8 +33,8 @@ export const LIBELLES_STATUT_FPS: Record<StatutFps, string> = {
   RAPO_ENVOYE: "RAPO envoyé",
   ATTENTE_REPONSE: "En attente de réponse",
   FAVORABLE: "Réponse favorable",
-  REFUS_OU_SILENCE: "Refus ou silence (étape CCSP possible)",
-  CCSP_PREPARE: "Recours CCSP préparé",
+  REFUS_OU_SILENCE: "Refus ou silence (étape TSP possible)",
+  CCSP_PREPARE: "Recours TSP préparé",
   CLOS: "Dossier clôturé",
 };
 

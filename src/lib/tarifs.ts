@@ -48,7 +48,7 @@ export const LIBELLES_OFFRE: Record<Offre, string> = {
   SUSP_REP: "Recours en annulation",
   SUSP_REP_REFERE: "Recours en annulation + référé urgence",
   FPS_RAPO: "Recours préalable (RAPO) — stationnement",
-  FPS_CCSP: "Recours CCSP — stationnement",
+  FPS_CCSP: "Recours TSP — stationnement",
 };
 
 export const PRIX_AMENDE = 39;

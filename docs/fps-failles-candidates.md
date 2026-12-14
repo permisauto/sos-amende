@@ -30,7 +30,7 @@ fondement avant toute activation.
 
 - Le FPS n'est pas une amende ANTAI ni un contentieux contraventionnel.
 - Étape 1 : RAPO (recours administratif préalable obligatoire) dans le mois de
-  la notification. Étape 2 : recours CCSP dans le mois suivant le rejet ou un
+  la notification. Étape 2 : recours TSP dans le mois suivant le rejet ou un
   mois de silence.
 - Encadré « À savoir avant de contester » affiché aux 5 étapes (`src/lib/fps-encadre.ts`).
 - La lettre de RAPO ne sera générée qu'à partir d'une faille **validée** (aucune

@@ -104,7 +104,7 @@ export function EcheancesFps({
           note="Recours administratif préalable obligatoire."
         />
         <CarteEcheance
-          titre="Recours CCSP"
+          titre="Recours TSP"
           date={e.echeanceCcsp}
           note="Ouvert après le rejet (ou le silence d'un mois) du RAPO."
         />

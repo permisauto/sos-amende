@@ -41,7 +41,7 @@ export default async function PaiementPage(props: PageProps<"/dashboard/paiement
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={`/dashboard/cases/${id}`} className="text-sm text-zinc-500 hover:text-zinc-900">← Retour au dossier</Link>
-      <h1 className="mt-2 text-2xl font-bold">Finaliser — {dossier.type === "AMENDE" ? (dossier.voieProcedure === "FPS" ? (etapeCcsp ? "Forfait post-stationnement — étape 2 (CCSP)" : "Forfait post-stationnement — étape 1 (RAPO)") : dossier.voieProcedure === "CONTENTIEUX_CONTRAVENTION" ? "Contentieux contraventionnel" : "Contestation d'amende") : "Recours suspension"}</h1>
+      <h1 className="mt-2 text-2xl font-bold">Finaliser — {dossier.type === "AMENDE" ? (dossier.voieProcedure === "FPS" ? (etapeCcsp ? "Forfait post-stationnement — étape 2 (TSP)" : "Forfait post-stationnement — étape 1 (RAPO)") : dossier.voieProcedure === "CONTENTIEUX_CONTRAVENTION" ? "Contentieux contraventionnel" : "Contestation d'amende") : "Recours suspension"}</h1>
       <div className="mt-4">
         <BandeauPaiement userId={user.id} />
       </div>

@@ -507,19 +507,19 @@ export default async function CaseDetailPage(
                 className="mt-4 rounded-2xl border-2 border-sky-300 bg-sky-50 p-5"
               >
                 <h2 className="font-semibold text-sky-900">
-                  Étape 2 — recours devant la CCSP
+                  Étape 2 — recours devant le Tribunal de stationnement payant (TSP)
                 </h2>
                 <p className="mt-1 text-sm text-sky-800">
                   Le RAPO a été rejeté (ou est resté sans réponse pendant un
-                  mois). Vous pouvez préparer un recours devant la Commission du
-                  contentieux du stationnement payant (CCSP) — préparé par nos
-                  juristes, vous déposez vous-même.
+                  mois). Vous pouvez préparer un recours devant le Tribunal de
+                  stationnement payant (TSP) — préparé par nos juristes, vous
+                  déposez vous-même.
                 </p>
                 <Link
                   href={`/dashboard/paiement/${item.id}`}
                   className="mt-3 inline-block rounded-full bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
                 >
-                  Préparer mon recours CCSP (29 €)
+                  Préparer mon recours TSP (29 €)
                 </Link>
                 <p className="mt-3 text-xs text-sky-900">{TEXTE_ENCADRE_FPS}</p>
               </div>
