@@ -1,17 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  PRIX_AMENDE,
-  PRIX_CONTENTIEUX,
-  PRIX_SUSP_REP,
-  PRIX_SUSP_REP_REFERE,
-  PRIX_OPTION_LRAR,
-  PRIX_FPS_RAPO,
-} from "@/lib/tarifs";
+import { PricingOffres } from "@/components/pricing-offres";
 
 export const metadata: Metadata = {
   title: "Tarifs",
+  description:
+    "Tarifs de SOS Amende : contestation d'amende, forfait de post-stationnement (FPS) et suspension de permis. Paiement à l'acte, sans abonnement, mêmes prix pour tous.",
+  alternates: { canonical: "/pricing" },
+  openGraph: {
+    title: "Tarifs · SOS Amende",
+    description:
+      "Amende forfaitaire 39 €, contentieux 149 €, FPS 29 €, suspension 149 € ou 199 €. Paiement à l'acte, sans abonnement.",
+    locale: "fr_FR",
+    type: "website",
+  },
 };
+
+const FAQ = [
+  {
+    q: "Que comprend le paiement de ma contestation ?",
+    r: "L'analyse de votre document, la détection des fondements juridiques, la génération de la lettre de recours et sa validation par nos juristes. Vous recevez un guide de dépôt (portail officiel ou Télérecours). L'option lettre recommandée (+10 €) inclut l'envoi par SOS Amende avec accusé de réception.",
+  },
+  {
+    q: "Le prix change-t-il selon mes chances de succès ?",
+    r: "Non. Le prix est fixe par dossier, quel que soit le motif ou la complexité. Les tarifs sont les mêmes pour tous.",
+  },
+  {
+    q: "Que faire si je me suis trompé de formule ?",
+    r: "Contactez-nous. Si le juriste n'a pas encore validé la lettre, vous pouvez changer de formule. Pour une suspension, passer du recours simple au référé se paie à la différence (50 €).",
+  },
+  {
+    q: "Puis-je être remboursé ?",
+    r: "Oui, dans les conditions de notre Politique de remboursement. Le droit de rétractation est de 14 jours avec renonciation au moment du paiement.",
+  },
+  {
+    q: "Quels sont les modes de paiement ?",
+    r: "Carte bancaire (paiement sécurisé Stripe, immédiat) ou virement bancaire (validé sous 24 h ouvrées).",
+  },
+  {
+    q: "Dois-je payer mon forfait de post-stationnement pendant que je le conteste ?",
+    r: "Contester un FPS ne suspend pas le délai de paiement. Vous disposez de 3 mois à compter de la notification pour le régler. Passé ce délai sans paiement, le montant est majoré de 20 % (50 € au minimum). Vous décidez de payer ou non pendant votre contestation. SOS Amende ne peut pas décider à votre place.",
+  },
+];
 
 export default function PricingPage() {
   return (
@@ -19,165 +49,78 @@ export default function PricingPage() {
       <div className="text-center">
         <h1 className="text-4xl font-bold">Des tarifs simples, sans surprise</h1>
         <p className="mx-auto mt-4 max-w-xl text-zinc-600">
-          La <span className="font-semibold">démo d&apos;analyse</span> sur la page d&apos;accueil est gratuite et ne stocke rien.
-          Le dépôt d&apos;un <span className="font-semibold">vrai dossier</span> (téléversement de votre PV, génération de la lettre, validation par nos juristes spécialistes en droit routier) est facturé par dossier : {PRIX_AMENDE}&nbsp;€ / amende forfaitaire, {PRIX_CONTENTIEUX}&nbsp;€ / amende de 4e ou 5e classe, {PRIX_FPS_RAPO}&nbsp;€ / forfait de post-stationnement, {PRIX_SUSP_REP}&nbsp;€ / recours en annulation, {PRIX_SUSP_REP_REFERE}&nbsp;€ / recours en annulation + référé urgence. Paiement à l&apos;acte, sans abonnement.
+          Paiement à l&apos;acte, sans abonnement, mêmes tarifs pour tous.
+        </p>
+        <p className="mx-auto mt-1 max-w-xl text-sm text-zinc-500">
+          La démo d&apos;analyse sur la page d&apos;accueil est gratuite et ne stocke rien.
         </p>
       </div>
 
-      <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-5">
-        <div className="flex flex-col rounded-2xl border-2 border-emerald-600 p-8">
-          <h2 className="text-lg font-semibold text-emerald-700">
-            Amende forfaitaire
-          </h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            Contravention de 1re à 3e classe : requête en exonération adressée à
-            l&apos;officier du ministère public, prête à déposer sur le portail officiel.
-          </p>
-          <p className="mt-6 text-5xl font-bold">
-            {PRIX_AMENDE} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
-            <li>Analyse des motifs de contestation</li>
-            <li>Lettre de contestation générée dynamiquement</li>
-            <li>Signature électronique</li>
-            <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt sur le portail officiel</li>
-            <li>Suivi jusqu&apos;à la décision</li>
-          </ul>
-          <Link href="/deposer?type=AMENDE" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Contester mon amende
-          </Link>
-        </div>
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <Link href="#amendes" className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors duration-150">
+          Amende forfaitaire
+        </Link>
+        <Link href="#amendes" className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors duration-150">
+          Amende de 4e ou 5e classe
+        </Link>
+        <Link href="#permis" className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors duration-150">
+          Permis suspendu
+        </Link>
+        <Link href="#amendes" className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors duration-150">
+          Forfait de post-stationnement
+        </Link>
+      </div>
+      <p className="mt-2 text-center text-xs text-zinc-500">Quelle est votre situation ?</p>
 
-        <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
-          <h2 className="text-lg font-semibold">Amende de 4e ou 5e classe</h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            Contravention de 4e ou 5e classe (tribunal de police) : requête en
-            contestation avec consignation préalable et suivi dédié.
-          </p>
-          <p className="mt-6 text-5xl font-bold">
-            {PRIX_CONTENTIEUX} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
-            <li>Analyse des faits et de la procédure</li>
-            <li>Requête pour le tribunal de police</li>
-            <li>Guide de consignation (montant de votre avis)</li>
-            <li>Signature électronique</li>
-            <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt et suivi de la décision</li>
-          </ul>
-          <Link href="/deposer?type=AMENDE" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Analyser mon avis
-          </Link>
-          <p className="mt-2 text-center text-xs text-zinc-500">
-            La consignation est versée par vous à l&apos;administration, pas à SOS Amende
-          </p>
-        </div>
+      <div className="mt-14">
+        <PricingOffres />
+      </div>
 
-        <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
-          <h2 className="text-lg font-semibold">Forfait de post-stationnement (FPS)</h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            Stationnement payant sur voirie : recours administratif préalable
-            obligatoire (RAPO) puis saisine du Tribunal du stationnement payant
-            (TSP) si rejet.
-          </p>
-          <p className="mt-6 text-5xl font-bold">
-            {PRIX_FPS_RAPO} € TTC<span className="text-base font-normal text-zinc-500">/étape</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
-            <li>Analyse de l&apos;avis de FPS</li>
-            <li>Étape 1 : RAPO prêt à envoyer en lettre recommandée</li>
-            <li>Étape 2 : recours TSP préparé si rejet du RAPO</li>
-            <li>Relue et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt et suivi de la décision</li>
-          </ul>
-          <Link href="/deposer?type=AMENDE&nature=FPS" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Contester mon FPS
-          </Link>
-        </div>
-
-        <div className="flex flex-col rounded-2xl border-2 border-zinc-300 p-8">
-          <h2 className="text-lg font-semibold">Recours en annulation</h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            Recours pour excès de pouvoir (REP) contre la décision de suspension
-            de permis, prêt à déposer sur Télérecours Citoyens.
-          </p>
-          <p className="mt-6 text-5xl font-bold">
-            {PRIX_SUSP_REP} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
-            <li>Analyse de la décision de suspension</li>
-            <li>Recours en annulation généré</li>
-            <li>Signature électronique</li>
-            <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt sur Télérecours (vous déposez vous-même)</li>
-          </ul>
-          <Link href="/deposer?type=SUSPENSION" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Préparer mon recours
-          </Link>
-        </div>
-
-        <div className="flex flex-col rounded-2xl border-2 border-emerald-600 p-8">
-          <h2 className="text-lg font-semibold text-emerald-700">
-            Recours en annulation + référé urgence
-          </h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            Recours pour excès de pouvoir complété d&apos;un référé-suspension
-            (art. L. 521-1 du code de justice administrative) : urgence + doute
-            sérieux sur la légalité.
-          </p>
-          <p className="mt-6 text-5xl font-bold">
-            {PRIX_SUSP_REP_REFERE} € TTC<span className="text-base font-normal text-zinc-500">/dossier</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2 text-sm text-zinc-600">
-            <li>Analyse de la décision et de l&apos;urgence</li>
-            <li>Recours en annulation + référé-suspension</li>
-            <li>Signature électronique</li>
-            <li>Relue, corrigée et validée par nos juristes spécialistes en droit routier</li>
-            <li>Guide de dépôt sur Télérecours (vous déposez vous-même)</li>
-          </ul>
-          <Link href="/deposer?type=SUSPENSION" className="mt-6 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-center font-semibold text-white transition hover:bg-emerald-700">
-            Préparer mon recours + référé
-          </Link>
+      <div className="mx-auto mt-14 max-w-4xl">
+        <h2 className="text-2xl font-bold">Questions fréquentes</h2>
+        <div className="mt-6 space-y-3">
+          {FAQ.map((item) => (
+            <details key={item.q} className="group rounded-2xl border border-zinc-200">
+              <summary className="flex cursor-pointer items-center justify-between px-6 py-4 text-sm font-medium text-zinc-800 hover:bg-zinc-50">
+                {item.q}
+                <span className="ml-4 text-zinc-400 transition-transform duration-150 group-open:rotate-180" aria-hidden>
+                  ▼
+                </span>
+              </summary>
+              <p className="px-6 pb-4 text-sm text-zinc-600">{item.r}</p>
+            </details>
+          ))}
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-emerald-200 bg-emerald-50 p-8">
-        <h2 className="text-lg font-semibold text-emerald-800">
-          Option — envoi en lettre recommandée (+{PRIX_OPTION_LRAR}&nbsp;€ TTC)
-        </h2>
-        <p className="mt-2 text-sm text-emerald-900">
-          Si vous préférez ne pas déposer vous-même sur le portail officiel,
-          SOS Amende envoie votre contestation en recommandé avec accusé de
-          réception et vous remet la preuve d&apos;envoi. Cette option
-          s&apos;ajoute au tarif de base ({PRIX_AMENDE}&nbsp;€ / {PRIX_CONTENTIEUX}&nbsp;€ / {PRIX_FPS_RAPO}&nbsp;€ / {PRIX_SUSP_REP}&nbsp;€ / {PRIX_SUSP_REP_REFERE}&nbsp;€)
-          et vous est proposée au moment du paiement.
-        </p>
-      </div>
-
-      <div className="mx-auto mt-10 max-w-4xl rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
-        <p>
-          <strong>Paiement</strong> : par carte bancaire (paiement sécurisé
-          Stripe, immédiat) ou par virement bancaire.{" "}
-          <strong>Droit de rétractation</strong> : 14 jours (le service étant
-          exécuté immédiatement, vous renoncez à ce droit en cochant la case
-          prévue au moment du paiement).{" "}
-          <strong>Remboursement</strong> : voir la{" "}
-          <Link href="/remboursement" className="font-medium text-emerald-700 underline">
-            Politique de remboursement
-          </Link>{" "}
-          et les{" "}
-          <Link href="/cgv" className="font-medium text-emerald-700 underline">
-            CGV
-          </Link>
-          .
-        </p>
+      <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
+        <h2 className="text-lg font-semibold text-zinc-800">Avant de payer</h2>
+        <ul className="mt-3 space-y-2">
+          <li>L&apos;analyse est visible avant le paiement : vous ne payez que si vous décidez de continuer.</li>
+          <li>Nous ne vendons pas de dossier si le délai de recours est dépassé.</li>
+          <li>Mêmes tarifs pour tous, sans exception.</li>
+          <li><strong>Paiement</strong> : par carte bancaire (paiement sécurisé Stripe, immédiat) ou par virement bancaire.</li>
+          <li>
+            <strong>Droit de rétractation</strong> : 14 jours (le service étant exécuté immédiatement, vous renoncez
+            à ce droit en cochant la case prévue au moment du paiement).{" "}
+            <strong>Remboursement</strong> : voir la{" "}
+            <Link href="/remboursement" className="font-medium text-emerald-700 underline">
+              Politique de remboursement
+            </Link>{" "}
+            et les{" "}
+            <Link href="/cgv" className="font-medium text-emerald-700 underline">
+              CGV
+            </Link>
+            .
+          </li>
+        </ul>
       </div>
 
       <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-zinc-500">
-        SOS Amende fournit un outil d'assistance à la contestation. Il ne se
-        substitue pas à un avocat pour les cas où la représentation est
-        obligatoire. Consultez nos CGV pour le détail.
+        Aucune garantie de résultat. Les recours ont des délais : déposez votre dossier
+        dès réception du courrier. SOS Amende fournit un outil d&apos;assistance à la
+        contestation. Il ne se substitue pas à un avocat pour les cas où la
+        représentation est obligatoire. Consultez nos CGV pour le détail.
       </p>
     </div>
   );

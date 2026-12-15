@@ -6,7 +6,9 @@ import { useState } from "react";
 const nav = [
   { href: "/#fonctionnement", label: "Fonctionnement" },
   { href: "/deposer?type=AMENDE", label: "Amende" },
+  { href: "/deposer?type=AMENDE&nature=CONTENTIEUX", label: "Amende de 4e ou 5e classe" },
   { href: "/deposer?type=SUSPENSION", label: "Suspension de permis" },
+  { href: "/deposer?type=AMENDE&nature=FPS", label: "Stationnement payant (FPS)" },
   { href: "/pricing", label: "Tarifs" },
 ];
 
@@ -41,7 +43,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 md:hidden"
           >
             <span aria-hidden>{open ? "✕" : "☰"}</span>
           </button>
