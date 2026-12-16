@@ -39,8 +39,6 @@ export function DeposerClient({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [infos, setInfos] = useState({ nom: "", plaque: "", num_pv: "", date: "", montant: "", heure: "", adresse: "", lieu: "", prefecture: "", duree: "", motif: "" });
-  const [complement, setComplement] = useState({ paiementDejaFait: false, vehiculeCede: false, vehiculeVole: false, conducteurDifferent: false, plaqueIncorrecte: false, travaux: false, meteoPluie: false, adresseIncorrecte: false });
-  const [showComplement, setShowComplement] = useState(true);
   const [loading, setLoading] = useState(false);
   const [autoFilling, setAutoFilling] = useState(false);
   const [reponse, setReponse] = useState<Reponse | null>(null);
@@ -53,8 +51,6 @@ export function DeposerClient({
     if (f?.type.startsWith("image/")) setPreviewUrl(URL.createObjectURL(f));
     else setPreviewUrl(null);
     if (!f) return;
-    // Questions ouvertes dès le départ pour un scoring complet
-    setShowComplement(true);
     if (f.size > 8 * 1024 * 1024) {
       setReponse({ erreur: "Fichier trop volumineux (8 Mo max). Réduisez la qualité photo dans les réglages de l'appareil." });
       return;
@@ -69,6 +65,7 @@ export function DeposerClient({
     setFile(compresse);
     const fd = new FormData();
     fd.set("type", type);
+    fd.set("natureDocument", nature);
     fd.set("pv", compresse);
     const res = await fetch("/api/demo/analyse", { method: "POST", body: fd });
       const body = (await res.json()) as Reponse & { data?: Record<string, string> };
@@ -109,17 +106,9 @@ export function DeposerClient({
     try {
       const fd = new FormData();
       fd.set("type", type);
+      fd.set("natureDocument", nature);
       if (file) fd.set("pv", file);
       Object.entries(infos).forEach(([k, v]) => v && fd.set(k, v));
-      // Questions complémentaires dynamiques (affinent le scoring)
-      if (complement.paiementDejaFait) fd.set("paiementDejaFait", "on");
-      if (complement.vehiculeCede) fd.set("vehiculeCede", "on");
-      if (complement.vehiculeVole) fd.set("vehiculeVole", "on");
-      if (complement.conducteurDifferent) fd.set("conducteurDifferent", "on");
-      if (complement.plaqueIncorrecte) fd.set("plaqueIncorrecte", "on");
-      if (complement.travaux) fd.set("travaux_présents", "true");
-      if (complement.meteoPluie) fd.set("conditions_meteo", "Pluie");
-      if (complement.adresseIncorrecte) fd.set("adresseIncorrecte", "on");
       // Réponses du questionnaire ciblé (selon la nature du document).
       for (const [cle, valeur] of Object.entries(reponses)) {
         if (typeof valeur === "boolean" && valeur) fd.set(cle, "on");
@@ -234,55 +223,25 @@ export function DeposerClient({
         )}
 
         {reponse?.groupes && reponse.groupes.length > 0 && (
-          <div className="mt-4">
-            <QuestionsSupplementaires
-              groupes={reponse.groupes}
-              prefill={reponses}
-              onToggle={(cle, valeur) =>
-                setReponses((prev) => ({ ...prev, [cle]: valeur }))
-              }
-            />
+          <div className="mt-4 rounded-2xl border border-zinc-200 p-4">
+            <p className="text-sm font-semibold text-zinc-700">
+              Questions sur votre situation
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Les groupes affichés dépendent du document téléversé. Aucune case
+              cochée ne fabrique un motif de contestation automatique.
+            </p>
+            <div className="mt-3">
+              <QuestionsSupplementaires
+                groupes={reponse.groupes}
+                prefill={reponses}
+                onToggle={(cle, valeur) =>
+                  setReponses((prev) => ({ ...prev, [cle]: valeur }))
+                }
+              />
+            </div>
           </div>
         )}
-
-        <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
-          <button type="button" onClick={() => setShowComplement(!showComplement)} className="flex w-full items-center justify-between text-left">
-            <span className="text-sm font-semibold text-zinc-800">Questions complémentaires — scan très complet {showComplement ? "▼" : "▶"}</span>
-            <span className="text-xs text-zinc-500">{showComplement ? "Masquer" : "Afficher"} — affinent le scoring</span>
-          </button>
-          {showComplement && (
-            <div className="mt-4 grid gap-2.5">
-              {type === "AMENDE" ? (
-                <>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.paiementDejaFait} onChange={(e) => setComplement({ ...complement, paiementDejaFait: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> J'ai déjà payé cette amende</label>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.vehiculeCede} onChange={(e) => setComplement({ ...complement, vehiculeCede: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Véhicule vendu/cédé avant la date</label>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.vehiculeVole} onChange={(e) => setComplement({ ...complement, vehiculeVole: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Véhicule volé / plaque usurpée</label>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.conducteurDifferent} onChange={(e) => setComplement({ ...complement, conducteurDifferent: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Je n'étais pas au volant</label>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.plaqueIncorrecte} onChange={(e) => setComplement({ ...complement, plaqueIncorrecte: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Plaque sur PV incorrecte</label>
-                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.adresseIncorrecte} onChange={(e) => setComplement({ ...complement, adresseIncorrecte: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Adresse/lieu sur PV incorrect</label>
-                </>
-              ) : (
-                <>
-                  {/* Aucun questionnaire SUSPENSION : il faudrait envoyer des
-                      champs qui n'existent pas. Avant correction, « Notification
-                      LRAR non reçue » partait en vehiculeCede et « Erreur sur la
-                      décision » en plaqueIncorrecte — de fausses déclarations
-                      pour le juriste. Règle alignée sur analyse-form.tsx. */}
-                  <p className="text-xs text-zinc-600">
-                    Le questionnaire ciblé (paiement, cession, vol, conducteur)
-                    s&apos;applique aux amendes. Pour une suspension de permis, le
-                    juriste examinera les motifs de la décision à partir des
-                    informations saisies.
-                  </p>
-                </>
-              )}
-              <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.travaux} onChange={(e) => setComplement({ ...complement, travaux: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Travaux présents sur la route ce jour-là</label>
-              <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={complement.meteoPluie} onChange={(e) => setComplement({ ...complement, meteoPluie: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" /> Conditions météo défavorables (pluie/brouillard)</label>
-              <p className="text-xs text-zinc-500">Ces réponses sont transmises au juriste comme contexte. Le moteur croise failles + preuves via API.</p>
-
-            </div>
-          )}
-        </div>
 
         <button onClick={handleScan} disabled={loading || autoFilling} className="mt-6 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
           {loading ? "Numérisation en cours…" : autoFilling ? "Numérisation en cours…" : hasResult ? "Re-vérifier et relancer le scoring complet" : "Vérifier et valider — lancer le scoring complet"}

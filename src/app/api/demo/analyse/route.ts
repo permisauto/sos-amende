@@ -144,6 +144,7 @@ export async function POST(req: Request) {
     const form = await req.formData();
     const typeRaw = String(form.get("type") ?? "AMENDE");
     if (typeRaw === "SUSPENSION") type = "SUSPENSION";
+    const natureDocument = String(form.get("natureDocument") ?? "");
 
     const fichier = form.get("pv");
     if (fichier instanceof File && fichier.size > 0) {
@@ -375,10 +376,16 @@ export async function POST(req: Request) {
 
     // Questions complémentaires ciblées, remontées au client pour un affichage
     // « selon la nature » dès le pré-remplissage (pas de questions dynamiques
-    // veille sur la page publique).
+    // veille sur la page publique). On ajoute la natureDocument comme indice
+    // pour que les groupes s'adaptent au choix du menu (FPS, contentieux…),
+    // même si le texte OCR ne contient pas les mots-clés attendus.
+    const texteQuestions =
+      natureDocument === "FPS" && !/post[- ]?stationnement|\bfps\b/i.test(texte ?? "")
+        ? "Forfait de post-stationnement.\n" + (texte ?? "")
+        : (texte ?? "");
     const groupes = questionsPour({
       type: typeQuestionnaire,
-      texte: texte ?? "",
+      texte: texteQuestions,
       docType: lireDocType((data as Record<string, unknown>).docType),
     });
 
