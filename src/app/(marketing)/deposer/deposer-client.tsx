@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { compresserImage } from "@/lib/compress-image";
 import { PvSurligne } from "@/components/pv-surligne";
@@ -43,7 +43,25 @@ export function DeposerClient({
   const [autoFilling, setAutoFilling] = useState(false);
   const [reponse, setReponse] = useState<Reponse | null>(null);
   const [reponses, setReponses] = useState<Record<string, boolean | string>>({});
+  const [scanningDebounce, setScanningDebounce] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Re-scan automatique quand les réponses changent (debounce 800 ms).
+  useEffect(() => {
+    if (Object.keys(reponses).length === 0) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    const id = setTimeout(() => setScanningDebounce(true), 100);
+    timerRef.current = setTimeout(async () => {
+      clearTimeout(id);
+      await handleScan(true);
+      setScanningDebounce(false);
+    }, 800);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      clearTimeout(id);
+    };
+  }, [reponses]);
 
   async function handleFileChange(f: File | null) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -58,9 +76,6 @@ export function DeposerClient({
     setAutoFilling(true);
     setReponse(null);
     try {
-      // Upload -> OCR extrait les données ET lance directement le scan/scoring (une seule requête)
-    // Compression finOps : l'image est redimensionnée/ré-encodée avant l'envoi
-    // pour réduire les tokens d'entrée (et le poids réseau). Best-effort.
     const compresse = await compresserImage(f).catch(() => f);
     setFile(compresse);
     const fd = new FormData();
@@ -84,12 +99,8 @@ export function DeposerClient({
           motif: (body.data?.motif as string) || prev.motif,
         }));
       }
-      // L'OCR a extrait -> on affiche directement le scoring (l'utilisateur vérifie ensuite)
       if (body.scoreGlobal !== undefined || body.resultats) {
         setReponse(body);
-        // Correction auto du type d'après la catégorie OCR (comme l'espace
-        // client) : une lettre 48 / un arrêté devient SUSPENSION même si le
-        // client a choisi « Amende » (les questions associées suivent).
         const cat = lireCategorie(body.data?.categorie as string | undefined);
         const typeCorrige = typeInfractionPourCategorie(cat);
         const typeFinal = typeCorrige ?? type;
@@ -100,21 +111,20 @@ export function DeposerClient({
     finally { setAutoFilling(false); }
   }
 
-  async function handleScan() {
-    setLoading(true);
-    setReponse(null);
+  async function handleScan(isAuto = false) {
+    if (!isAuto) setLoading(true);
+    else setScanningDebounce(true);
+    if (!isAuto) setReponse(null);
     try {
       const fd = new FormData();
       fd.set("type", type);
       fd.set("natureDocument", nature);
       if (file) fd.set("pv", file);
       Object.entries(infos).forEach(([k, v]) => v && fd.set(k, v));
-      // Réponses du questionnaire ciblé (selon la nature du document).
       for (const [cle, valeur] of Object.entries(reponses)) {
         if (typeof valeur === "boolean" && valeur) fd.set(cle, "on");
         else if (typeof valeur === "string" && valeur) fd.set(cle, valeur);
       }
-      // Réutilise l'API démo (scan réel si fichier fourni, sans stockage)
       const res = await fetch("/api/demo/analyse", { method: "POST", body: fd });
       const body = (await res.json()) as Reponse;
       setReponse(body);
@@ -122,9 +132,10 @@ export function DeposerClient({
         sessionStorage.setItem("deposer_data", JSON.stringify({ type, data: body.data, scoreGlobal: body.scoreGlobal, resultats: body.resultats }));
       }
     } catch {
-      setReponse({ erreur: "Erreur lors du scan." });
+      if (!isAuto) setReponse({ erreur: "Erreur lors du scan." });
     } finally {
       setLoading(false);
+      setScanningDebounce(false);
     }
   }
 
@@ -222,84 +233,85 @@ export function DeposerClient({
           </div>
         )}
 
-        {reponse?.groupes && reponse.groupes.length > 0 && (
-          <div className="mt-4 rounded-2xl border border-zinc-200 p-4">
-            <p className="text-sm font-semibold text-zinc-700">
-              Questions sur votre situation
-            </p>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              Les groupes affichés dépendent du document téléversé. Aucune case
-              cochée ne fabrique un motif de contestation automatique.
-            </p>
-            <div className="mt-3">
-              <QuestionsSupplementaires
-                groupes={reponse.groupes}
-                prefill={reponses}
-                onToggle={(cle, valeur) =>
-                  setReponses((prev) => ({ ...prev, [cle]: valeur }))
-                }
-              />
-            </div>
-          </div>
-        )}
-
-        <button onClick={handleScan} disabled={loading || autoFilling} className="mt-6 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-          {loading ? "Numérisation en cours…" : autoFilling ? "Numérisation en cours…" : hasResult ? "Re-vérifier et relancer le scoring complet" : "Vérifier et valider — lancer le scoring complet"}
-        </button>
-        <p className="mt-2 text-center text-xs text-zinc-500">Le scan s'est lancé automatiquement à l'upload. Cochez vos réponses puis cliquez « Re-vérifier » pour mettre à jour le score. Aucun email demandé — analyse gratuite.</p>
-      </div>
-
-      {hasResult && (
-        <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-            <h3 className="flex items-center gap-2 font-semibold text-emerald-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-xs text-white">✓</span>
-              Scoring vérifié — failles & preuves (API)
-            </h3>
-            {typeof reponse?.scoreGlobal === "number" && (
-              <>
-                <p className="mt-2 text-3xl font-bold text-emerald-700">{reponse.scoreGlobal}%</p>
-                <p className="text-sm font-semibold text-emerald-800">Indice de corroboration des motifs</p>
-                <p className="mt-1 text-xs text-emerald-700">Cet indice est documentaire : il ne prédit pas la décision de l&apos;administration et ne constitue ni un avis juridique ni une probabilité de succès — un juriste examine chaque dossier.</p>
-              </>
+        {/* Questions + scoring côte à côte sur desktop */}
+        {(reponse?.groupes && reponse.groupes.length > 0) || hasResult ? (
+          <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-start">
+            {reponse?.groupes && reponse.groupes.length > 0 && (
+              <div className="rounded-2xl border border-zinc-200 p-4">
+                <p className="text-sm font-semibold text-zinc-700">
+                  Questions sur votre situation
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Les groupes affichés dépendent du document téléversé. Aucune case cochée ne fabrique un motif de contestation automatique.
+                </p>
+                <div className="mt-3">
+                  <QuestionsSupplementaires
+                    groupes={reponse.groupes}
+                    prefill={reponses}
+                    onToggle={(cle, valeur) =>
+                      setReponses((prev) => ({ ...prev, [cle]: valeur }))
+                    }
+                  />
+                </div>
+                {scanningDebounce && (
+                  <p className="mt-2 text-center text-xs text-zinc-400">
+                    <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-emerald-400 border-t-emerald-600 mr-1" />
+                    Mise à jour du score…
+                  </p>
+                )}{!scanningDebounce && reponse && (
+                  <p className="mt-2 text-center text-xs text-zinc-400">
+                    Mise à jour automatique
+                  </p>
+                )}
+              </div>
             )}
-            <p className="mt-1 text-xs text-emerald-700">Appels : <code>/api/demo/analyse</code> (failles) + <code>/api/radars</code> (étalonnage) + <code>preuves météo/travaux</code> — croisement automatique.</p>
-
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <div className="rounded-xl bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Failles juridiques vérifiées</p>
+            {hasResult && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <h3 className="flex items-center gap-2 font-semibold text-emerald-900 text-sm">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-xs text-white">✓</span>
+                  Scoring vérifié
+                </h3>
+                {typeof reponse?.scoreGlobal === "number" && (
+                  <>
+                    <p className="mt-2 text-3xl font-bold text-emerald-700">{reponse.scoreGlobal}%</p>
+                    <p className="text-xs font-semibold text-emerald-800">Indice de corroboration des motifs</p>
+                    <p className="mt-1 text-[11px] text-emerald-700">Cet indice est documentaire : il ne prédit pas la décision de l&apos;administration et ne constitue ni un avis juridique ni une probabilité de succès — un juriste examine chaque dossier.</p>
+                  </>
+                )}
                 {reponse?.resultats && reponse.resultats.length > 0 ? (
-                  <ul className="mt-2 space-y-2">
+                  <ul className="mt-2 space-y-1">
                     {reponse.resultats.map((r, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm">
-                        <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${r.score >= 50 ? "bg-emerald-600 text-white" : "bg-amber-500 text-white"}`}>✓</span>
+                      <li key={i} className="flex items-start gap-2 text-xs">
+                        <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${r.score >= 50 ? "bg-emerald-600 text-white" : "bg-amber-500 text-white"}`}>✓</span>
                         <span><span className="font-medium">{r.titreFaille}</span> <span className="text-zinc-500">({r.articleLoi})</span> — <span className="font-bold">{r.score}%</span>{r.proposition && <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px]">proposition</span>}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-sm text-zinc-600">Aucune faille auto détectée — relecture juriste prévue.</p>
+                  reponse?.resultats ? <p className="mt-2 text-xs text-zinc-600">Aucune faille auto détectée — relecture juriste prévue.</p> : null
                 )}
+                <p className="mt-2 text-[11px] text-zinc-500">{reponse?.preuves?.dureeMs ? `Scan ${reponse?.preuves?.dureeMs}ms.` : ""}</p>
               </div>
-              <div className="rounded-xl bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Preuves vérifiées (API)</p>
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  <li className="flex items-center gap-2">{file ? <span className="text-emerald-600">✓</span> : <span className="text-zinc-300">○</span>} <span className={file ? "text-zinc-800" : "text-zinc-400"}>PV/lettre téléversé{file ? ` — ${file.name}` : ""}</span></li>
-                  <li className="flex items-center gap-2">{reponse?.preuves?.radar.checked ? (reponse.preuves.radar.found ? <span className="text-emerald-600">✓</span> : <span className="text-amber-600">○</span>) : <span className="text-zinc-300">○</span>} Radar {reponse?.preuves?.radar.found ? (reponse.preuves.radar.expired ? "étalonnage expiré — preuve trouvée" : "étalonnage OK") : infos.lieu ? "vérifié — aucun radar correspondant" : "non vérifié (renseignez N° radar/lieu)"} </li>
-                  <li className="flex items-center gap-2">{reponse?.preuves?.meteo.checked ? (reponse.preuves.meteo.value ? <span className="text-emerald-600">✓</span> : <span className="text-zinc-300">○</span>) : <span className="text-zinc-300">○</span>} Météo {reponse?.preuves?.meteo.value ? `${reponse.preuves.meteo.value} (${reponse.preuves.meteo.source})` : "non signalée — cochez si pluie/brouillard"}</li>
-                  <li className="flex items-center gap-2">{reponse?.preuves?.travaux.checked ? (reponse.preuves.travaux.value ? <span className="text-emerald-600">✓</span> : <span className="text-zinc-300">○</span>) : <span className="text-zinc-300">○</span>} Travaux {reponse?.preuves?.travaux.value ? "signalés — vérifiés" : "non signalés"}</li>
-                  <li className="flex items-center gap-2">{reponse?.texte ? <span className="text-emerald-600">✓</span> : <span className="text-zinc-300">○</span>} Texte numérisé {reponse?.texte ? `capté (${reponse.texte.length} car.)` : "—"}</li>
-                </ul>
-                <p className="mt-2 text-[11px] text-zinc-500">Vérification croisée : chaque faille est confrontée à sa preuve (ex: étalonnage → certificat radar, météo → bulletin). {reponse?.preuves?.dureeMs ? `Scan ${reponse.preuves.dureeMs}ms.` : ""}</p>
-              </div>
-            </div>
+            )}
           </div>
-          <Link href={`/paiement?type=${type}`} className="inline-block w-full rounded-full bg-zinc-900 px-6 py-3 text-center font-semibold text-white hover:bg-black">
+        ) : null}
+
+        {!hasResult && (
+          <button onClick={() => handleScan()} disabled={loading || autoFilling} className="mt-6 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+            {loading ? "Numérisation en cours…" : autoFilling ? "Numérisation en cours…" : "Lancer l'analyse"}
+          </button>
+        )}
+        {hasResult && (
+          <Link href={`/paiement?type=${type}&nature=${nature}`} className="mt-6 inline-block w-full rounded-full bg-zinc-900 px-6 py-3 text-center font-semibold text-white hover:bg-black">
             Continuer vers le paiement
           </Link>
-          <p className="text-center text-xs text-zinc-500">Vous y renseignerez nom, prénom, email, téléphone et choisirez virement ou carte.</p>
-        </div>
-      )}
+        )}
+        <p className="mt-2 text-center text-xs text-zinc-500">
+          {hasResult
+            ? "Vous y renseignerez nom, prénom, email, téléphone et choisirez virement ou carte."
+            : "Le scan se lance automatiquement à l'upload. Aucun email demandé — analyse gratuite."}
+        </p>
+      </div>
       {reponse?.erreur && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{reponse.erreur}</p>}
     </div>
   );

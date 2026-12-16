@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { storageWrite } from "@/lib/storage";
 import { consommerCreneau } from "@/lib/rate-limit";
 import { montantAvecOption } from "@/lib/tarifs";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
@@ -24,6 +25,7 @@ const schema = z.object({
   whatsapp: z.string().min(6),
   optionLrar: z.boolean().optional().default(false),
   renonciationRetractation: z.boolean(),
+  signature: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Champs requis manquants." }, { status: 400 });
   }
-  const { type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation } =
+  const { type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation, signature } =
     parsed.data;
 
   // Garde-fou CGV Art. 7 — exécution immédiate nécessite la renonciation.
@@ -74,6 +76,17 @@ export async function POST(req: Request) {
       update: {},
       create: { email, name: `${prenom} ${nom}`, telephone: whatsapp, credits: 0 },
     });
+
+    // Signature capturée au paiement : stockée sur le profil (réutilisée pour chaque lettre).
+    if (signature?.startsWith("data:image/png;base64,")) {
+      try {
+        const png = Buffer.from(signature.split(",")[1], "base64");
+        if (png.length > 0) {
+          const url = await storageWrite(`signatures/sig-${user.id}-${Date.now()}.png`, png);
+          await prisma.user.update({ where: { id: user.id }, data: { signatureUrl: url } });
+        }
+      } catch { /* ignore */ }
+    }
 
     const payment = await prisma.payment.create({
       data: {

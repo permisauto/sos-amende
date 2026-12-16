@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import SignatureCanvas from "react-signature-canvas";
 import { PreuveVirementUpload } from "@/components/preuve-virement-upload";
 import {
   libelleMontant,
@@ -37,6 +38,8 @@ export function PaiementPublicClient({
   const [message, setMessage] = useState<string | null>(null);
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [virementDone, setVirementDone] = useState(false);
+  const [signature, setSignature] = useState<string | null>(null);
+  const padRef = useRef<SignatureCanvas>(null);
 
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
@@ -63,7 +66,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/virement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true }),
+        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -85,7 +88,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/stripe/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true }),
+        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -138,6 +141,26 @@ export function PaiementPublicClient({
       </div>
 
       {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
+
+      <fieldset className="rounded-2xl border border-zinc-200 bg-white p-4">
+        <legend className="px-2 text-sm font-medium text-zinc-700">Votre signature</legend>
+        <p className="text-xs text-zinc-500">
+          Capturée une fois, apposée automatiquement sur chaque lettre de contestation.
+        </p>
+        <div className="mt-2 rounded-xl border border-zinc-300 bg-white p-2">
+          <SignatureCanvas
+            ref={padRef}
+            onEnd={() => setSignature(padRef.current?.toDataURL("image/png") ?? null)}
+            canvasProps={{ className: "h-32 w-full rounded-lg cursor-crosshair", height: 128 }}
+            backgroundColor="white"
+          />
+        </div>
+        {signature && (
+          <button type="button" onClick={() => { padRef.current?.clear(); setSignature(null); }} className="mt-2 rounded-full border border-zinc-300 px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+            Effacer ma signature
+          </button>
+        )}
+      </fieldset>
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-6">
         <h3 className="font-semibold">Options et consentement</h3>
