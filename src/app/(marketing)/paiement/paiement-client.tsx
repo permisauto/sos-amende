@@ -17,7 +17,7 @@ export function PaiementPublicClient({
 }: {
   initialType: "AMENDE" | "SUSPENSION";
 }) {
-  const [type, setType] = useState<"AMENDE" | "SUSPENSION">(() => {
+  const [type, _setType] = useState<"AMENDE" | "SUSPENSION">(() => {
     try {
       const raw = sessionStorage.getItem("deposer_data");
       if (raw) {
@@ -44,12 +44,14 @@ export function PaiementPublicClient({
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
-
   const carteDisponible = tarifLienDisponible(type, null, optionLrar);
+  const total = libelleMontant(type, optionLrar);
+  const totalCentimes = libelleMontantCentimes(type, optionLrar);
+  const typeBadge = type === "SUSPENSION" ? "Suspension de permis" : "Amende / Stationnement";
 
   function validerChamps(): string | null {
     if (!nom || !prenom || !email || !whatsapp) {
-      return "Nom, prénom, email et WhatsApp requis.";
+      return "Nom, prénom, email et téléphone requis.";
     }
     if (!renonciation) {
       return "Vous devez accepter la renonciation au droit de rétractation pour continuer.";
@@ -71,7 +73,7 @@ export function PaiementPublicClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
       setPaymentId(data.paymentId ?? null);
-      setMessage(`Virement enregistré — Réf ${data.ref ?? ""}. Copiez le RIB ci-dessous et effectuez le virement.`);
+      setMessage("Virement enregistré. Copiez le RIB ci-dessous et effectuez le virement.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Erreur");
     } finally {
@@ -104,142 +106,111 @@ export function PaiementPublicClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1"><span className="text-sm font-medium">Prénom *</span><input value={prenom} onChange={(e) => setPrenom(e.target.value)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" /></label>
-          <label className="flex flex-col gap-1"><span className="text-sm font-medium">Nom *</span><input value={nom} onChange={(e) => setNom(e.target.value)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" /></label>
-          <label className="flex flex-col gap-1"><span className="text-sm font-medium">Email *</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" /></label>
-          <label className="flex flex-col gap-1"><span className="text-sm font-medium">Téléphone (joignable par WhatsApp) *</span><input type="tel" placeholder="+33 6 12 34 56 78" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" /></label>
+    <div className="flex flex-col gap-4">
+      {/* Bloc coordonnées + options + total */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">{typeBadge}</span>
+          <p className="text-xl font-bold">{total}</p>
         </div>
-        <label className="mt-4 flex flex-col gap-1"><span className="text-sm font-medium">Type</span>
-          <select value={type} onChange={(e) => setType(e.target.value as never)} className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm">
-            <option value="AMENDE">Amende — {libelleMontant("AMENDE", false)}</option>
-            <option value="SUSPENSION">Suspension — {libelleMontant("SUSPENSION", false)}</option>
-          </select>
-        </label>
-        {type === "SUSPENSION" && (
-          <div className="sm:col-span-2">
-            <span className="text-sm font-medium">Offre</span>
-            <div className="mt-2 flex flex-col gap-2">
-              <div className="rounded-xl border border-emerald-600 bg-emerald-50/60 p-3">
-                <span className="text-sm">
-                  <span className="font-semibold">
-                    Suspension &amp; Invalidation — {libelleMontant("SUSPENSION", false)}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-zinc-600">
-                    Offre unique : requête au fond, référé-suspension (art. L. 521-1 du
-                    code de justice administrative) et bordereau des pièces, prêts à
-                    être déposés par vous sur Télérecours Citoyens — pour les arrêtés de suspension
-                    (3F) et les invalidations du permis pour solde de points nul (48SI).
-                  </span>
-                </span>
-              </div>
-            </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input value={prenom} onChange={(e) => setPrenom(e.target.value)} placeholder="Prénom *" className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" />
+          <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom *" className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email *" className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" />
+          <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Téléphone WhatsApp *" className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm" />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="h-4 w-4 rounded border-zinc-300 text-emerald-600" />
+            <span>Lettre recommandée (+{PRIX_OPTION_LRAR}&thinsp;€)</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="h-4 w-4 rounded border-zinc-300 text-amber-600" />
+            <span className="text-amber-900">Renonciation au droit de rétractation *</span>
+          </label>
+        </div>
+        {!renonciation && (
+          <p className="mt-1 text-xs text-zinc-400">Cochez la renonciation pour pouvoir payer.</p>
+        )}
+      </div>
+
+      {/* Signature (dépliable) */}
+      <details className="group rounded-2xl border border-zinc-200 bg-white">
+        <summary className="flex cursor-pointer items-center gap-2 px-5 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50">
+          <span className="text-zinc-400 transition-transform duration-150 group-open:rotate-90" aria-hidden>▶</span>
+          Votre signature (facultatif)
+          {signature && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] text-emerald-700">signée</span>}
+        </summary>
+        <div className="px-5 pb-4">
+          <p className="text-xs text-zinc-500">Capturée une fois, apposée sur chaque lettre.</p>
+          <div className="mt-2 rounded-xl border border-zinc-300 bg-white p-2">
+            <SignatureCanvas
+              ref={padRef}
+              onEnd={() => setSignature(padRef.current?.toDataURL("image/png") ?? null)}
+              canvasProps={{ className: "h-32 w-full rounded-lg cursor-crosshair", height: 128 }}
+              backgroundColor="white"
+            />
+          </div>
+          {signature && (
+            <button type="button" onClick={() => { padRef.current?.clear(); setSignature(null); }} className="mt-2 rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+              Effacer
+            </button>
+          )}
+        </div>
+      </details>
+
+      {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{message}</p>}
+
+      {/* Carte + Virement côte à côte */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {carteDisponible ? (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5">
+            <p className="font-semibold text-emerald-800">Payer par carte bancaire</p>
+            <p className="mt-1 text-xs text-zinc-600">Paiement sécurisé Stripe — immédiat.</p>
+            <button
+              type="button"
+              onClick={handleCarte}
+              disabled={cartePending || !renonciation}
+              className="mt-3 w-full rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              {cartePending ? "Redirection…" : `Payer ${total} par carte`}
+            </button>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
+            <p className="font-semibold text-zinc-600">Payer par carte bancaire</p>
+            <p className="mt-1 text-xs text-zinc-500">Paiement par carte momentanément indisponible.</p>
           </div>
         )}
-      </div>
 
-      {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
-
-      <fieldset className="rounded-2xl border border-zinc-200 bg-white p-4">
-        <legend className="px-2 text-sm font-medium text-zinc-700">Votre signature</legend>
-        <p className="text-xs text-zinc-500">
-          Capturée une fois, apposée automatiquement sur chaque lettre de contestation.
-        </p>
-        <div className="mt-2 rounded-xl border border-zinc-300 bg-white p-2">
-          <SignatureCanvas
-            ref={padRef}
-            onEnd={() => setSignature(padRef.current?.toDataURL("image/png") ?? null)}
-            canvasProps={{ className: "h-32 w-full rounded-lg cursor-crosshair", height: 128 }}
-            backgroundColor="white"
-          />
-        </div>
-        {signature && (
-          <button type="button" onClick={() => { padRef.current?.clear(); setSignature(null); }} className="mt-2 rounded-full border border-zinc-300 px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-            Effacer ma signature
-          </button>
-        )}
-      </fieldset>
-
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
-        <h3 className="font-semibold">Options et consentement</h3>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
-          <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" />
-          <span className="text-sm">
-            <span className="font-semibold text-emerald-800">Option « lettre recommandée » (+{PRIX_OPTION_LRAR} €)</span>
-            <span className="mt-0.5 block text-xs text-emerald-700">SOS Amende envoie votre contestation en recommandé avec accusé de réception. Sans cette option, l'envoi se fait en ligne sur le portail officiel.</span>
-          </span>
-        </label>
-        <p className="mt-3 text-2xl font-bold">{libelleMontant(type, optionLrar)}</p>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
-          <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-600" />
-          <span className="text-sm text-amber-900">
-            <span className="font-semibold">Renonciation au droit de rétractation (obligatoire)</span>
-            <span className="mt-0.5 block text-xs text-amber-800">{TEXTE_RENONCIATION_RETRACTATION}</span>
-          </span>
-        </label>
-      </div>
-
-      {carteDisponible && (
-        <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6">
-          <p className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</p>
-          <p className="mt-1 text-sm text-zinc-600">
-            Paiement sécurisé hébergé par Stripe — aucune donnée de carte n&apos;est
-            traitée par SOS Amende.
-          </p>
-          <button
-            type="button"
-            onClick={handleCarte}
-            disabled={cartePending || !renonciation}
-            className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            {cartePending ? "Redirection vers le paiement sécurisé…" : `Payer ${libelleMontant(type, optionLrar)} par carte`}
-          </button>
-          {!renonciation && (
-            <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour payer par carte.</p>
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+          <p className="font-semibold">Payer par virement bancaire</p>
+          <p className="mt-1 text-xs text-zinc-600">Virement validé sous 24 h ouvrées.</p>
+          {RIB.placeholder && (
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] text-amber-800">RIB de démonstration</p>
           )}
-          <p className="mt-3 text-center text-xs text-zinc-400">Vous pouvez aussi régler par virement bancaire ci-dessous.</p>
+          <div className="mt-2 rounded-lg bg-zinc-50 p-2 text-xs">
+            <div className="flex items-center justify-between"><span className="font-medium">IBAN</span><button type="button" onClick={() => navigator.clipboard.writeText(RIB_IBAN.replace(/\s/g, ""))} className="text-emerald-700 hover:underline">Copier</button></div>
+            <p className="font-mono text-[11px]">{RIB_IBAN}</p>
+            <p className="mt-1"><span className="font-medium">BIC</span> {RIB_BIC}</p>
+            <p className="mt-0.5"><span className="font-medium">Titulaire :</span> {RIB_TITULAIRE}</p>
+            <p className="mt-1 rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[11px]">Réf : {prenom || "?"} {nom || "?"} — {totalCentimes}</p>
+          </div>
+          {!virementDone ? (
+            <button onClick={handleVirement} disabled={pending || !renonciation} className="mt-3 w-full rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+              {pending ? "Enregistrement…" : `Valider et recevoir le RIB (${total})`}
+            </button>
+          ) : (
+            <>
+              <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">✓ Virement signalé. Téléversez la preuve ci-dessous.</p>
+              {paymentId ? (
+                <PreuveVirementUpload paymentId={paymentId} />
+              ) : (
+                <p className="mt-2 text-xs text-amber-700">Preuve indisponible — envoyez-la par email.</p>
+              )}
+            </>
+          )}
         </div>
-      )}
-
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
-        <p className="font-semibold">Payer par virement bancaire</p>
-        <p className="mt-1 text-sm text-zinc-600">Copiez le RIB ci-dessous dans votre banque — virement unique.</p>
-        {RIB.placeholder && (
-          <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
-            RIB provisoire de démonstration — à remplacer par les coordonnées bancaires définitives avant mise en production.
-          </p>
-        )}
-        <div className="mt-3 rounded-xl bg-zinc-50 p-3 text-sm">
-          <div className="flex items-center justify-between"><span className="font-semibold">IBAN</span><button type="button" onClick={() => navigator.clipboard.writeText(RIB_IBAN.replace(/\s/g, ""))} className="text-xs text-emerald-700 hover:underline">Copier</button></div>
-          <p className="font-mono">{RIB_IBAN}</p>
-          <p className="mt-1 flex items-center gap-2"><span className="font-semibold">BIC</span> {RIB_BIC} <button type="button" onClick={() => navigator.clipboard.writeText(RIB_BIC)} className="text-xs text-emerald-700 hover:underline">Copier</button></p>
-          <p className="mt-1"><span className="font-semibold">Titulaire :</span> {RIB_TITULAIRE}</p>
-          <p className="mt-2 font-mono bg-amber-50 px-2 py-1 rounded text-xs">Référence : {prenom || "Prénom"} {nom || "Nom"} — {email || "email"}</p>
-          <p className="mt-1 text-xs text-zinc-500">Montant : {libelleMontantCentimes(type, optionLrar)}{optionLrar ? " — option lettre recommandée incluse" : ""}{type === "SUSPENSION" ? " — offre Suspension & Invalidation (pack REP + référé inclus)" : ""}</p>
-        </div>
-        <button onClick={handleVirement} disabled={pending || !renonciation} className="mt-4 w-full rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-          {pending ? "Enregistrement…" : `Valider et recevoir le RIB (${libelleMontant(type, optionLrar)})`}
-        </button>
-        {!renonciation && (
-          <p className="mt-2 text-center text-xs text-zinc-400">Cochez la renonciation au droit de rétractation ci-dessus pour continuer.</p>
-        )}
-        {message && !virementDone && (
-          <button type="button" onClick={() => setVirementDone(true)} className="mt-3 w-full rounded-full bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-black">
-            J'ai effectué le virement
-          </button>
-        )}
-        {virementDone && (
-          <>
-            <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Merci — virement signalé. Téléversez ci-dessous la preuve de votre virement. Dès réception, un juriste validera et débloquera votre dossier. Vous serez notifié par email.</p>
-            {paymentId ? (
-              <PreuveVirementUpload paymentId={paymentId} />
-            ) : (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Preuve non disponible : retrouvez-la dans votre espace dès votre première connexion.</p>
-            )}
-          </>
-        )}
       </div>
     </div>
   );
