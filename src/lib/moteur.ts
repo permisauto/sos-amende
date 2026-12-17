@@ -1031,14 +1031,26 @@ export function scoreFaille(
   }
 
   // Bonus questionnaire global — affine tout scoring (très pointu, chaque réponse fait évoluer)
-  if (d.vehiculeCede) bonus += 12;
-  if (d.vehiculeVole) bonus += 10;
-  if (d.conducteurDifferent) bonus += 9;
+  // Pondération par pertinence : un bonus n'est appliqué que si la faille a une
+  // règle qui référence ce champ (via reponseVrai, reponseFausse, reponseTexte,
+  // champAbsent ou tout attribut `champ`).
+  const aReglePour = (champ: string) =>
+    (regles as Record<string, unknown>[]).some(
+      (r) =>
+        r.champ === champ ||
+        (r as { siChamp?: { champ: string } }).siChamp?.champ === champ,
+    );
+
+  if (d.vehiculeCede && aReglePour("vehiculeCede")) bonus += 12;
+  if (d.vehiculeVole && aReglePour("vehiculeVole")) bonus += 10;
+  if (d.conducteurDifferent && aReglePour("conducteurDifferent")) bonus += 9;
   // « Déjà payé » ne majorait plus le score : un paiement n'est pas un
   // argument de contestation (garde-fou « amende déjà payée »).
-  if (d.travaux_présents) bonus += 14;
-  if (d.conditions_meteo) bonus += 10;
-  if (d.adresseIncorrecte) bonus += 8;
+  // Preuves externes / questionnaire — pondérées par pertinence.
+  if (d.travaux_présents && aReglePour("travaux_présents")) bonus += 14;
+  if (d.conditions_meteo && aReglePour("conditions_meteo")) bonus += 10;
+  if (d.adresseIncorrecte && aReglePour("adresseIncorrecte")) bonus += 8;
+  // Données OCR globales (adresse/lieu) — pas de champ de règle à vérifier.
   if (d.plaqueIncorrecte && faille.id !== FAILLE_IDS.erreurPlaque) bonus += 6;
   if (d.adresse && d.lieu) bonus += 4;
   // Preuve textuelle renforce

@@ -18,13 +18,17 @@ import {
   versQuestionsCiblees,
   type QuestionDynamique,
 } from "./questions";
-import { trouverFaillesParReponseVrai as trouverFaillesParReponseVraiFn } from "@/lib/questions-dyn";
+import { trouverFaillesParReponseVrai as trouverFaillesParReponseVraiFn, trouverFaillesParReponseFausse as trouverFaillesParReponseFausseFn, trouverFaillesParReponseTexte as trouverFaillesParReponseTexteFn } from "@/lib/questions-dyn";
 
 vi.mock("@/lib/questions-dyn", () => ({
   trouverFaillesParReponseVrai: vi.fn(),
+  trouverFaillesParReponseFausse: vi.fn(),
+  trouverFaillesParReponseTexte: vi.fn(),
 }));
 
 const trouverFaillesParReponseVraiMock = vi.mocked(trouverFaillesParReponseVraiFn);
+const trouverFaillesParReponseFausseMock = vi.mocked(trouverFaillesParReponseFausseFn);
+const trouverFaillesParReponseTexteMock = vi.mocked(trouverFaillesParReponseTexteFn);
 
 describe("naturesPv — nature du document détectée dans le texte scanné", () => {
   it("détecte stationnement, travaux, radar, visibilité et alcool", () => {
@@ -846,6 +850,8 @@ describe("faillesDepuisReponses — N3 (capteur de fait → candidature)", () =>
 
   beforeEach(() => {
     trouverFaillesParReponseVraiMock.mockReset();
+    trouverFaillesParReponseFausseMock.mockReset();
+    trouverFaillesParReponseTexteMock.mockReset();
     trouverFaillesParReponseVraiMock.mockImplementation(
       async (_typeInfraction, champ) => {
         switch (champ) {
@@ -863,6 +869,8 @@ describe("faillesDepuisReponses — N3 (capteur de fait → candidature)", () =>
         }
       },
     );
+    trouverFaillesParReponseFausseMock.mockImplementation(async () => []);
+    trouverFaillesParReponseTexteMock.mockImplementation(async () => []);
   });
 
   it("propose la faille ACTIVE correspondant à une case cochée", async () => {

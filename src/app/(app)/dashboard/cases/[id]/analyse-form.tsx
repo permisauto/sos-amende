@@ -1,7 +1,8 @@
 ﻿"use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useCallback, useState } from "react";
 import { analyserDossier } from "../actions";
+import { ScoreDirect } from "@/components/score-direct";
 import { questionsPour, type QuestionDynamique } from "@/lib/questions";
 import { libellePreuve } from "@/lib/preuve-labels";
 import {
@@ -109,6 +110,21 @@ export function AnalyseForm({
     analyserDossier,
     undefined,
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  const collecter = useCallback(() => {
+    if (!formRef.current) return null;
+    const fd = new FormData(formRef.current);
+    const data: Record<string, unknown> = {};
+    fd.forEach((v, k) => {
+      if (typeof v === "string" && v === "on") {
+        data[k] = true;
+      } else if (typeof v === "string" && v) {
+        data[k] = v;
+      }
+    });
+    return data;
+  }, []);
+  const [formData, setFormData] = useState<Record<string, unknown> | null>(null);
   const hasPrefill = !!prefill && Object.keys(prefill).length > 0;
   // Questions conditionnées à la nature du document scanné (et aux champs
   // saisis : motif, lieu) — jamais aux règles des failles (groupe vide
@@ -139,7 +155,7 @@ export function AnalyseForm({
       : null;
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form ref={formRef} action={formAction} onChange={() => setFormData(collecter())} className="flex flex-col gap-4">
       <input type="hidden" name="dossierId" value={dossierId} />
 
       <div className="rounded-xl bg-zinc-50 px-4 py-3 text-xs text-zinc-600">
@@ -525,6 +541,8 @@ export function AnalyseForm({
           {state.error}
         </p>
       )}
+
+      <ScoreDirect type={type} pvTexte={pvTexte ?? null} data={formData} />
 
       <button
         type="submit"

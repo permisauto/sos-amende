@@ -16,8 +16,8 @@ import { lireDocType, type DocTypeAnalyse } from "./envoi";
 import type { InfractionType } from "./envoi";
 import type { ExtractedData, RegleDetection } from "./moteur";
 import type { TypePreuveExterne } from "./preuves-api";
-export { trouverFaillesParReponseVrai } from "@/lib/questions-dyn";
-import { trouverFaillesParReponseVrai } from "@/lib/questions-dyn";
+export { trouverFaillesParReponseVrai, trouverFaillesParReponseFausse, trouverFaillesParReponseTexte } from "@/lib/questions-dyn";
+import { trouverFaillesParReponseVrai, trouverFaillesParReponseFausse, trouverFaillesParReponseTexte } from "@/lib/questions-dyn";
 
 /** Preuves externes que la réponse peut rendre pertinentes (N2). */
 export type PreuveCible = TypePreuveExterne;
@@ -117,7 +117,17 @@ export type ChampReponse =
   | "numAvisFps"
   | "faitsFps"
   | "redevancePayeeFps"
-  | "vehiculeVenduVoleFps";
+  | "vehiculeVenduVoleFps"
+  | "carteMobiliteFps"
+  | "abonnementResidentFps"
+  | "signalisationFps"
+  | "horodateurFps"
+  | "adresseFps"
+  | "majorationFps"
+  | "zoneTarifFps"
+  | "delaisFps"
+  | "mentionsAvisFps"
+  | "erreurPlaqueFps";
 
 export type QuestionCiblee = {
   /** Nom du champ dans le formulaire (FormData). */
@@ -508,65 +518,150 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
     types: ["SUSPENSION"],
   },
 
-  // ── FPS — forfait de post-stationnement (phase B) ────────────────────────
-  // Capteurs de fait pour le RAPO (recours administratif préalable obligatoire),
-  // transmis au juriste — jamais un fondement automatique. Affichés uniquement
-  // quand la nature du document est `fps` (détection par mots-clés).
-  {
-    cle: "dateNotifFps",
-    champ: "dateNotifFps",
-    libelle: "Date de notification du forfait de post-stationnement",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    typeChamp: "texte",
-  },
-  {
-    cle: "organismeFps",
-    champ: "organismeFps",
-    libelle: "Organisme destinataire indiqué sur l'avis (commune, établissement…)",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    typeChamp: "texte",
-  },
-  {
-    cle: "numAvisFps",
-    champ: "numAvisFps",
-    libelle: "Numéro d'avis ou référence du forfait",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    typeChamp: "texte",
-  },
-  {
-    cle: "faitsFps",
-    champ: "faitsFps",
-    libelle: "Décrivez les faits que vous contestez (libre)",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    typeChamp: "texte",
-  },
-  {
-    cle: "redevancePayeeFps",
-    champ: "redevancePayeeFps",
-    libelle: "J'avais déjà réglé la redevance (ticket, application ou abonnement)",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    preuveClient: "RELEVE_PAIEMENT",
-  },
-  {
-    cle: "vehiculeVenduVoleFps",
-    champ: "vehiculeVenduVoleFps",
-    libelle: "Mon véhicule était vendu, volé ou sa plaque usurpée à cette date",
-    groupe: "Contexte stationnement (FPS)",
-    types: ["AMENDE"],
-    natures: ["fps"],
-    preuveClient: "ATTESTATION_VOL",
-  },
-];
+// ── FPS — forfait de post-stationnement (phase B) ────────────────────────
+    // Capteurs de fait pour le RAPO (recours administratif préalable obligatoire),
+    // transmis au juriste — jamais un fondement automatique. Affichés uniquement
+    // quand la nature du document est `fps` (détection par mots-clés).
+    // Chaque question est liée à une faille FPS du catalogue (FAILLES_PAR_REPONSE).
+    {
+      cle: "dateNotifFps",
+      champ: "dateNotifFps",
+      libelle: "Date de notification du forfait de post-stationnement",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      typeChamp: "texte",
+    },
+    {
+      cle: "organismeFps",
+      champ: "organismeFps",
+      libelle: "Organisme destinataire indiqué sur l'avis (commune, établissement…",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      typeChamp: "texte",
+    },
+    {
+      cle: "numAvisFps",
+      champ: "numAvisFps",
+      libelle: "Numéro d'avis ou référnce du forfait",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      typeChamp: "texte",
+    },
+    {
+      cle: "faitsFps",
+      champ: "faitsFps",
+      libelle: "Décrivez les faits que vous contestez (libre)",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      typeChamp: "texte",
+    },
+    {
+      cle: "redevancePayeeFps",
+      champ: "redevancePayeeFps",
+      libelle: "J'avais déjà réglé la redevance (tiquet, application ou abonnement)",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      preuveClient: "RELEVE_PAIEMENT",
+    },
+    {
+      cle: "vehiculeVenduVoleFps",
+      champ: "vehiculeVenduVoleFps",
+      libelle: "Mon véhicule était vendu, volé ou as plaque usurpée à cette date",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      preuveClient: "ATTESTATION_VOL",
+    },
+    // Nouvelles questions FPS — couvrent les 13 failles du catalogue
+    {
+      cle: "carteMobliteFps",
+      champ: "carteMobliteFps",
+      libelle: "J'avais une carte mobilité inclusion valide",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      preuveClient: "PHOTO",
+    },
+    {
+      cle: "abonnementResidentFps",
+      champ: "abonnementResidentFps",
+      libelle: "Je bénéficiais d'un abonnement résident valide",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      preuveClient: "RELEVE_PAIEMENT",
+    },
+    {
+      cle: "signalisationFps",
+      champ: "signalisationFps",
+      libelle: "Aucune signalisation de stationnement payant n'était visible",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+      preuveClient: "PHOTO",
+    },
+    {
+      cle: "horodateurFps",
+      champ: "horodateurFps",
+      libelle: "L'horodateur était en panne (aucun autre moyen de paiement)",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "adresseFps",
+      champ: "adresseFps",
+      libelle: "L'avis a été notifié à une adresse qui n'est pas la mienne",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "majorationFps",
+      champ: "majorationFps",
+      libelle: "La majoration est irrégulière (pas d'avertissement préalable)",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "zoneTarifFps",
+      champ: "zoneTarifFps",
+      libelle: "Le montant ne correspond pas au tarif de la zone",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "delaisFps",
+      champ: "delaisFps",
+      libelle: "Le délai de contestation indiqué est erroné",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "mentonsAvisFps",
+      champ: "mentonsAvisFps",
+      libelle: "L'avis ne comporte pas toutes les mentions obligatoires",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+    {
+      cle: "erreurPlaqueFps",
+      champ: "erreurPlaqueFps",
+      libelle: "La plaque d'immatriculation sur l'avis n'est pas la mienne",
+      groupe: "Contexte stationnement (FPS)",
+      types: ["AMENDE"],
+      natures: ["fps"],
+    },
+  ];
 
 const MOTIFS_NATURE: Record<Nature, RegExp> = {
   stationnement:
@@ -715,6 +810,19 @@ export const FAILLES_PAR_REPONSE: Partial<
   suspPrecedentsNonRecapitules: ["faille-48si-defaut-info"],
   suspPointsCumulesJour: ["faille-48si-plafond-8pts"],
   suspStageAvantNotif: ["faille-48si-stage-avant-notification"],
+  // FPS — lien question → faille candidate
+  redevancePayeeFps: ["faille-fps-03-redevance-payee"],
+  vehiculeVenduVoleFps: ["faille-fps-04-vehicule-vendu", "faille-fps-05-vehicule-vole"],
+  carteMobliteFps: ["faille-fps-06-carte-mobilite-inclusion"],
+  abonnementResidentFps: ["faille-fps-07-abonnement-resident"],
+  signalisationFps: ["faille-fps-08-signalisation-insuffisante"],
+  horodateurFps: ["faille-fps-09-horodateur-panne"],
+  adresseFps: ["faille-fps-10-notification-mauvaise-adresse"],
+  majorationFps: ["faille-fps-11-majoration-irreguliere"],
+  zoneTarifFps: ["faille-fps-12-incoherence-zone-tarif"],
+  delaisFps: ["faille-fps-13-erreur-delais"],
+  mentonsAvisFps: ["faille-fps-01-mentions-avis"],
+  erreurPlaqueFps: ["faille-fps-02-erreur-plaque"],
 };
 
 /**
@@ -722,25 +830,63 @@ export const FAILLES_PAR_REPONSE: Partial<
  * seules cases cochées et les failles réellement chargées (`disponibles` :
  * `ACTIVE` du type du dossier). Ordre stable, sans doublon.
  * 
- * Recherche en base les failles ACTIVE ayant une règle `reponseVrai` sur le
- * champ de la question cochée — remplace le mapping statique `FAILLES_PAR_REPONSE`.
+ * Recherche en base les failles ACTIVE ayant une règle `reponseVrai`,
+ * `reponseFausse` ou `reponseTexte` sur le champ concerné — remplace le
+ * mapping statique `FAILLES_PAR_REPONSE`.
+ * 
+ * @param champsBooleens Liste des clés booléennes (cases à cocher) : toute
+ *   clé absente de `reponses` est traitée comme non cochée (`reponseFausse`).
+ *   Si non fourni, seuls les champs explicitement `false` déclenchent.
  */
 export async function faillesDepuisReponses(
   reponses: Record<string, unknown> | Partial<ExtractedData>,
   disponibles: readonly string[],
   typeInfraction: InfractionType,
+  champsBooleens?: string[],
 ): Promise<string[]> {
   const connues = new Set(disponibles);
   const out: string[] = [];
-  for (const [champ, valeur] of Object.entries(reponses)) {
-    if (valeur !== true) continue;
-    const ids = await trouverFaillesParReponseVrai(typeInfraction, champ);
+  const ajouter = (ids: string[]) => {
     for (const id of ids) {
       if (!connues.has(id) || out.includes(id)) continue;
       out.push(id);
     }
+  };
+
+  // 1) reponseVrai : case cochée (true)
+  for (const [champ, valeur] of Object.entries(reponses)) {
+    if (valeur === true) {
+      ajouter(await trouverFaillesParReponseVrai(typeInfraction, champ));
+    }
   }
-  return out;
+
+  // 2) reponseFausse : case NON cochée (false, null, undefined, absent)
+  const candidatsFausse = champsBooleens ?? Object.keys(reponses).filter(
+    (k) => typeof reponses[k] === "boolean" && reponses[k] === false,
+  );
+  if (champsBooleens) {
+    // Champs booléens connus qui ne sont PAS dans les réponses = non cochés
+    for (const champ of champsBooleens) {
+      if (reponses[champ] !== true) {
+        ajouter(await trouverFaillesParReponseFausse(typeInfraction, champ));
+      }
+    }
+  } else {
+    for (const [champ, valeur] of Object.entries(reponses)) {
+      if (valeur === false) {
+        ajouter(await trouverFaillesParReponseFausse(typeInfraction, champ));
+      }
+    }
+  }
+
+  // 3) reponseTexte : champ texte rempli (chaîne non vide)
+  for (const [champ, valeur] of Object.entries(reponses)) {
+    if (typeof valeur === "string" && valeur.trim() !== "") {
+      ajouter(await trouverFaillesParReponseTexte(typeInfraction, champ));
+    }
+  }
+
+return out;
 }
 
 /** Entrée d'affichage d'une réponse côté juriste (clé → phrase). */

@@ -60,6 +60,52 @@ export async function trouverFaillesParReponseVrai(
   }
 }
 
+export async function trouverFaillesParReponseFausse(
+  typeInfraction: InfractionType,
+  champ: string,
+): Promise<string[]> {
+  try {
+    const failles = await prisma.failleJuridique.findMany({
+      where: {
+        statut: "ACTIVE",
+        typeInfraction,
+        reglesDetection: {
+          path: ["$"],
+          array_contains: { type: "reponseFausse", champ },
+        },
+      },
+      select: { id: true },
+    });
+    return failles.map((f) => f.id);
+  } catch (e) {
+    console.error("questions-dyn: trouverFaillesParReponseFausse impossible", e);
+    return [];
+  }
+}
+
+export async function trouverFaillesParReponseTexte(
+  typeInfraction: InfractionType,
+  champ: string,
+): Promise<string[]> {
+  try {
+    const failles = await prisma.failleJuridique.findMany({
+      where: {
+        statut: "ACTIVE",
+        typeInfraction,
+        reglesDetection: {
+          path: ["$"],
+          array_contains: { type: "reponseTexte", champ },
+        },
+      },
+      select: { id: true },
+    });
+    return failles.map((f) => f.id);
+  } catch (e) {
+    console.error("questions-dyn: trouverFaillesParReponseTexte impossible", e);
+    return [];
+  }
+}
+
 export function invalidateQuestionsDynamiquesCache(): void {
   cache.data = null;
   cache.expiresAt = 0;
