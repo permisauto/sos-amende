@@ -124,9 +124,12 @@ export function PaiementPublicClient({
             <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="h-4 w-4 rounded border-zinc-300 text-emerald-600" />
             <span>Lettre recommandée (+{PRIX_OPTION_LRAR}&thinsp;€)</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-2">
-            <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="h-4 w-4 rounded border-zinc-300 text-amber-600" />
-            <span className="text-amber-900">Renonciation au droit de rétractation *</span>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
+            <input type="checkbox" checked={renonciation} onChange={(e) => setRenonciation(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-600" />
+            <span className="text-sm text-amber-900">
+              <span className="font-semibold">Renonciation au droit de rétractation (obligatoire)</span>
+              <span className="mt-0.5 block text-xs text-amber-800">{TEXTE_RENONCIATION_RETRACTATION}</span>
+            </span>
           </label>
         </div>
         {!renonciation && (

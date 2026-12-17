@@ -372,7 +372,14 @@ export async function POST(req: Request) {
     const deriveType = typeInfractionPourCategorie(
       lireCategorie((data as Record<string, unknown>).categorie as string | undefined),
     );
-    const typeQuestionnaire = deriveType ?? type;
+    // Priorité au choix du menu déroulant (natureDocument) sur la détection OCR.
+    // L'OCR ne corrige qu'en l'absence de choix explicite du client.
+    const typeQuestionnaire =
+      natureDocument === "SUSPENSION"
+        ? "SUSPENSION"
+        : natureDocument
+          ? "AMENDE"
+          : deriveType ?? type;
 
     // Questions complémentaires ciblées, remontées au client pour un affichage
     // « selon la nature » dès le pré-remplissage (pas de questions dynamiques
