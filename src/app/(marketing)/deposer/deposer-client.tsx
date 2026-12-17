@@ -63,6 +63,11 @@ export function DeposerClient({
     };
   }, [reponses]);
 
+  // Re-scan quand le type de document change dans le menu (nature modifiée).
+  useEffect(() => {
+    if (file && reponse) handleScan();
+  }, [nature]);
+
   async function handleFileChange(f: File | null) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(f);
