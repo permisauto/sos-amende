@@ -93,29 +93,6 @@ export default function PricingPage() {
         </div>
       </div>
 
-      <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">
-        <h2 className="text-lg font-semibold text-zinc-800">Avant de payer</h2>
-        <ul className="mt-3 space-y-2">
-          <li>L&apos;analyse est visible avant le paiement : vous ne payez que si vous décidez de continuer.</li>
-          <li>Nous ne vendons pas de dossier si le délai de recours est dépassé.</li>
-          <li>Mêmes tarifs pour tous, sans exception.</li>
-          <li><strong>Paiement</strong> : par carte bancaire (paiement sécurisé Stripe, immédiat) ou par virement bancaire.</li>
-          <li>
-            <strong>Droit de rétractation</strong> : 14 jours (le service étant exécuté immédiatement, vous renoncez
-            à ce droit en cochant la case prévue au moment du paiement).{" "}
-            <strong>Remboursement</strong> : voir la{" "}
-            <Link href="/remboursement" className="font-medium text-emerald-700 underline">
-              Politique de remboursement
-            </Link>{" "}
-            et les{" "}
-            <Link href="/cgv" className="font-medium text-emerald-700 underline">
-              CGV
-            </Link>
-            .
-          </li>
-        </ul>
-      </div>
-
       <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-zinc-500">
         Aucune garantie de résultat. Les recours ont des délais : déposez votre dossier
         dès réception du courrier. SOS Amende fournit un outil d&apos;assistance à la
