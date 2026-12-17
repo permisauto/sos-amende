@@ -256,6 +256,16 @@ export type ExtractedData = {
   faitsFps?: string;
   redevancePayeeFps?: boolean;
   vehiculeVenduVoleFps?: boolean;
+  carteMobliteFps?: boolean;
+  abonnementResidentFps?: boolean;
+  signalisationFps?: boolean;
+  horodateurFps?: boolean;
+  adresseFps?: boolean;
+  majorationFps?: boolean;
+  zoneTarifFps?: boolean;
+  delaisFps?: boolean;
+  mentonsAvisFps?: boolean;
+  erreurPlaqueFps?: boolean;
   neph?: string;
   libelleInfraction?: string;
   dateEmission?: string;
@@ -649,6 +659,10 @@ function evalRegle(
   // sur un document de l'autre type — cloisonnement strict du pack.
   const docTypeRegle = (regle as { docType?: DocTypeDocument }).docType;
   if (docTypeRegle && data.docType !== docTypeRegle) return false;
+  // Garde de voieProcedure : une règle réservée au FPS ne matche jamais sur une
+  // amende classique (anti-faux-positif, ex: « majoré » dans un PV ANTAI).
+  const voieProcRegle = (regle as { voieProcedure?: string }).voieProcedure;
+  if (voieProcRegle && data.voieProcedure !== voieProcRegle) return false;
   switch (regle.type) {
     case "champAbsent": {
       const valeur = (data as Record<string, unknown>)[regle.champ];

@@ -968,8 +968,9 @@ En conséquence, je vous demande de bien vouloir recréditer les points ouverts 
     regle:
       "L'avis de paiement du forfait de post-stationnement doit comporter les mentions obligatoires prévues par l'article R. 2333-120-4 du CGCT (autorité émettrice, identification du véhicule, montant, délai et modalités de paiement et de contestation). Leur absence ou inexactitude entache l'avis d'irrégularité et justifie son annulation.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "mentonsAvisFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -991,8 +992,9 @@ Pièces jointes : copie de l'avis de paiement n° {numAvisFps} et copie du certi
     regle:
       "Le forfait de post-stationnement est dû par le titulaire du certificat d'immatriculation du véhicule (art. L. 2333-87 CGCT). Une erreur sur l'identification du véhicule ou sur sa plaque d'immatriculation prive l'avis de base légale.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "erreurPlaqueFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1013,8 +1015,9 @@ En conséquence, je vous demande de bien vouloir annuler le forfait de post-stat
     regle:
       "Le forfait de post-stationnement n'est dû que lorsque la redevance de stationnement n'a pas été acquittée (art. L. 2333-87 CGCT). La preuve du paiement (ticket, application mobile, abonnement) fait obstacle au forfait.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "redevancePayeeFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1036,8 +1039,9 @@ Pièces jointes : preuve de paiement de la redevance, copie de l'avis n° {numAv
     regle:
       "Le redevable est le titulaire du certificat d'immatriculation ; en cas de cession du véhicule antérieure à l'avis et enregistrée au système d'immatriculation des véhicules, l'acquéreur devient redevable (art. L. 2333-87, VII CGCT). La déclaration de cession et son accusé d'enregistrement écartent la responsabilité du vendeur.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "vehiculeVenduVoleFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1058,8 +1062,9 @@ En conséquence, je vous demande de bien vouloir annuler le forfait de post-stat
     regle:
       "Le forfait de post-stationnement suppose que le véhicule identifié se trouvait sous la garde de son titulaire ; le vol du véhicule ou l'usurpation de sa plaque d'immatriculation, établis par une plainte, écartent la responsabilité du titulaire (art. L. 2333-87 CGCT ; fait à établir).",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "vehiculeVenduVoleFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1081,8 +1086,9 @@ Pièces jointes : copie de la plainte, copie de l'avis n° {numAvisFps} et copie
     regle:
       "Les véhicules dont le titulaire dispose d'une carte mobilité inclusion portant la mention « stationnement » bénéficient de la gratuité sur les emplacements réservés, dans les conditions fixées par l'arrêté local. La carte valide fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "carteMobliteFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1104,8 +1110,9 @@ Pièces jointes : copie de la carte mobilité inclusion, copie de l'avis n° {nu
     regle:
       "Le stationnement des résidents peut être couvert par un abonnement délivré par la commune selon l'arrêté local ; un abonnement valide fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "abonnementResidentFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1127,8 +1134,9 @@ Pièces jointes : copie de l'abonnement résident, copie de l'avis n° {numAvisF
     regle:
       "Le caractère payant d'un emplacement doit être signalé de manière suffisante selon l'arrêté local ; à défaut, le forfait est inopposable au titulaire (régime de l'art. L. 2333-87 CGCT). ⚠️ arrêté local à confirmer par le juriste.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "signalisationFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1149,8 +1157,9 @@ Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatr
     regle:
       "Le forfait suppose la possibilité effective de s'acquitter de la redevance ; l'indisponibilité de tout moyen de paiement (horodateur en panne, application hors service) fait obstacle au forfait (régime de l'art. L. 2333-87 CGCT ; fait à établir).",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "horodateurFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1172,8 +1181,9 @@ Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatr
     regle:
       "L'avis de paiement doit être délivré au titulaire du certificat d'immatriculation ; une notification adressée à une adresse erronée, faute de délivrance régulière, prive le forfait d'opposabilité (art. R. 2333-120-8 à R. 2333-120-10 CGCT).",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "adresseFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1195,8 +1205,9 @@ Pièces jointes : copie de l'avis n° {numAvisFps} et justificatif de domicile.`
     regle:
       "La majoration du forfait suppose un FPS demeuré impayé à l'expiration du délai de trois mois et une notification régulière de l'avertissement ; à défaut, la majoration est irrégulière (art. L. 2333-87, IV et R. 2333-120-33 CGCT).",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "majoré" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "majoré", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "majorationFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste la majoration appliquée au forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1217,8 +1228,9 @@ Pièces jointes : copie de l'avis majoré et de l'avertissement contestés.`,
     regle:
       "Le forfait ne peut excéder la redevance due pour la durée maximale de stationnement prévue par le barème de la zone (art. L. 2333-87, II CGCT) ; une incohérence de zone ou de tarif entache le montant d'illégalité. ⚠️ barème local à confirmer par le juriste.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "zoneTarifFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1240,8 +1252,9 @@ Pièces jointes : copie de l'avis n° {numAvisFps}, copie du certificat d'immatr
     regle:
       "Le recours administratif préalable obligatoire s'exerce dans le délai d'un mois à compter de la notification (art. R. 2333-120-13 CGCT) et le recours devant le tribunal du stationnement payant dans le mois suivant le rejet (art. R. 2333-120-33 CGCT) ; ces délais légaux ne peuvent être raccourcis par l'administration.",
     reglesDetection: [
-      { type: "texteContient", motif: "post-stationnement" },
-      { type: "texteContient", motif: "RAPO" },
+      { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
+      { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "delaisFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.

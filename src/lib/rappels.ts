@@ -105,15 +105,20 @@ export async function chercherRappels(): Promise<RappelResultat[]> {
       if (!rappelDue(dossier.dateLimite, type)) continue;
 
       const data = (dossier.extractedData ?? {}) as { num_pv?: string };
-      const envoye = await envoyerRappel({
-        email: dossier.user.email,
-        nom: dossier.user.name,
-        numPv: data.num_pv,
-        type,
-      });
-      await prisma.rappel
-        .create({ data: { dossierId: dossier.id, type } })
-        .catch(() => {});
+      // Enregistrer AVANT d'envoyer : si la création échoue
+      // (doublon, BDD down), aucun e-mail ne part.
+      let envoye = false;
+      try {
+        await prisma.rappel.create({ data: { dossierId: dossier.id, type } });
+        envoye = await envoyerRappel({
+          email: dossier.user.email,
+          nom: dossier.user.name,
+          numPv: data.num_pv,
+          type,
+        });
+      } catch {
+        continue;
+      }
 
       resultats.push({
         dossierId: dossier.id,
@@ -227,17 +232,20 @@ export async function chercherRappelsPaiement(): Promise<RappelPaiementResultat[
 
       if (!relancePaiementDue(payment.createdAt, jourRelance)) continue;
 
-      const envoye = await envoyerRappelPaiement({
-        email: payment.user.email,
-        nom: payment.user.name,
-        montant: Number(payment.amount),
-        paymentId: payment.id,
-        jourRelance,
-      });
-
-      await prisma.rappel
-        .create({ data: { dossierId, type: typeRappel } })
-        .catch(() => {});
+      // Enregistrer AVANT d'envoyer.
+      let envoye = false;
+      try {
+        await prisma.rappel.create({ data: { dossierId, type: typeRappel } });
+        envoye = await envoyerRappelPaiement({
+          email: payment.user.email,
+          nom: payment.user.name,
+          montant: Number(payment.amount),
+          paymentId: payment.id,
+          jourRelance,
+        });
+      } catch {
+        continue;
+      }
 
       resultats.push({
         paymentId: payment.id,
@@ -361,16 +369,20 @@ export async function chercherRappelsPreuves(): Promise<RappelPreuvesResultat[]>
 
     const libelles = manquantes.map((m) => libellePreuve(m.type));
     const data = (dossier.extractedData ?? {}) as { num_pv?: string };
-    const envoye = await envoyerRappelPreuves({
-      email: dossier.user.email,
-      nom: dossier.user.name,
-      numPv: data.num_pv,
-      dossierId: dossier.id,
-      libelles,
-    });
-    await prisma.rappel
-      .create({ data: { dossierId: dossier.id, type: RAPPEL_TYPE_PREUVES } })
-      .catch(() => {});
+    // Enregistrer AVANT d'envoyer.
+    let envoye = false;
+    try {
+      await prisma.rappel.create({ data: { dossierId: dossier.id, type: RAPPEL_TYPE_PREUVES } });
+      envoye = await envoyerRappelPreuves({
+        email: dossier.user.email,
+        nom: dossier.user.name,
+        numPv: data.num_pv,
+        dossierId: dossier.id,
+        libelles,
+      });
+    } catch {
+      continue;
+    }
 
     resultats.push({
       dossierId: dossier.id,
@@ -495,17 +507,21 @@ export async function chercherRappelsFps(): Promise<RappelFpsResultat[]> {
       if (dossier.rappels.some((r) => r.type === type)) continue;
       if (!rappelFpsDue(e.dateLimitePaiement, jours)) continue;
 
-      const envoye = await envoyerRappelFps({
-        email: dossier.user.email,
-        nom: dossier.user.name,
-        numPv: data.num_pv,
-        jours,
-        dateLimite: e.dateLimitePaiement,
-        dossierId: dossier.id,
-      });
-      await prisma.rappel
-        .create({ data: { dossierId: dossier.id, type } })
-        .catch(() => {});
+      // Enregistrer AVANT d'envoyer.
+      let envoye = false;
+      try {
+        await prisma.rappel.create({ data: { dossierId: dossier.id, type } });
+        envoye = await envoyerRappelFps({
+          email: dossier.user.email,
+          nom: dossier.user.name,
+          numPv: data.num_pv,
+          jours,
+          dateLimite: e.dateLimitePaiement,
+          dossierId: dossier.id,
+        });
+      } catch {
+        continue;
+      }
 
       resultats.push({
         dossierId: dossier.id,

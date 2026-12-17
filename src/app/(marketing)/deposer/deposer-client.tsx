@@ -280,7 +280,7 @@ export function DeposerClient({
                   <>
                     <p className="mt-2 text-3xl font-bold text-emerald-700">{reponse.scoreGlobal}%</p>
                     <p className="text-xs font-semibold text-emerald-800">Indice de corroboration des motifs</p>
-                    <p className="mt-1 text-[11px] text-emerald-700">Cet indice est documentaire : il ne prédit pas la décision de l&apos;administration et ne constitue ni un avis juridique ni une probabilité de succès — un juriste examine chaque dossier.</p>
+                    <p className="mt-1 text-[11px] text-emerald-700">Ce score reflète la concordance avec les motifs juridiques connus, sans garantie de résultat. Un juriste examine chaque dossier.</p>
                   </>
                 )}
                 {reponse?.resultats && reponse.resultats.length > 0 ? (

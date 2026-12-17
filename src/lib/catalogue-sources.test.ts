@@ -103,6 +103,8 @@ describe("catalogue-sources (garde-fou anti-hallucination)", () => {
       // P3 (2026-10-10) : seuil 0,2 g/L nouveau conducteur
       "margeEthylometreSeuil",
       "valeurPlageMesure",
+      // FPS (2026-12-17) : lien questionnaire → candidature
+      "reponseVrai",
     ]);
     for (const faille of CATALOGUE_SOURCES) {
       for (const regle of faille.reglesDetection as RegleDetection[]) {
@@ -132,6 +134,12 @@ describe("catalogue-sources (garde-fou anti-hallucination)", () => {
         }
         if (regle.type === "et") {
           expect(regle.regles.length).toBeGreaterThan(0);
+        }
+        if (regle.type === "reponseVrai") {
+          expect(regle).toHaveProperty("champ");
+          expect(
+            (regle as { champ: string }).champ.length,
+          ).toBeGreaterThan(0);
         }
       }
     }

@@ -190,12 +190,25 @@ describe("injecterFaillesPack (injection pack 3F/48SI)", () => {
     return { dep, updates };
   }
 
-  it("porte exactement les 4 ids validés (les 2 autres restent PROPOSEE)", () => {
+  it("porte exactement les 17 ids validés (4 pack 3F/48SI + 13 FPS)", () => {
     expect([...FAILLES_PACK_ACTIVES].sort()).toEqual([
       "faille-3f-defaut-motivation",
       "faille-3f-delai-retention",
       "faille-48si-defaut-info",
       "faille-48si-plafond-8pts",
+      "faille-fps-01-mentions-avis",
+      "faille-fps-02-erreur-plaque",
+      "faille-fps-03-redevance-payee",
+      "faille-fps-04-vehicule-vendu",
+      "faille-fps-05-vehicule-vole",
+      "faille-fps-06-carte-mobilite-inclusion",
+      "faille-fps-07-abonnement-resident",
+      "faille-fps-08-signalisation-insuffisante",
+      "faille-fps-09-horodateur-panne",
+      "faille-fps-10-notification-mauvaise-adresse",
+      "faille-fps-11-majoration-irreguliere",
+      "faille-fps-12-incoherence-zone-tarif",
+      "faille-fps-13-erreur-delais",
     ]);
     expect(FAILLES_PACK_ACTIVES).not.toContain("faille-3f-incompetence");
     expect(FAILLES_PACK_ACTIVES).not.toContain(
