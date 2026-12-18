@@ -1076,3 +1076,28 @@ export function scoreFaille(
   const score = Math.max(0, Math.min(plafond, base + bonus - malus));
   return { matchees, total, score, calibree };
 }
+
+/**
+ * Bonus de score affiché à côté d'une question du formulaire (transparence).
+ * Retourne la valeur du bonus (`+N`) associé au `champ`, ou `null` si la
+ * question n'influe pas directement le score de corroboration.
+ * Pur et sans effet de bord — reflète les constantes du `scoreFaille`.
+ */
+export function bonusaQuestion(champ: string): number | null {
+  switch (champ) {
+    case "vehiculeCede":
+      return 12;
+    case "vehiculeVole":
+      return 10;
+    case "conducteurDifferent":
+      return 9;
+    case "travaux_présents":
+      return 14;
+    case "conditions_meteo":
+      return 10;
+    case "adresseIncorrecte":
+      return 8;
+    default:
+      return null;
+  }
+}

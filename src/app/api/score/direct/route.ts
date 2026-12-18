@@ -7,7 +7,12 @@ import {
 } from "@/lib/moteur";
 import { z } from "zod";
 import { detecterProcedure } from "@/lib/procedure";
-import { faillesDepuisReponses, QUESTIONS_CIBLEES } from "@/lib/questions";
+import {
+  faillesDepuisReponses,
+  QUESTIONS_CIBLEES,
+  normaliserQuestionsDynamiques,
+} from "@/lib/questions";
+import { contexteEtalonnage } from "@/lib/etalonnage";
 
 /**
  * Score en direct : réplique le pipeline d'analyse réelle pour refléter
@@ -54,6 +59,7 @@ export async function POST(req: Request) {
         titreFaille: true,
         articleLoi: true,
         reglesDetection: true,
+        questionsDynamiques: true,
       },
     });
 
@@ -66,9 +72,20 @@ export async function POST(req: Request) {
 
     // 4. Détection par cases cochées (faillesDepuisReponses)
     const idsDisponibles = failles.map((f) => f.id);
-    const champsBooleens = QUESTIONS_CIBLEES
+    const champsBooleensStatiques = QUESTIONS_CIBLEES
       .filter((q) => q.typeChamp === "case" || q.typeChamp === undefined)
       .map((q) => q.champ);
+    // Questions dynamiques de type BOOLEAN (questionsDynamiques des failles).
+    const champsBooleensDynamiques = new Set<string>();
+    for (const f of failles) {
+      for (const q of normaliserQuestionsDynamiques(f.questionsDynamiques)) {
+        if (q.type === "BOOLEAN") champsBooleensDynamiques.add(q.id);
+      }
+    }
+    const champsBooleens = [
+      ...champsBooleensStatiques,
+      ...champsBooleensDynamiques,
+    ];
     const candidatsReponses = await faillesDepuisReponses(
       data as Record<string, unknown>,
       idsDisponibles,
@@ -88,11 +105,15 @@ export async function POST(req: Request) {
       score: number;
     }[] = [];
 
+    // Contexte étalonnage (best-effort) : pour la faille « certificat expiré ».
+    const etal = await contexteEtalonnage(dataEnrichi as ExtractedData);
+
     for (const faille of toutesFailles) {
       const s = scoreFaille(
         { id: faille.id, reglesDetection: faille.reglesDetection as RegleDetection[] },
         dataEnrichi as ExtractedData,
         pvTexte ?? null,
+        { dateExpirationEtalonnage: etal.dateExpiration },
       );
       if (s) {
         resultats.push({

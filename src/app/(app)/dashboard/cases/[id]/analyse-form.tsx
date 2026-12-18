@@ -1,10 +1,11 @@
 ﻿"use client";
 
-import { useActionState, useRef, useCallback, useState } from "react";
+import { useActionState, useRef, useCallback, useState, useEffect } from "react";
 import { analyserDossier } from "../actions";
 import { ScoreDirect } from "@/components/score-direct";
 import { questionsPour, type QuestionDynamique, QUESTIONS_CIBLEES } from "@/lib/questions";
 import { libellePreuve } from "@/lib/preuve-labels";
+import { bonusaQuestion } from "@/lib/moteur";
 import {
   detecterProcedure,
   libelleVoieProcedure,
@@ -135,6 +136,18 @@ export function AnalyseForm({
     return data;
   }, []);
   const [formData, setFormData] = useState<Record<string, unknown> | null>(null);
+  // Sondage fiable : lit le DOM toutes les 500 ms (l'événement `onChange` sur le
+  // <form> ne se déclenche pas fiablement en React 19 avec une action serveur).
+  // Ne met à jour `formData` que si le contenu change réellement (pas de boucle).
+  useEffect(() => {
+    const id = setInterval(() => {
+      setFormData((prev) => {
+        const next = collecter();
+        return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
+      });
+    }, 500);
+    return () => clearInterval(id);
+  }, [collecter]);
   // Incompatibilités : champs cochés → leurs incompatibles sont grisés
   const incompatiblesActifs = new Set<string>();
   if (formData) {
@@ -174,7 +187,7 @@ export function AnalyseForm({
       : null;
 
   return (
-    <form ref={formRef} action={formAction} onChange={() => setFormData(collecter())} className="flex flex-col gap-4">
+    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="dossierId" value={dossierId} />
 
       <div className="rounded-xl bg-zinc-50 px-4 py-3 text-xs text-zinc-600">
@@ -442,6 +455,7 @@ export function AnalyseForm({
               {groupe.questions.map((q) => {
                 const prefillQ = prefill?.[q.champ];
                 const incompatible = incompatiblesActifs.has(q.champ);
+                const bonusQ = bonusaQuestion(q.champ);
                 return (
                 <div key={q.cle} className="group">
                   {q.typeChamp === "texte" ? (
@@ -500,6 +514,11 @@ export function AnalyseForm({
                         className={`mt-0.5 h-4 w-4 rounded focus:ring-emerald-500 ${incompatible ? "border-zinc-200 text-zinc-300 cursor-not-allowed" : "border-zinc-300 text-emerald-600"}`}
                       />
                       {q.libelle}
+                      {bonusQ !== null && (
+                        <span className="ml-1 shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                          +{bonusQ}
+                        </span>
+                      )}
                       {incompatible && (
                         <span className="text-[11px] text-amber-600">
                           — incompatible avec une réponse cochée
