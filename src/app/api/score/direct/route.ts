@@ -1,13 +1,17 @@
 import { prisma } from "@/lib/prisma";
-import { scoreFaille } from "@/lib/moteur";
-import type { RegleDetection, ExtractedData } from "@/lib/moteur";
+import {
+  detecterFailles,
+  scoreFaille,
+  type ExtractedData,
+  type RegleDetection,
+} from "@/lib/moteur";
 import { z } from "zod";
+import { detecterProcedure } from "@/lib/procedure";
+import { faillesDepuisReponses, QUESTIONS_CIBLEES } from "@/lib/questions";
 
 /**
- * Score en direct : appelé par le formulaire d'analyse à chaque changement.
- * Prend les données du formulaire + le texte OCR, retourne le score global
- * et la liste des failles candidates avec leur score individuel.
- * Aucune donnée stockée. Rate-limit IP 60 appels / minute.
+ * Score en direct : réplique le pipeline d'analyse réelle pour refléter
+ * fidèlement le score du questionnaire. Aucune donnée stockée.
  */
 
 export const maxDuration = 10;
@@ -34,11 +38,48 @@ export async function POST(req: Request) {
   const { type, data, pvTexte } = parsed.data;
 
   try {
+    // 1. Dériver voieProcedure depuis le texte (comme l'analyse réelle)
+    const voie = detecterProcedure({ montant: undefined, texte: pvTexte ?? undefined });
+    const dataEnrichi = { ...data };
+    if (voie && voie !== "INCONNU") {
+      (dataEnrichi as Record<string, unknown>).voieProcedure = voie;
+    }
+
+    // 2. Charger les failles ACTIVE
     const failles = await prisma.failleJuridique.findMany({
       where: { statut: "ACTIVE", typeInfraction: type },
-      select: { id: true, titreFaille: true, articleLoi: true, reglesDetection: true },
+      select: {
+        id: true,
+        titreFaille: true,
+        articleLoi: true,
+        reglesDetection: true,
+      },
     });
 
+    // 3. Détection par règles (texteContient, reponseVrai, etc.)
+    const candidatsRegles = detecterFailles(
+      dataEnrichi as ExtractedData,
+      pvTexte ?? null,
+      failles.map((f) => ({ id: f.id, reglesDetection: f.reglesDetection as RegleDetection[] })),
+    );
+
+    // 4. Détection par cases cochées (faillesDepuisReponses)
+    const idsDisponibles = failles.map((f) => f.id);
+    const champsBooleens = QUESTIONS_CIBLEES
+      .filter((q) => q.typeChamp === "case" || q.typeChamp === undefined)
+      .map((q) => q.champ);
+    const candidatsReponses = await faillesDepuisReponses(
+      data as Record<string, unknown>,
+      idsDisponibles,
+      type as "AMENDE" | "SUSPENSION",
+      champsBooleens,
+    );
+
+    // 5. Union des deux listes
+    const tousIds = new Set([...candidatsRegles, ...candidatsReponses]);
+    const toutesFailles = failles.filter((f) => tousIds.has(f.id));
+
+    // 6. Score sur chaque candidat
     const resultats: {
       id: string;
       titreFaille: string;
@@ -46,13 +87,10 @@ export async function POST(req: Request) {
       score: number;
     }[] = [];
 
-    for (const faille of failles) {
+    for (const faille of toutesFailles) {
       const s = scoreFaille(
-        {
-          id: faille.id,
-          reglesDetection: faille.reglesDetection as RegleDetection[],
-        },
-        data as ExtractedData,
+        { id: faille.id, reglesDetection: faille.reglesDetection as RegleDetection[] },
+        dataEnrichi as ExtractedData,
         pvTexte ?? null,
       );
       if (s) {

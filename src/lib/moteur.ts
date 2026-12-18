@@ -658,11 +658,13 @@ function evalRegle(
   // Garde de docType : une règle réservée au 3F (ou au 48SI) ne matche jamais
   // sur un document de l'autre type — cloisonnement strict du pack.
   const docTypeRegle = (regle as { docType?: DocTypeDocument }).docType;
-  if (docTypeRegle && data.docType !== docTypeRegle) return false;
+  // Ne bloque que si le docType est connu ET différent. Une valeur absente
+  // (score direct, formulaire) laisse passer : les autres règles trancheront.
+  if (docTypeRegle && data.docType != null && data.docType !== docTypeRegle) return false;
   // Garde de voieProcedure : une règle réservée au FPS ne matche jamais sur une
   // amende classique (anti-faux-positif, ex: « majoré » dans un PV ANTAI).
   const voieProcRegle = (regle as { voieProcedure?: string }).voieProcedure;
-  if (voieProcRegle && data.voieProcedure !== voieProcRegle) return false;
+  if (voieProcRegle && data.voieProcedure != null && data.voieProcedure !== voieProcRegle) return false;
   switch (regle.type) {
     case "champAbsent": {
       const valeur = (data as Record<string, unknown>)[regle.champ];
@@ -1038,6 +1040,7 @@ export function scoreFaille(
     (regles as Record<string, unknown>[]).some(
       (r) =>
         r.champ === champ ||
+        r.type === champ ||
         (r as { siChamp?: { champ: string } }).siChamp?.champ === champ,
     );
 
@@ -1047,8 +1050,10 @@ export function scoreFaille(
   // « Déjà payé » ne majorait plus le score : un paiement n'est pas un
   // argument de contestation (garde-fou « amende déjà payée »).
   // Preuves externes / questionnaire — pondérées par pertinence.
-  if (d.travaux_présents && aReglePour("travaux_présents")) bonus += 14;
-  if (d.conditions_meteo && aReglePour("conditions_meteo")) bonus += 10;
+  // aReglePour vérifie r.type === champ — le type de règle (travauxPresents,
+  // meteoDefavorable) doit correspondre au champ bonus, pas au nom de champ data.
+  if (d.travaux_présents && aReglePour("travauxPresents")) bonus += 14;
+  if (d.conditions_meteo && aReglePour("meteoDefavorable")) bonus += 10;
   if (d.adresseIncorrecte && aReglePour("adresseIncorrecte")) bonus += 8;
   // Données OCR globales (adresse/lieu) — pas de champ de règle à vérifier.
   if (d.plaqueIncorrecte && faille.id !== FAILLE_IDS.erreurPlaque) bonus += 6;

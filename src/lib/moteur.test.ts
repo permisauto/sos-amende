@@ -630,7 +630,8 @@ describe("règles du pack 3F/48SI (types additifs)", () => {
     expect(detecterFailles({ docType: "3F" }, "avis pour excès de vitesse", faillesPack)).toEqual([PACK_ID]);
     expect(detecterFailles({ docType: "48SI" }, "avis pour excès de vitesse", faillesPack)).toEqual([]);
     expect(detecterFailles({ docType: "AMENDE" }, "avis pour excès de vitesse", faillesPack)).toEqual([]);
-    expect(detecterFailles({}, "avis pour excès de vitesse", faillesPack)).toEqual([]);
+    // docType absent → pas de garde, la règle matche (comportement score direct)
+    expect(detecterFailles({}, "avis pour excès de vitesse", faillesPack)).toEqual([PACK_ID]);
   });
 
   it("les failles pack passent après les 4 failles seedées, les autres après", () => {
@@ -962,9 +963,10 @@ describe("règles questionnaire (veille 2.0 — reponseVrai / reponseFausse / re
     expect(
       detecterFailles({ docType: "3F", suspSignataireNonPrefet: true }, null, liste),
     ).toEqual(["faille-3f-delai-retention"]);
+    // docType absent → la règle matche (la garde ne bloque que si connu ET différent)
     expect(
       detecterFailles({ suspSignataireNonPrefet: true }, null, liste),
-    ).toEqual([]);
+    ).toEqual(["faille-3f-delai-retention"]);
     expect(
       detecterFailles({ docType: "AMENDE", suspSignataireNonPrefet: true }, null, liste),
     ).toEqual([]);

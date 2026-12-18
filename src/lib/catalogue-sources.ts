@@ -174,7 +174,12 @@ En conséquence, je vous demande de bien vouloir annuler la contravention n° {n
     source: "Legifrance (art. 529-10) ; Conseil constitutionnel (QPC 2010-38)",
     regle:
       "Le titulaire du certificat d'immatriculation peut obtenir l'exonération en établissant qu'il n'était pas l'auteur de l'infraction (vol, usurpation de plaque, cession du véhicule) : la requête en exonération (art. 529-10 CPP) est recevable si elle est accompagnée des justificatifs (récépissé de plainte, certificat de cession).",
-    reglesDetection: [{ type: "texteContient", motif: "vol" }],
+    reglesDetection: [
+      { type: "texteContient", motif: "vol" },
+      { type: "vehiculeVole" },
+      { type: "vehiculeCede" },
+      { type: "conducteurDifferent" },
+    ],
     jurisprudence: [
       {
         reference: "Cons. const., 29 septembre 2010, n° 2010-38 QPC",
@@ -717,7 +722,10 @@ En application de l'article R. 411-25 du Code de la route et de l'article L. 221
     source: "Legifrance (mêmes textes que faille-panneau-non-conforme)",
     regle:
       "En zone de travaux, la signalisation de chantier peut justifier le stationnement reproché ou rendre l'infraction inexigible. Vérifier les dates d'occupation de la voie et la signalisation en place (preuve TRAVAUX récupérée automatiquement à l'analyse) avant de retenir ce motif.",
-    reglesDetection: [{ type: "texteContient", motif: "travaux" }],
+    reglesDetection: [
+      { type: "texteContient", motif: "travaux" },
+      { type: "travauxPresents" },
+    ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} qui m'a été notifié le {date} pour stationnement au lieu dit {lieu}.
 

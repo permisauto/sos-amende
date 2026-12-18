@@ -156,6 +156,8 @@ export type QuestionCiblee = {
   /** Pièces appelées par option d'un radio (lot R2 : chaque situation a ses
    * preuves — suggestions non bloquantes, même mécanisme que `preuveClient`). */
   preuvesOption?: Partial<Record<string, readonly PreuveClient[]>>;
+  /** Cases qui s'excluent mutuellement. Cocher l'une grise l'autre dans l'UI. */
+  incompatibleAvec?: readonly ChampReponse[];
   /** Libellé court pour l'affichage juriste (défaut : `libelle`, la question). */
   libAffichage?: string;
   /** Note affichée sous la question (question dynamique du catalogue :
@@ -181,6 +183,7 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
     groupe: "Contexte (questionnaire ciblé)",
     types: ["AMENDE"],
     preuveClient: "ATTESTATION_CESSION",
+    incompatibleAvec: ["vehiculeVole", "conducteurDifferent"],
   },
   {
     cle: "vehiculeVole",
@@ -189,13 +192,15 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
     groupe: "Contexte (questionnaire ciblé)",
     types: ["AMENDE"],
     preuveClient: "ATTESTATION_VOL",
+    incompatibleAvec: ["vehiculeCede", "conducteurDifferent"],
   },
   {
     cle: "conducteurDifferent",
-    champ: "conducteurDifferent",
-    libelle: "Un autre conducteur était au volant",
+champ: "conducteurDifferent",
+    libelle: "Un autre conducteur était au volant du véhicule à la date de l'infraction",
     groupe: "Contexte (questionnaire ciblé)",
     types: ["AMENDE"],
+    incompatibleAvec: ["vehiculeVole", "vehiculeCede"],
   },
   {
     cle: "adresseIncorrecte",
@@ -567,6 +572,7 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
       types: ["AMENDE"],
       natures: ["fps"],
       preuveClient: "RELEVE_PAIEMENT",
+      incompatibleAvec: ["horodateurFps", "signalisationFps"],
     },
     {
       cle: "vehiculeVenduVoleFps",
@@ -576,6 +582,7 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
       types: ["AMENDE"],
       natures: ["fps"],
       preuveClient: "ATTESTATION_VOL",
+      incompatibleAvec: ["redevancePayeeFps", "abonnementResidentFps", "horodateurFps", "adresseFps"],
     },
     // Nouvelles questions FPS — couvrent les 13 failles du catalogue
     {
@@ -595,6 +602,7 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
       types: ["AMENDE"],
       natures: ["fps"],
       preuveClient: "RELEVE_PAIEMENT",
+      incompatibleAvec: ["adresseFps"],
     },
     {
       cle: "signalisationFps",
@@ -620,6 +628,7 @@ export const QUESTIONS_CIBLEES: readonly QuestionCiblee[] = [
       groupe: "Contexte stationnement (FPS)",
       types: ["AMENDE"],
       natures: ["fps"],
+      incompatibleAvec: ["abonnementResidentFps"],
     },
     {
       cle: "majorationFps",

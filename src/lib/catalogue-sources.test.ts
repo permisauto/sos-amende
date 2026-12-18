@@ -105,6 +105,11 @@ describe("catalogue-sources (garde-fou anti-hallucination)", () => {
       "valeurPlageMesure",
       // FPS (2026-12-17) : lien questionnaire → candidature
       "reponseVrai",
+      // Questionnaires (2026-12-18) : types dédiés pour aReglePour
+      "vehiculeVole",
+      "vehiculeCede",
+      "conducteurDifferent",
+      "travauxPresents",
     ]);
     for (const faille of CATALOGUE_SOURCES) {
       for (const regle of faille.reglesDetection as RegleDetection[]) {
