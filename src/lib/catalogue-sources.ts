@@ -978,7 +978,7 @@ En conséquence, je vous demande de bien vouloir recréditer les points ouverts 
     reglesDetection: [
       { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
       { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
-      { type: "reponseVrai", champ: "mentonsAvisFps", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "mentionsAvisFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.
@@ -1096,7 +1096,7 @@ Pièces jointes : copie de la plainte, copie de l'avis n° {numAvisFps} et copie
     reglesDetection: [
       { type: "texteContient", motif: "post-stationnement", voieProcedure: "FPS" },
       { type: "texteContient", motif: "RAPO", voieProcedure: "FPS" },
-      { type: "reponseVrai", champ: "carteMobliteFps", voieProcedure: "FPS" },
+      { type: "reponseVrai", champ: "carteMobiliteFps", voieProcedure: "FPS" },
     ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de paiement du forfait de post-stationnement n° {numAvisFps} du {dateNotifFps} d'un montant de {montant}.

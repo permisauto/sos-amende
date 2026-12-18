@@ -256,7 +256,7 @@ export type ExtractedData = {
   faitsFps?: string;
   redevancePayeeFps?: boolean;
   vehiculeVenduVoleFps?: boolean;
-  carteMobliteFps?: boolean;
+  carteMobiliteFps?: boolean;
   abonnementResidentFps?: boolean;
   signalisationFps?: boolean;
   horodateurFps?: boolean;
@@ -264,7 +264,7 @@ export type ExtractedData = {
   majorationFps?: boolean;
   zoneTarifFps?: boolean;
   delaisFps?: boolean;
-  mentonsAvisFps?: boolean;
+  mentionsAvisFps?: boolean;
   erreurPlaqueFps?: boolean;
   neph?: string;
   libelleInfraction?: string;

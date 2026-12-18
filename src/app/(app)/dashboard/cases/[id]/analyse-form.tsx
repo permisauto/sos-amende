@@ -90,6 +90,16 @@ export type AnalysePrefill = {
   faitsFps?: string;
   redevancePayeeFps?: boolean;
   vehiculeVenduVoleFps?: boolean;
+  carteMobiliteFps?: boolean;
+  abonnementResidentFps?: boolean;
+  signalisationFps?: boolean;
+  horodateurFps?: boolean;
+  adresseFps?: boolean;
+  majorationFps?: boolean;
+  zoneTarifFps?: boolean;
+  delaisFps?: boolean;
+  mentionsAvisFps?: boolean;
+  erreurPlaqueFps?: boolean;
 };
 
 export function AnalyseForm({

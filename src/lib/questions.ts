@@ -35,6 +35,7 @@ export const PREUVE_CLIENT_TYPES = [
   "RELEVE_PERMIS_INTEGRAL",
   "ATTESTATION_STAGE",
   "KBIS",
+  "PHOTO",
   // Lot R2 — pièces d'urgence par situation (radio « Votre urgence »).
   "CONTRAT_TRAVAIL",
   "ATTESTATION_EMPLOYEUR",
@@ -586,8 +587,8 @@ champ: "conducteurDifferent",
     },
     // Nouvelles questions FPS — couvrent les 13 failles du catalogue
     {
-      cle: "carteMobliteFps",
-      champ: "carteMobliteFps",
+      cle: "carteMobiliteFps",
+      champ: "carteMobiliteFps",
       libelle: "J'avais une carte mobilité inclusion valide",
       groupe: "Contexte stationnement (FPS)",
       types: ["AMENDE"],
@@ -655,8 +656,8 @@ champ: "conducteurDifferent",
       natures: ["fps"],
     },
     {
-      cle: "mentonsAvisFps",
-      champ: "mentonsAvisFps",
+      cle: "mentionsAvisFps",
+      champ: "mentionsAvisFps",
       libelle: "L'avis ne comporte pas toutes les mentions obligatoires",
       groupe: "Contexte stationnement (FPS)",
       types: ["AMENDE"],
@@ -822,7 +823,7 @@ export const FAILLES_PAR_REPONSE: Partial<
   // FPS — lien question → faille candidate
   redevancePayeeFps: ["faille-fps-03-redevance-payee"],
   vehiculeVenduVoleFps: ["faille-fps-04-vehicule-vendu", "faille-fps-05-vehicule-vole"],
-  carteMobliteFps: ["faille-fps-06-carte-mobilite-inclusion"],
+  carteMobiliteFps: ["faille-fps-06-carte-mobilite-inclusion"],
   abonnementResidentFps: ["faille-fps-07-abonnement-resident"],
   signalisationFps: ["faille-fps-08-signalisation-insuffisante"],
   horodateurFps: ["faille-fps-09-horodateur-panne"],
@@ -830,7 +831,7 @@ export const FAILLES_PAR_REPONSE: Partial<
   majorationFps: ["faille-fps-11-majoration-irreguliere"],
   zoneTarifFps: ["faille-fps-12-incoherence-zone-tarif"],
   delaisFps: ["faille-fps-13-erreur-delais"],
-  mentonsAvisFps: ["faille-fps-01-mentions-avis"],
+  mentionsAvisFps: ["faille-fps-01-mentions-avis"],
   erreurPlaqueFps: ["faille-fps-02-erreur-plaque"],
 };
 
@@ -855,6 +856,7 @@ export async function faillesDepuisReponses(
 ): Promise<string[]> {
   const connues = new Set(disponibles);
   const out: string[] = [];
+  const rep = reponses as Record<string, unknown>;
   const ajouter = (ids: string[]) => {
     for (const id of ids) {
       if (!connues.has(id) || out.includes(id)) continue;
@@ -870,18 +872,15 @@ export async function faillesDepuisReponses(
   }
 
   // 2) reponseFausse : case NON cochée (false, null, undefined, absent)
-  const candidatsFausse = champsBooleens ?? Object.keys(reponses).filter(
-    (k) => typeof reponses[k] === "boolean" && reponses[k] === false,
-  );
   if (champsBooleens) {
     // Champs booléens connus qui ne sont PAS dans les réponses = non cochés
     for (const champ of champsBooleens) {
-      if (reponses[champ] !== true) {
+      if (rep[champ] !== true) {
         ajouter(await trouverFaillesParReponseFausse(typeInfraction, champ));
       }
     }
   } else {
-    for (const [champ, valeur] of Object.entries(reponses)) {
+    for (const [champ, valeur] of Object.entries(rep)) {
       if (valeur === false) {
         ajouter(await trouverFaillesParReponseFausse(typeInfraction, champ));
       }
