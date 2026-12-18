@@ -431,6 +431,7 @@ export function AnalyseForm({
             <div className="mt-2 flex flex-col gap-2.5">
               {groupe.questions.map((q) => {
                 const prefillQ = prefill?.[q.champ];
+                const incompatible = incompatiblesActifs.has(q.champ);
                 return (
                 <div key={q.cle} className="group">
                   {q.typeChamp === "texte" ? (
@@ -480,8 +481,6 @@ export function AnalyseForm({
                       })}
                     </fieldset>
                   ) : (
-                    const incompatible = incompatiblesActifs.has(q.champ);
-                    return (
                     <label className={`flex items-start gap-2 text-sm ${incompatible ? "text-zinc-400" : "text-zinc-700"}`}>
                       <input
                         type="checkbox"
@@ -497,7 +496,6 @@ export function AnalyseForm({
                         </span>
                       )}
                     </label>
-                    );
                   )}
                   {q.preuveClient && (
                     <p className="ml-6 mt-1 text-xs text-amber-700">

@@ -18,7 +18,7 @@ export const maxDuration = 10;
 
 const schema = z.object({
   type: z.enum(["AMENDE", "SUSPENSION"]),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
   pvTexte: z.string().optional(),
 });
 
@@ -39,7 +39,8 @@ export async function POST(req: Request) {
 
   try {
     // 1. Dériver voieProcedure depuis le texte (comme l'analyse réelle)
-    const voie = detecterProcedure({ montant: undefined, texte: pvTexte ?? undefined });
+    const detection = detecterProcedure({ montant: undefined, texte: pvTexte ?? undefined });
+    const voie = detection.voie;
     const dataEnrichi = { ...data };
     if (voie && voie !== "INCONNU") {
       (dataEnrichi as Record<string, unknown>).voieProcedure = voie;
