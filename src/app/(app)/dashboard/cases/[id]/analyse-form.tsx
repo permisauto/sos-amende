@@ -3,7 +3,7 @@
 import { useActionState, useRef, useCallback, useState } from "react";
 import { analyserDossier } from "../actions";
 import { ScoreDirect } from "@/components/score-direct";
-import { questionsPour, type QuestionDynamique } from "@/lib/questions";
+import { questionsPour, type QuestionDynamique, QUESTIONS_CIBLEES } from "@/lib/questions";
 import { libellePreuve } from "@/lib/preuve-labels";
 import {
   detecterProcedure,
@@ -125,6 +125,15 @@ export function AnalyseForm({
     return data;
   }, []);
   const [formData, setFormData] = useState<Record<string, unknown> | null>(null);
+  // Incompatibilités : champs cochés → leurs incompatibles sont grisés
+  const incompatiblesActifs = new Set<string>();
+  if (formData) {
+    for (const q of QUESTIONS_CIBLEES) {
+      if (formData[q.champ] === true && q.incompatibleAvec) {
+        for (const c of q.incompatibleAvec) incompatiblesActifs.add(c);
+      }
+    }
+  }
   const hasPrefill = !!prefill && Object.keys(prefill).length > 0;
   // Questions conditionnées à la nature du document scanné (et aux champs
   // saisis : motif, lieu) — jamais aux règles des failles (groupe vide
@@ -471,15 +480,24 @@ export function AnalyseForm({
                       })}
                     </fieldset>
                   ) : (
-                    <label className="flex items-start gap-2 text-sm text-zinc-700">
+                    const incompatible = incompatiblesActifs.has(q.champ);
+                    return (
+                    <label className={`flex items-start gap-2 text-sm ${incompatible ? "text-zinc-400" : "text-zinc-700"}`}>
                       <input
                         type="checkbox"
                         name={q.cle}
                         defaultChecked={Boolean(prefillQ)}
-                        className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+                        disabled={incompatible}
+                        className={`mt-0.5 h-4 w-4 rounded focus:ring-emerald-500 ${incompatible ? "border-zinc-200 text-zinc-300 cursor-not-allowed" : "border-zinc-300 text-emerald-600"}`}
                       />
                       {q.libelle}
+                      {incompatible && (
+                        <span className="text-[11px] text-amber-600">
+                          — incompatible avec une réponse cochée
+                        </span>
+                      )}
                     </label>
+                    );
                   )}
                   {q.preuveClient && (
                     <p className="ml-6 mt-1 text-xs text-amber-700">
