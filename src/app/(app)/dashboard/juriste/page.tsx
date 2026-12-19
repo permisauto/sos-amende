@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireJuriste } from "@/lib/dal";
+import { joursRestants } from "@/lib/moteur";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 
@@ -134,6 +135,7 @@ export default async function JuristePage(
     statut: string;
     extractedData: unknown;
     createdAt: Date;
+    dateLimite: Date | null;
     decisionAttendueLe: Date | null;
     decisionRecupereeLe: Date | null;
     user: { name: string | null; email: string | null };
@@ -150,7 +152,15 @@ export default async function JuristePage(
         where,
         orderBy: { createdAt: "desc" },
         take: 100,
-        include: {
+        select: {
+          id: true,
+          type: true,
+          statut: true,
+          createdAt: true,
+          dateLimite: true,
+          decisionAttendueLe: true,
+          decisionRecupereeLe: true,
+          extractedData: true,
           user: { select: { name: true, email: true } },
           failleJuridique: { select: { titreFaille: true } },
         },
@@ -241,6 +251,9 @@ export default async function JuristePage(
                 Décision attendue depuis {joursDepuis(item.decisionAttendueLe)} j
               </span>
             )}
+        </td>
+        <td className="px-4 py-3 text-zinc-600">
+          <DateLimiteCell dateLimite={item.dateLimite} />
         </td>
         <td className="px-4 py-3 text-zinc-500">
           {item.createdAt.toLocaleDateString("fr-FR")}
@@ -352,6 +365,7 @@ export default async function JuristePage(
                       <th className="px-4 py-3 font-medium">Type</th>
                       <th className="px-4 py-3 font-medium">Faille</th>
                       <th className="px-4 py-3 font-medium">Statut</th>
+                      <th className="px-4 py-3 font-medium">Échéance</th>
                       <th className="px-4 py-3 font-medium">Créé le</th>
                     </tr>
                   </thead>
@@ -366,4 +380,33 @@ export default async function JuristePage(
       )}
     </div>
   );
+}
+
+function DateLimiteCell({ dateLimite }: { dateLimite: Date | null }) {
+  if (!dateLimite) return <span className="text-zinc-400">—</span>;
+  const restants = joursRestants(dateLimite);
+  const dateStr = dateLimite.toLocaleDateString("fr-FR");
+  if (restants <= 0) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        Échue
+      </span>
+    );
+  }
+  if (restants <= 3) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+        J-{restants}
+      </span>
+    );
+  }
+  if (restants <= 10) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+        J-{restants}
+      </span>
+    );
+  }
+  return <span className="text-xs text-zinc-500">{dateStr}</span>;
 }

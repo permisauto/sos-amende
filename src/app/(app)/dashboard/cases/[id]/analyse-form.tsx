@@ -597,13 +597,20 @@ export function AnalyseForm({
 
       <ScoreDirect type={type} pvTexte={pvTexte ?? null} data={formData} questions={questionsSuggestion} />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {pending ? "Analyse en cours…" : "Analyser et générer la lettre"}
-      </button>
+      {pending ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 px-6 py-4 text-center">
+          <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-emerald-200 border-t-emerald-600" />
+          <p className="text-sm font-semibold text-emerald-900">Analyse en cours</p>
+          <p className="text-xs text-emerald-700">Détection des failles, génération de la lettre…</p>
+        </div>
+      ) : (
+        <button
+          type="submit"
+          className="rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700"
+        >
+          Analyser et générer la lettre
+        </button>
+      )}
     </form>
   );
 }

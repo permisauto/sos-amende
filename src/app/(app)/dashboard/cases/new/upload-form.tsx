@@ -9,8 +9,7 @@ import { compresserImage } from "@/lib/compress-image";
 const ETAPES_TRAITEMENT = [
   "Document reçu et enregistré",
   "Lecture automatique du document",
-  "Recherche des motifs de contestation",
-  "Vérification par un juriste",
+  "Enregistrement de votre dossier",
 ];
 
 /** Mapping nature (AMENDE/CONTENTIEUX/FPS/SUSPENSION) → type dossier. */
@@ -41,8 +40,21 @@ export function UploadForm({
   const [signature, setSignature] = useState<string | null>(null);
   // Une signature existe déjà sur le compte : on ne montre le pad qu'à la demande.
   const [reSigner, setReSigner] = useState(!signatureExistante);
+  const [etapeAnimation, setEtapeAnimation] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const padRef = useRef<InstanceType<typeof SignatureCanvas>>(null);
+
+  // Anime les étapes du panneau pendant l'attente (toutes les ~25 s).
+  useEffect(() => {
+    if (!pending) {
+      setEtapeAnimation(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setEtapeAnimation((prev) => Math.min(prev + 1, ETAPES_TRAITEMENT.length - 1));
+    }, 25_000);
+    return () => clearInterval(timer);
+  }, [pending]);
 
   async function acceptFile(candidate: File | undefined | null) {
     if (!candidate) return;
@@ -98,16 +110,16 @@ export function UploadForm({
           <li key={etape} className="flex items-center gap-3 text-sm">
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                i === 0
+                i <= etapeAnimation
                   ? "bg-emerald-600 text-white"
                   : "border border-emerald-300 bg-white text-emerald-600"
               }`}
             >
-              {i === 0 ? "✓" : i + 1}
+              {i <= etapeAnimation ? "✓" : i + 1}
             </span>
             <span
               className={
-                i === 0 ? "font-medium text-emerald-900" : "text-emerald-800"
+                i <= etapeAnimation ? "font-medium text-emerald-900" : "text-emerald-800"
               }
             >
               {etape}

@@ -24,6 +24,16 @@ export default async function DashboardLayout({
     }
   }
 
+  // Compteur de dossiers en attente pour le badge navbar (juristes/admins).
+  let pendingCount = 0;
+  if (user?.role === "JURISTE" || user?.role === "ADMIN") {
+    pendingCount = await prisma.dossier
+      .count({
+        where: { statut: { in: ["EN_ATTENTE_VALIDATION", "A_VERIFIER", "PRET"] } },
+      })
+      .catch(() => 0);
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-zinc-200 bg-white">
@@ -39,6 +49,15 @@ export default async function DashboardLayout({
               <Link href="/dashboard" className="hover:text-zinc-900">
                 Vue d'ensemble
               </Link>
+              {pendingCount > 0 && (
+                <Link
+                  href="/dashboard/juriste"
+                  className="ml-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700 hover:bg-red-200"
+                  title={`${pendingCount} dossier${pendingCount > 1 ? "s" : ""} à valider`}
+                >
+                  {pendingCount}
+                </Link>
+              )}
               {user?.role === "CLIENT" && (
                 <Link href="/dashboard/cases" className="hover:text-zinc-900">
                   Mes dossiers

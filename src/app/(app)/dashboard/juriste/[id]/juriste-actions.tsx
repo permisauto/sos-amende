@@ -137,13 +137,7 @@ export function JuristeActions({
           <span className="text-sm font-medium text-zinc-700">
             Motif du rejet (affiché au client)
           </span>
-          <textarea
-            name="motif"
-            required
-            rows={2}
-            placeholder="Ex. : aucune faille juridique applicable à ce dossier."
-            className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"
-          />
+          <RejetMotifSelect />
         </label>
         <button
           type="submit"
@@ -334,5 +328,47 @@ export function DecisionOmpForm({ dossierId }: { dossierId: string }) {
         </p>
       )}
     </form>
+  );
+}
+
+const MOTIFS_PRE_REMPLIS = [
+  "Aucune faille juridique applicable au dossier",
+  "PV régulier, toutes les mentions obligatoires sont présentes",
+  "Prescription non applicable (infraction dans les délais)",
+  "Preuves insuffisantes fournies par le client",
+  "Décision de suspension/amende motivée et régulière",
+  "Faille proposée par le moteur non applicable en l'espèce",
+] as const;
+
+function RejetMotifSelect() {
+  const [choix, setChoix] = useState("");
+  return (
+    <>
+      <select
+        value={choix}
+        onChange={(e) => setChoix(e.target.value)}
+        className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"
+      >
+        <option value="">— Choisir un motif —</option>
+        {MOTIFS_PRE_REMPLIS.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+        <option value="__AUTRE__">Autre (saisie libre)…</option>
+      </select>
+      {choix === "__AUTRE__" && (
+        <textarea
+          name="motif"
+          required
+          rows={2}
+          placeholder="Précisez le motif du rejet (minimum 10 caractères)"
+          className="mt-2 rounded-xl border border-zinc-300 px-3 py-2.5 text-sm focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"
+        />
+      )}
+      {choix && choix !== "__AUTRE__" && (
+        <input type="hidden" name="motif" value={choix} />
+      )}
+    </>
   );
 }
