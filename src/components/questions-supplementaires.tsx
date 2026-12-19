@@ -3,24 +3,31 @@
 import type { GroupeQuestions, QuestionCiblee } from "@/lib/questions";
 import { libellePreuve } from "@/lib/preuve-labels";
 
+type BonusFn = (champ: string) => number | null;
+
 /**
  * Rendu partagé des questions complémentaires ciblées (registre `questions.ts`).
  * Utilisé par la fiche dossier (formulaire d'analyse, soumis en natif) et la
  * page d'accueil `/deposer`. Rend les cases, radios et champs texte, avec les
  * pièces suggérées — jamais un fondement (capteur de fait uniquement).
  *
- * `prefill` sert au pré-remplissage des réponses déjà enregistrées (valeurs
- * cochées/textes). `onChange` (optionnel) permet à l'accueil de piloter un
- * état contrôlé ; absent, le rendu reste non contrôlé (formulaire natif).
+ * `prefill` sert au pré-remplissage des réponses déjà enregistrées.
+ * `onChange` (optionnel) permet de piloter un état contrôlé.
+ * `incompatibles` (optionnel) grise les cases incompatibles.
+ * `bonus` (optionnel) affiche le poids +N de chaque question.
  */
 export function QuestionsSupplementaires({
   groupes,
   prefill,
   onToggle,
+  incompatibles,
+  bonus,
 }: {
   groupes: GroupeQuestions[];
   prefill?: Record<string, unknown>;
   onToggle?: (cle: string, valeur: boolean | string) => void;
+  incompatibles?: Set<string>;
+  bonus?: BonusFn;
 }) {
   async function onChange(cle: string, valeur: boolean | string) {
     onToggle?.(cle, valeur);
@@ -46,12 +53,16 @@ export function QuestionsSupplementaires({
           <div className="mt-2 flex flex-col gap-2.5">
             {groupe.questions.map((q) => {
               const prefillQ = prefill?.[q.champ];
+              const incompatible = incompatibles?.has(q.champ) ?? false;
+              const bonusQ = bonus?.(q.champ) ?? null;
               return (
                 <Question
                   key={q.cle}
                   q={q}
                   prefillQ={prefillQ}
                   onChange={onChange}
+                  incompatible={incompatible}
+                  bonusQ={bonusQ}
                 />
               );
             })}
@@ -66,10 +77,14 @@ function Question({
   q,
   prefillQ,
   onChange,
+  incompatible,
+  bonusQ,
 }: {
   q: QuestionCiblee;
   prefillQ: unknown;
   onChange: (cle: string, valeur: boolean | string) => void;
+  incompatible?: boolean;
+  bonusQ?: number | null;
 }) {
   return (
     <div className="group">
@@ -114,15 +129,26 @@ function Question({
           })}
         </fieldset>
       ) : (
-        <label className="flex items-start gap-2 text-sm text-zinc-700">
+        <label className={`flex items-start gap-2 text-sm ${incompatible ? "text-zinc-400" : "text-zinc-700"}`}>
           <input
             type="checkbox"
             name={q.cle}
             defaultChecked={Boolean(prefillQ)}
+            disabled={incompatible}
             onChange={(e) => onChange(q.cle, e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+            className={`mt-0.5 h-4 w-4 rounded focus:ring-emerald-500 ${incompatible ? "border-zinc-200 text-zinc-300 cursor-not-allowed" : "border-zinc-300 text-emerald-600"}`}
           />
           {q.libelle}
+          {bonusQ !== null && bonusQ !== undefined && (
+            <span className="ml-1 shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+              +{bonusQ}
+            </span>
+          )}
+          {incompatible && (
+            <span className="text-[11px] text-amber-600">
+              — incompatible avec une réponse cochée
+            </span>
+          )}
         </label>
       )}
       {q.preuveClient && (

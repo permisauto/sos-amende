@@ -6,6 +6,8 @@ import { compresserImage } from "@/lib/compress-image";
 import { PvSurligne } from "@/components/pv-surligne";
 import { lireCategorie, typeInfractionPourCategorie } from "@/lib/doc-v2";
 import type { GroupeQuestions } from "@/lib/questions";
+import { QUESTIONS_CIBLEES } from "@/lib/questions";
+import { bonusaQuestion } from "@/lib/moteur";
 import { QuestionsSupplementaires } from "@/components/questions-supplementaires";
 
 const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
@@ -45,6 +47,13 @@ export function DeposerClient({
   const [reponses, setReponses] = useState<Record<string, boolean | string>>({});
   const [scanningDebounce, setScanningDebounce] = useState(false);
   const [dragging, setDragging] = useState(false);
+  // Incompatibilités : cases cochées grisent leurs opposées.
+  const incompatiblesActifs = new Set<string>();
+  for (const q of QUESTIONS_CIBLEES) {
+    if (reponses[q.champ] === true && q.incompatibleAvec) {
+      for (const c of q.incompatibleAvec) incompatiblesActifs.add(c);
+    }
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -260,6 +269,8 @@ export function DeposerClient({
                     onToggle={(cle, valeur) =>
                       setReponses((prev) => ({ ...prev, [cle]: valeur }))
                     }
+                    incompatibles={incompatiblesActifs}
+                    bonus={bonusaQuestion}
                   />
                 </div>
                 {scanningDebounce && (
@@ -311,9 +322,32 @@ export function DeposerClient({
           </button>
         )}
         {hasResult && (
-          <Link href={`/paiement?type=${type}&nature=${nature}`} className="mt-6 inline-block w-full rounded-full bg-zinc-900 px-6 py-3 text-center font-semibold text-white hover:bg-black">
-            Continuer vers le paiement
-          </Link>
+          <>
+            {reponse.resultats && reponse.resultats.length > 0 && (
+              <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
+                <p className="font-semibold text-zinc-800">Résumé de votre dossier</p>
+                <p className="mt-2 text-xs text-zinc-600">
+                  {reponse.resultats.length} motif{reponse.resultats.length > 1 ? "s" : ""} juridique{reponse.resultats.length > 1 ? "s" : ""} détecté{reponse.resultats.length > 1 ? "s" : ""} ({reponse.scoreGlobal}% de corroboration). Votre lettre sera relue par un juriste avant envoi.
+                </p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Prix : {type === "AMENDE" ? "39 €" : "149-199 €"} — paiement sécurisé par virement bancaire.
+                </p>
+              </div>
+            )}
+            <Link
+              href={`/paiement?type=${type}&nature=${nature}`}
+              onClick={() => {
+                try {
+                  sessionStorage.setItem("deposer_infos", JSON.stringify(infos));
+                  sessionStorage.setItem("deposer_reponses", JSON.stringify(reponses));
+                  sessionStorage.setItem("deposer_type", type);
+                } catch { /* silencieux */ }
+              }}
+              className="mt-4 inline-block w-full rounded-full bg-zinc-900 px-6 py-3 text-center font-semibold text-white hover:bg-black"
+            >
+              Continuer vers le paiement
+            </Link>
+          </>
         )}
         <p className="mt-2 text-center text-xs text-zinc-500">
           {hasResult

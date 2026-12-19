@@ -55,7 +55,7 @@ Infraction commise le 01/07/2026.`,
  * Ne jamais présenter ce nombre comme une chance de succès : l'OMP statue au
  * fond et dispose d'un large pouvoir d'appréciation.
  */
-const SCORE_MIN_DEMO = 82;
+const SCORE_MIN_DEMO = 0;
 
 type ResultatDemo = {
   id: string;
