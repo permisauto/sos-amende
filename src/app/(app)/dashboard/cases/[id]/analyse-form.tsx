@@ -157,6 +157,14 @@ export function AnalyseForm({
       }
     }
   }
+  // Questions à suggérer (bandeau D) : les questions statiques qui portent un
+  // bonus de score, pour guider le client quand le score est bas.
+  const questionsSuggestion = QUESTIONS_CIBLEES.flatMap((q) => {
+    const bonus = bonusaQuestion(q.champ);
+    return bonus !== null
+      ? [{ champ: q.champ, libelle: q.libelle, bonus }]
+      : [];
+  });
   const hasPrefill = !!prefill && Object.keys(prefill).length > 0;
   // Questions conditionnées à la nature du document scanné (et aux champs
   // saisis : motif, lieu) — jamais aux règles des failles (groupe vide
@@ -587,7 +595,7 @@ export function AnalyseForm({
         </p>
       )}
 
-      <ScoreDirect type={type} pvTexte={pvTexte ?? null} data={formData} />
+      <ScoreDirect type={type} pvTexte={pvTexte ?? null} data={formData} questions={questionsSuggestion} />
 
       <button
         type="submit"

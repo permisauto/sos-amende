@@ -497,7 +497,10 @@ En application des articles 14 et 15 de l'arrêté du 4 juin 2009, la vitesse re
     articleLoi: "art. L.121-3 et 537 CPP",
     source: "ANTAI ; Doctrine",
     regle: "La photo doit permettre d'identifier le véhicule. Photo tronquée/floue/plaque illisible = contestation sur les points recevable (l'amende reste due).",
-    reglesDetection: [{ type: "texteContient", motif: "photo" }],
+    reglesDetection: [
+      { type: "texteContient", motif: "photo" },
+      { type: "meteoDefavorable" },
+    ],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, conteste l'avis de contravention n° {num_pv} qui m'a été notifié.
 

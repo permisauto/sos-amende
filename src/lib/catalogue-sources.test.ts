@@ -110,6 +110,7 @@ describe("catalogue-sources (garde-fou anti-hallucination)", () => {
       "vehiculeCede",
       "conducteurDifferent",
       "travauxPresents",
+      "meteoDefavorable",
     ]);
     for (const faille of CATALOGUE_SOURCES) {
       for (const regle of faille.reglesDetection as RegleDetection[]) {
