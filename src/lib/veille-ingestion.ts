@@ -1300,9 +1300,18 @@ export async function proposerFaillesDepuisExtraction(): Promise<{
         // additifs du moteur) — distinctes des `questionsDynamiques` JSON
         // (arbitrage D5 : jamais imbriquées).
         const regles = reglesDetectionPourQuestions(p.questionsDynamiques ?? []);
+        // Défense en profondeur : un signal AMENDE très fort (SATD, FPS,
+        // amende majorée…) prime sur une classification IA erronée (ex. le
+        // mot « suspension » d'un arrêté lu comme une suspension de permis).
+        const typeInfractionFinal =
+          /forfait post[- ]?stationnement|amende\s+major[ée]e|\bsatd\b|saisie administrative à tiers d[ée]tenteur|tiers d[ée]tenteur|avis de contravention/i.test(
+            `${row.titre} ${row.contenu ?? ""}`,
+          )
+            ? "AMENDE"
+            : p.typeInfraction;
         const faille = await prisma.failleJuridique.create({
           data: {
-            typeInfraction: p.typeInfraction,
+            typeInfraction: typeInfractionFinal,
             titreFaille: titre,
             articleLoi,
             regle: p.regle && p.regle.length > 5 ? p.regle : (composerRegleProposition(p) || (p.articles?.length ? `Conditions d'application selon dispositif et articles cités (${p.articles.join(', ')})` : "")),

@@ -24,7 +24,11 @@ import {
   lireCategorie,
   typeInfractionPourCategorie,
 } from "@/lib/doc-v2";
-import { notifierStatut } from "@/lib/notifications";
+import {
+  notifierStatut,
+  notifierNouveauDossier,
+  notifierDossierPretValidation,
+} from "@/lib/notifications";
 import {
   detecterProcedure,
   lireMontant,
@@ -159,6 +163,13 @@ export async function createDossier(
     });
     return d;
   });
+
+  // Alerte l'équipe (juristes + admins) : un nouveau dossier est arrivé.
+  await notifierNouveauDossier({
+    id: dossier.id,
+    type: dossier.type,
+    user: { email: user.email, name: user.name },
+  }).catch(() => false);
 
   // OCR (garde-fou human-in-the-loop) : pré-remplit le formulaire d'analyse,
   // jamais l'analyse finale — un humain vérifie puis soumet. Borné par le
@@ -832,6 +843,10 @@ export async function analyserDossier(
 
   // Notification (défensive : sans AUTH_RESEND_KEY, aucun e-mail envoyé).
   await notifierStatut(dossier.id).catch(() => false);
+  // Alerte l'équipe uniquement si le dossier est réellement en file de validation.
+  if (statut === "EN_ATTENTE_VALIDATION") {
+    await notifierDossierPretValidation(dossier.id).catch(() => false);
+  }
 
   // Enrichissement IA post-analyse (fire-and-forget, après la réponse) :
   // suggestions cas d'espèce versées dans les candidatures du dossier

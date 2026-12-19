@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { storageDelete, storageWrite } from "@/lib/storage";
 import { consommerCreneau } from "@/lib/rate-limit";
+import { notifierNouvellePreuveVirement } from "@/lib/notifications";
 
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const EXT_PAR_MIME: Record<string, string> = {
@@ -74,6 +75,9 @@ export async function POST(req: Request) {
     where: { id: paymentId },
     data: { preuveUrl: url, preuveNom: file.name, preuveUploadedAt: new Date() },
   });
+
+  // Alerte l'équipe (défensif, ne bloque jamais la réponse).
+  await notifierNouvellePreuveVirement(paymentId).catch(() => false);
 
   return NextResponse.json({ ok: true, nom: file.name });
 }

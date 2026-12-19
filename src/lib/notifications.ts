@@ -591,3 +591,129 @@ export async function notifierDigestVeille(opts: {
     return false;
   }
 }
+
+// ── Alertes équipe (juristes + administrateurs) ─────────────────────────────
+
+const LIEN_DASHBOARD = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com"}/dashboard`;
+
+/** Récupère les emails de l'équipe (JURISTE + ADMIN) — helper partagé. */
+async function emailsEquipe(): Promise<{ email: string; name: string | null }[]> {
+  return prisma.user.findMany({
+    where: { role: { in: ["JURISTE", "ADMIN"] } },
+    select: { email: true, name: true },
+  });
+}
+
+/**
+ * Alerte l'équipe quand un client dépose un nouveau dossier (après le scan).
+ * Défensif : sans `AUTH_RESEND_KEY`, aucun envoi.
+ */
+export async function notifierNouveauDossier(dossier: {
+  id: string;
+  type: string;
+  user: { email: string | null; name: string | null } | null;
+}): Promise<boolean> {
+  if (!resend) return false;
+  const equipe = await emailsEquipe();
+  if (equipe.length === 0) return false;
+  const libelle = dossier.type === "SUSPENSION" ? "suspension de permis" : "amende";
+  let envoyes = 0;
+  for (const membre of equipe) {
+    try {
+      await resend.emails.send({
+        from: EMAIL_FROM,
+        to: membre.email,
+        subject: "SOS Amende — nouveau dossier à analyser",
+        html: `
+          <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
+          <p>Un client a déposé un nouveau dossier de type <strong>${echapper(libelle)}</strong>.</p>
+          <p>Client : <strong>${echapper(dossier.user?.name ?? "inconnu")}</strong> (${echapper(dossier.user?.email ?? "e-mail inconnu")}).</p>
+          <p><a href="${LIEN_DASHBOARD}/juriste/${dossier.id}">Ouvrir le dossier</a></p>`,
+      });
+      envoyes += 1;
+    } catch {
+      // défensif
+    }
+  }
+  return envoyes > 0;
+}
+
+/**
+ * Alerte l'équipe quand un client téléverse la preuve d'un virement bancaire
+ * (pour validation admin). Défensif, lit le paiement en interne.
+ */
+export async function notifierNouvellePreuveVirement(
+  paymentId: string,
+): Promise<boolean> {
+  if (!resend) return false;
+  const equipe = await emailsEquipe();
+  if (equipe.length === 0) return false;
+
+  const paiement = await prisma.payment
+    .findUnique({
+      where: { id: paymentId },
+      select: { amount: true, user: { select: { email: true, name: true } } },
+    })
+    .catch(() => null);
+  if (!paiement) return false;
+
+  let envoyes = 0;
+  for (const membre of equipe) {
+    try {
+      await resend.emails.send({
+        from: EMAIL_FROM,
+        to: membre.email,
+        subject: "SOS Amende — preuve de virement à valider",
+        html: `
+          <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
+          <p>Un client a téléversé la preuve d'un virement de <strong>${paiement.amount} €</strong>.</p>
+          <p>Client : <strong>${echapper(paiement.user?.name ?? "inconnu")}</strong> (${echapper(paiement.user?.email ?? "e-mail inconnu")}).</p>
+          <p><a href="${LIEN_DASHBOARD}/admin/paiements">Ouvrir le suivi des paiements</a></p>`,
+      });
+      envoyes += 1;
+    } catch {
+      // défensif
+    }
+  }
+  return envoyes > 0;
+}
+
+/**
+ * Alerte l'équipe quand un dossier passe en file de validation juriste
+ * (`EN_ATTENTE_VALIDATION`). Défensif.
+ */
+export async function notifierDossierPretValidation(
+  dossierId: string,
+): Promise<boolean> {
+  if (!resend) return false;
+  const equipe = await emailsEquipe();
+  if (equipe.length === 0) return false;
+
+  const dossier = await prisma.dossier
+    .findUnique({
+      where: { id: dossierId },
+      select: { type: true, user: { select: { name: true } } },
+    })
+    .catch(() => null);
+  if (!dossier) return false;
+
+  const libelle = dossier.type === "SUSPENSION" ? "suspension" : "amende";
+  let envoyes = 0;
+  for (const membre of equipe) {
+    try {
+      await resend.emails.send({
+        from: EMAIL_FROM,
+        to: membre.email,
+        subject: "SOS Amende — dossier prêt à valider",
+        html: `
+          <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
+          <p>Un dossier (${echapper(libelle)}) de <strong>${echapper(dossier.user?.name ?? "un client")}</strong> a été analysé et attend votre validation.</p>
+          <p><a href="${LIEN_DASHBOARD}/juriste/${dossierId}">Ouvrir le dossier</a></p>`,
+      });
+      envoyes += 1;
+    } catch {
+      // défensif
+    }
+  }
+  return envoyes > 0;
+}

@@ -478,6 +478,22 @@ export function parserExtraction(
   return null;
 }
 
+/**
+ * Classe un texte (titre + contenu) en AMENDE ou SUSPENSION, par signaux
+ * lexicaux déterministes — garde-fou contre le jugement IA. Ordre volontaire :
+ * les signaux AMENDE très spécifiques (SATD, FPS, amende majorée…) priment,
+ * puis les signaux PERMIS explicites (« suspension du permis », jamais
+ * « suspension » seul, qui peut désigner la suspension d'un arrêté).
+ */
+export function classerTypeInfraction(source: string): "AMENDE" | "SUSPENSION" {
+  // Seuls des signaux PERMIS explicites basculent en SUSPENSION (jamais
+  // « suspension » seul, qui peut désigner la suspension d'un arrêté).
+  const PERMIS =
+    /suspension du permis|invalidation|retrait de points|annulation du permis|permis de conduire/i;
+  if (PERMIS.test(source)) return "SUSPENSION";
+  return "AMENDE";
+}
+
 /** Dérive le type d'infraction depuis les parcours applicables (v2) — avec
  * repli sur les mots-clés du titre + du contenu si aucun parcours n'est marqué. */
 function typeInfractionDepuisParcours(
@@ -493,11 +509,7 @@ function typeInfractionDepuisParcours(
     return "SUSPENSION";
   }
   if (s.parcours_amende_contestation_omp.applicable) return "AMENDE";
-  return /permis|suspension|invalidation|retrait de points|annulation du permis/i.test(
-    `${titreSource ?? ""} ${contenu}`,
-  )
-    ? "SUSPENSION"
-    : "AMENDE";
+  return classerTypeInfraction(`${titreSource ?? ""} ${contenu}`);
 }
 
 /** Mapping v2 → `PropositionVeille`, garde-fous verbatim + lint templates. */
@@ -860,12 +872,7 @@ export function extractionMock(pub: PublicationVeille): string {
       articles.push(article);
     }
   }
-  const typeInfraction =
-    /permis|suspension|invalidation|retrait de points|annulation du permis/i.test(
-      `${pub.titre} ${pub.contenu}`,
-    )
-      ? "SUSPENSION"
-      : "AMENDE";
+  const typeInfraction = classerTypeInfraction(`${pub.titre} ${pub.contenu}`);
   const citation = pub.citations[0] ?? pub.contenu.slice(0, 200);
   // Conditions : passages déjà retenus par le filtre de pertinence (donc
   // présents textuellement) — le mock passe toujours le garde-fou verbatim.
@@ -965,12 +972,7 @@ export function extractionLocale(pub: PublicationVeille): string {
       articles.push(article);
     }
   }
-  const typeInfraction =
-    /permis|suspension|invalidation|retrait de points|annulation du permis/i.test(
-      `${pub.titre} ${pub.contenu}`,
-    )
-      ? "SUSPENSION"
-      : "AMENDE";
+  const typeInfraction = classerTypeInfraction(`${pub.titre} ${pub.contenu}`);
   const citation = pub.citations[0] ?? pub.contenu.slice(0, 200);
   const conditions = pub.citations
     .slice(0, 3)
