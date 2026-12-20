@@ -208,3 +208,42 @@ export async function injecterFaillesPack(
   invaliderCacheVeille();
   return activables.map((f) => f.id);
 }
+
+/**
+ * Libellé lisible d'une règle de détection (JSON → français).
+ * Utilisé dans la bibliothèque juridique pour afficher les règles
+ * de façon compréhensible pour le juriste.
+ * Pur et sans dépendance.
+ */
+export function libelleRegle(regle: Record<string, unknown>): string {
+  const r = regle as { type?: string; champ?: string; motif?: string; docType?: string; voieProcedure?: string };
+  const suffixe: string[] = [];
+  if (r.docType) suffixe.push(`(${r.docType})`);
+  if (r.voieProcedure) suffixe.push(`(${r.voieProcedure})`);
+  const s = suffixe.length ? ` ${suffixe.join(" ")}` : "";
+  switch (r.type) {
+    case "champAbsent": return `Champ absent : ${r.champ}${s}`;
+    case "datePrescrite": return `Date prescrite (>1 an)${s}`;
+    case "plaqueIncorrecte": return `Plaque incorrecte${s}`;
+    case "etalonnageExpire": return `Certificat d'étalonnage expiré${s}`;
+    case "texteContient": return `Le texte contient « ${r.motif} »${s}`;
+    case "texteAbsent": return `Motif absent : ${r.motif}${s}`;
+    case "reponseVrai": return `Case cochée : ${r.champ}${s}`;
+    case "reponseFausse": return `Case NON cochée : ${r.champ}${s}`;
+    case "reponseTexte": return `Texte renseigné : ${r.champ}${s}`;
+    case "meteoDefavorable": return `Conditions météo défavorables${s}`;
+    case "margeTechniqueVitesse": return `Marge technique vitesse${s}`;
+    case "margeEthylometre": return `Marge éthylomètre${s}`;
+    case "margeEthylometreSeuil": return `Marge éthylomètre (seuil)${s}`;
+    case "valeurPlageMesure": return `Valeur dans plage${s}`;
+    case "vehiculeVole": return `Véhicule volé déclaré${s}`;
+    case "vehiculeCede": return `Véhicule cédé déclaré${s}`;
+    case "conducteurDifferent": return `Autre conducteur déclaré${s}`;
+    case "travauxPresents": return `Travaux en cours${s}`;
+    case "delaiDepasse": return `Délai dépassé${s}`;
+    case "datePrealable": return `Date préalable${s}`;
+    case "valeurSuperieure": return `Valeur supérieure${s}`;
+    case "et": return `Toutes les règles${s}`;
+    default: return `${r.type ?? "?"}${s}`;
+  }
+}

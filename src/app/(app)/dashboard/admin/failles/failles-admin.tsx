@@ -13,6 +13,7 @@ import {
 } from "../actions";
 import type { RegleDetection } from "@/lib/moteur";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
+import { libelleRegle } from "@/lib/failles";
 import {
   buildFaillesHref,
   RechercheFailles,
@@ -94,11 +95,13 @@ export function FaillesAdmin({
   filter,
   q = "",
   nbTotal,
+  stats = [],
 }: {
   failles: FailleDto[];
   filter: string;
   q?: string;
   nbTotal?: number;
+  stats?: Array<{ statut: string; _count: number }>;
 }) {
   const [localValidated, setLocalValidated] = useState<
     Record<string, StatutFaille>
@@ -737,11 +740,7 @@ function FailleRow({
             {faille.reglesDetection?.length ? (
               <ul className="mt-1 flex flex-col gap-1">
                 {faille.reglesDetection.map((r, i) => (
-                  <li key={i} className="text-sm text-zinc-700">
-                    {r.type}
-                    {"motif" in r && r.motif ? ` — ${r.motif}` : ""}
-                    {"champ" in r && r.champ ? ` — champ ${r.champ}` : ""}
-                  </li>
+                  <li key={i} className="text-sm text-zinc-700">{libelleRegle(r as unknown as Record<string, unknown>)}</li>
                 ))}
               </ul>
             ) : (

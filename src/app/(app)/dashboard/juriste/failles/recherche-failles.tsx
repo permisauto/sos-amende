@@ -30,7 +30,7 @@ export function RechercheFailles({
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Rechercher : titre, article, règle, jurisprudence…"
+          placeholder="Rechercher par article, mot-clé ou règle (ex: L.121-3, vol, prescription)…"
           aria-label="Rechercher dans la bibliothèque"
           className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
         />

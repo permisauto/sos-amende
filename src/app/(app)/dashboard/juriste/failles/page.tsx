@@ -35,12 +35,15 @@ export default async function BibliothequeFaillesPage(
   props: PageProps<"/dashboard/juriste/failles">,
 ) {
   const user = await requireJuriste();
+  const isAdmin = user.role === "ADMIN";
   let syncFailed = false;
-  try {
-    await synchroniserCatalogue();
-  } catch (e) {
-    syncFailed = true;
-    console.error("bibliothèque: synchroniserCatalogue fail (DB down)", e);
+  if (isAdmin) {
+    try {
+      await synchroniserCatalogue();
+    } catch (e) {
+      syncFailed = true;
+      console.error("bibliothèque: synchroniserCatalogue fail (DB down)", e);
+    }
   }
   const { f, q } = await props.searchParams;
   const raw = typeof f === "string" ? f.toUpperCase() : "ALL";
@@ -143,7 +146,26 @@ export default async function BibliothequeFaillesPage(
 
   const nbActives = stats.find((x) => x.statut === "ACTIVE")?._count ?? 0;
   const nbProposees = stats.find((x) => x.statut === "PROPOSEE")?._count ?? 0;
-  const isAdmin = user.role === "ADMIN";
+  // Dernière synchronisation du catalogue (badge vert/rouge).
+  let derniereSync: Date | null = null;
+  try {
+    const derniere = await prisma.autoAlimentationTrace.findFirst({
+      where: { campagne: "catalogue", statut: "OK" },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    });
+    derniereSync = derniere?.createdAt ?? null;
+  } catch { /* silencieux */ }
+  const heuresDepuisSync = derniereSync
+    ? Math.round((Date.now() - derniereSync.getTime()) / 3600_000)
+    : null;
+  const syncBadge = !derniereSync
+    ? { label: "Jamais synchronisé", cls: "bg-red-100 text-red-700" }
+    : heuresDepuisSync !== null && heuresDepuisSync > 48
+      ? { label: `Synchronisé il y a ${heuresDepuisSync}h`, cls: "bg-red-100 text-red-700" }
+      : heuresDepuisSync !== null && heuresDepuisSync > 24
+        ? { label: `Synchronisé il y a ${heuresDepuisSync}h`, cls: "bg-amber-100 text-amber-700" }
+        : { label: `Synchronisé il y a ${heuresDepuisSync ?? "?"}h`, cls: "bg-emerald-100 text-emerald-700" };
   // Option B : écarts entre le catalogue sourcé et les failles déjà en base
   // (vide si rien n'a changé ou si la DB est indisponible).
   const ecartsCatalogue = isAdmin ? await listerMisesAJourCatalogue() : [];
@@ -326,12 +348,19 @@ export default async function BibliothequeFaillesPage(
               Consultez le journal d&apos;erreurs du serveur pour le détail.
             </div>
           )}
+          <div className="mt-4 flex items-center gap-2">
+                <span className="text-xs text-zinc-500">État auto-alimentation :</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${syncBadge.cls}`}>
+                  {syncBadge.label}
+                </span>
+              </div>
           <div className="mt-6">
             <FaillesAdmin
               failles={dto}
               filter={filter}
               q={recherche}
               nbTotal={nbTotalRecherche}
+              stats={stats}
             />
           </div>
         </div>
@@ -341,6 +370,7 @@ export default async function BibliothequeFaillesPage(
           filter={filter}
           q={recherche}
           nbTotal={nbTotalRecherche}
+          stats={stats}
         />
       )}
     </div>

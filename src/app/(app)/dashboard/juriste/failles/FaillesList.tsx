@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
+import { libelleRegle } from "@/lib/failles";
 import { buildFaillesHref, RechercheFailles } from "./recherche-failles";
 
 const statusMeta: Record<string, { label: string; cls: string }> = {
@@ -37,6 +38,7 @@ interface FaillesListProps {
   filter: string;
   q?: string;
   nbTotal?: number;
+  stats?: Array<{ statut: string; _count: number }>;
 }
 
 export function FaillesList({
@@ -44,6 +46,7 @@ export function FaillesList({
   filter,
   q = "",
   nbTotal,
+  stats = [],
 }: FaillesListProps) {
   const [disclosed, setDisclosed] = useState<ReadonlySet<string>>(new Set());
   const toggleDisclosed = (id: string) =>
@@ -89,7 +92,11 @@ export function FaillesList({
           { value: "ACTIVE", label: "Actives" },
           { value: "PROPOSEE", label: "Propositions" },
           { value: "INACTIVE", label: "Inactives" },
-        ].map((item) => (
+        ].map((item) => {
+          const count = item.value === "ALL"
+            ? stats.reduce((s, x) => s + x._count, 0)
+            : stats.find((x) => x.statut === item.value)?._count;
+          return (
           <Link
             key={item.value}
             href={buildFaillesHref(item.value, q)}
@@ -99,9 +106,10 @@ export function FaillesList({
                 : "bg-white text-zinc-600 hover:bg-zinc-100"
             }`}
           >
-            {item.label}
+            {item.label}{count !== undefined ? ` (${count})` : ""}
           </Link>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-6 flex flex-col gap-4">
@@ -139,6 +147,11 @@ export function FaillesList({
                   <div>
                     <h2 className="font-semibold">{faille.titreFaille}</h2>
                     <p className="mt-0.5 text-sm text-zinc-600">{faille.articleLoi}</p>
+                    {faille.templateLettre?.trim() && (
+                      <p className="mt-2 truncate text-xs italic text-zinc-400">
+                        {faille.templateLettre.trim().split("\n")[0].slice(0, 120)}{faille.templateLettre.trim().split("\n")[0].length > 120 ? "…" : ""}
+                      </p>
+                    )}
                     {faille.regle && (
                       <p className="mt-2 rounded-xl bg-zinc-50 px-3 py-2 text-sm leading-relaxed text-zinc-700">
                         <span className="font-semibold text-zinc-800">Règle dégagée : </span>
@@ -292,11 +305,7 @@ export function FaillesList({
                       {faille.reglesDetection?.length ? (
                         <ul className="mt-1 flex flex-col gap-1">
                           {faille.reglesDetection.map((r, i) => (
-                            <li key={i} className="text-sm text-zinc-700">
-                              {r.type}
-                              {"motif" in r && r.motif ? ` — ${r.motif}` : ""}
-                              {"champ" in r && r.champ ? ` — champ ${r.champ}` : ""}
-                            </li>
+                            <li key={i} className="text-sm text-zinc-700">{libelleRegle(r as unknown as Record<string, unknown>)}</li>
                           ))}
                         </ul>
                       ) : (
