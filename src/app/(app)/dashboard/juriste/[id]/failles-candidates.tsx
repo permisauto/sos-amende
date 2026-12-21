@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { confirmerFaille, ecarterCandidats, rejeterFaille } from "../actions";
+import { libelleRegle } from "@/lib/failles";
 
 export type CandidatDto = {
   failleId: string;
@@ -15,6 +16,8 @@ export type CandidatDto = {
   rangOrdre?: number;
   /** Score de corroboration documentaire (jamais une probabilité de succès). */
   score?: number;
+  /** Règles de détection qui ont déclenché cette candidature (pour expliquer le « pourquoi »). */
+  reglesDetection?: Array<{ type: string; motif?: string; champ?: string }> | null;
   /** Dernière suggestion/observation IA rattachée à cette candidature. */
   suggestionIa?: {
     source?: string;
@@ -231,6 +234,12 @@ function CandidatRow({
                     </span>
                   </>
                 )}
+              {candidat.reglesDetection?.length ? (
+                <span className="text-zinc-400">
+                  {" → "}
+                  {candidat.reglesDetection.map((r) => libelleRegle(r as unknown as Record<string, unknown>)).join(" + ")}
+                </span>
+              ) : null}
             </p>
           </div>
         </div>

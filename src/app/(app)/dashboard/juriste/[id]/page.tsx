@@ -490,6 +490,7 @@ export default async function JuristeCasePage(
       principale: item.failleJuridiqueId === df.failleId,
       rangOrdre: rangParId.get(df.failleId) ?? -1,
       score: scoresParFaille.get(df.failleId) ?? 0,
+      reglesDetection: df.faille.reglesDetection as Array<{ type: string; motif?: string; champ?: string }> | null,
       suggestionIa: df.suggestionIa as {
         source?: string;
         pertinence?: string;
