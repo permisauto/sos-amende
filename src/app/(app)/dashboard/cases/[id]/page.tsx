@@ -21,6 +21,7 @@ import { libellePreuve } from "@/lib/preuve-labels";
 import { DossierTimeline, type TimelineEvent } from "@/components/dossier-timeline";
 import { FilMessages, type MessageDto } from "@/components/messages";
 import { Avancement } from "@/components/avancement";
+import { SuiviClient } from "@/components/suivi-client";
 import { PvSurligne } from "@/components/pv-surligne";
 import { marquerMessagesLus } from "../../messages/actions";
 import { EcheancesFps } from "./echeances-fps";
@@ -737,6 +738,10 @@ export default async function CaseDetailPage(
       {item.statut !== "ANNULE" && (
         <Avancement statut={item.statut} variante="complet" withLabel={true} />
       )}
+
+      <div className="mt-4">
+        <SuiviClient statut={item.statut} />
+      </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>

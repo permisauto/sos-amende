@@ -2,6 +2,11 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireJuriste } from "@/lib/dal";
 import { joursRestants } from "@/lib/moteur";
+import { scorePriorite } from "@/lib/priorite";
+import {
+  ValiderExpressButton,
+  PrendreEnChargeButton,
+} from "./ligne-actions";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 
@@ -150,7 +155,7 @@ export default async function JuristePage(
     const res = await Promise.all([
       prisma.dossier.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ dateLimite: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
         take: 100,
         select: {
           id: true,
@@ -191,7 +196,13 @@ export default async function JuristePage(
   const groupes = stagesJuriste
     .map((stage) => ({
       ...stage,
-      dossiers: dossiers.filter((d) => stage.statuts.includes(d.statut)),
+      dossiers: dossiers
+        .filter((d) => stage.statuts.includes(d.statut))
+        .sort(
+          (a, b) =>
+            scorePriorite(b.dateLimite, b.createdAt) -
+            scorePriorite(a.dateLimite, a.createdAt),
+        ),
     }))
     .filter((g) => g.dossiers.length > 0);
 
@@ -257,6 +268,21 @@ export default async function JuristePage(
         </td>
         <td className="px-4 py-3 text-zinc-500">
           {item.createdAt.toLocaleDateString("fr-FR")}
+        </td>
+        <td className="px-4 py-3">
+          <div className="flex items-center gap-1">
+            {item.statut === "PAYE" && (
+              <PrendreEnChargeButton dossierId={item.id} />
+            )}
+            {(item.statut === "EN_ATTENTE_VALIDATION" ||
+              item.statut === "A_VERIFIER" ||
+              item.statut === "PRET") && (
+              <ValiderExpressButton
+                dossierId={item.id}
+                type={item.type}
+              />
+            )}
+          </div>
         </td>
       </tr>
     );
@@ -367,6 +393,7 @@ export default async function JuristePage(
                       <th className="px-4 py-3 font-medium">Statut</th>
                       <th className="px-4 py-3 font-medium">Échéance</th>
                       <th className="px-4 py-3 font-medium">Créé le</th>
+                      <th className="px-4 py-3 font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100">
