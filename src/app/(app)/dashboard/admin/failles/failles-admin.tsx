@@ -4,7 +4,6 @@ import { useActionState, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   activerFailleProposee,
-  activerToutesPropositions,
   basculerFaille,
   importerFaillesDepuisSources,
   lancerAutoAlimentation,
@@ -114,10 +113,6 @@ export function FaillesAdmin({
     lancerAutoAlimentation,
     undefined,
   );
-  const [activerToutesState, activerToutesPropositionsAction, activerToutesPending] = useActionState(
-    activerToutesPropositions,
-    undefined,
-  );
 
   const applyStatut = useCallback((id: string, statut: StatutFaille) => {
     setLocalValidated((prev) => ({ ...prev, [id]: statut }));
@@ -130,7 +125,6 @@ export function FaillesAdmin({
     { value: "INACTIVE", label: "Inactives" },
   ];
   const nbProposees = failles.filter((f) => f.statut === "PROPOSEE").length;
-  const activateAllDone = activerToutesState?.ok === true;
 
   return (
     <div className="flex flex-col gap-8">
@@ -180,17 +174,6 @@ export function FaillesAdmin({
                 : "Synchroniser et activer"}
             </button>
           </form>
-          {nbProposees > 0 && (
-            <form action={activerToutesPropositionsAction}>
-              <button
-                type="submit"
-                disabled={activerToutesPending}
-                className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {activerToutesPending ? "Activation…" : `Activer les ${nbProposees} propositions`}
-              </button>
-            </form>
-          )}
         </div>
         {autoState?.error && (
           <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
@@ -216,24 +199,6 @@ export function FaillesAdmin({
                 {" "}
                 · {sourcesState.ignorees} laissée(s) en proposition (règle ou
                 lettre à rédiger)
-              </>
-            )}
-            .
-          </p>
-        )}
-        {activerToutesState?.error && (
-          <p className="mt-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
-            {activerToutesState.error}
-          </p>
-        )}
-        {activerToutesState?.ok && (
-          <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
-            {activerToutesState.count ?? 0} faille(s) activée(s)
-            {(activerToutesState.ignorees ?? 0) > 0 && (
-              <>
-                {" "}
-                · {activerToutesState.ignorees} restée(s) en proposition (règle
-                ou lettre à rédiger)
               </>
             )}
             .
@@ -295,7 +260,6 @@ export function FaillesAdmin({
                 faille={faille}
                 statutLocal={localValidated[faille.id]}
                 onStatutLocal={applyStatut}
-                forceActive={activateAllDone}
               />
             ))
           )}
@@ -463,12 +427,10 @@ function FailleRow({
   faille,
   statutLocal,
   onStatutLocal,
-  forceActive,
 }: {
   faille: FailleDto;
   statutLocal?: StatutFaille;
   onStatutLocal: (id: string, statut: StatutFaille) => void;
-  forceActive?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [detail, setDetail] = useState(false);
@@ -507,9 +469,7 @@ function FailleRow({
     }
   }, [actState, faille.id, onStatutLocal]);
 
-  const activeAll =
-    forceActive === true && (faille.statut as StatutFaille) === "PROPOSEE";
-  const effectiveStatut: StatutFaille = statutLocal ?? (activeAll ? "ACTIVE" : (faille.statut as StatutFaille));
+  const effectiveStatut: StatutFaille = statutLocal ?? (faille.statut as StatutFaille);
   const meta = statusMeta[effectiveStatut] ?? {
     label: effectiveStatut,
     cls: "bg-zinc-100 text-zinc-500",

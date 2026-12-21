@@ -102,40 +102,6 @@ const failleSchema = z.object({
   source: z.string().trim().optional(),
 });
 
-export async function creerFaille(
-  _prev: FailleState,
-  formData: FormData,
-): Promise<FailleState> {
-  await requireAdmin();
-
-  const parsed = failleSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return { error: "Champs obligatoires manquants ou invalides." };
-  }
-  const regles = lireRegles(formData);
-  if ("error" in regles) return regles;
-  const jurisprudence = lireJurisprudence(formData);
-  if ("error" in jurisprudence) return jurisprudence;
-
-  await prisma.failleJuridique.create({
-    data: {
-      ...parsed.data,
-      regle: parsed.data.regle || null,
-      reglesDetection: regles.regles.length > 0 ? regles.regles : Prisma.JsonNull,
-      jurisprudence:
-        jurisprudence.jurisprudence.length > 0
-          ? jurisprudence.jurisprudence
-          : Prisma.JsonNull,
-      statut: "ACTIVE",
-    },
-  });
-
-  revalidatePath("/dashboard/juriste/failles");
-  invalidateQuestionsDynamiquesCache();
-  invaliderCacheVeille();
-  return { ok: true };
-}
-
 export async function modifierFaille(
   _prev: FailleState,
   formData: FormData,
@@ -478,84 +444,6 @@ export async function activerFailleProposee(
   invalidateQuestionsDynamiquesCache();
   invaliderCacheVeille();
   return { ok: true, statut: "ACTIVE" };
-}
-
-const importItemSchema = z.object({
-  id: z.string().min(1),
-  typeInfraction: z.enum(["AMENDE", "SUSPENSION"]),
-  titreFaille: z.string().min(1),
-  articleLoi: z.string().min(1),
-  templateLettre: z.string().min(1),
-  source: z.string().nullable().optional(),
-  regle: z.string().nullable().optional(),
-  statut: z.enum(["ACTIVE", "INACTIVE", "PROPOSEE"]).optional(),
-  reglesDetection: z.array(regleSchema).nullable().optional(),
-  jurisprudence: z.array(jurisprudenceSchema).nullable().optional(),
-});
-
-/**
- * Import de la base juridique par mises à jour (upsert par id) : le juriste /
- * admin maintient la base (export → modification → réimport), et le moteur
- * l'utilise immédiatement.
- */
-export async function importerFailles(
-  _prev: FailleState,
-  formData: FormData,
-): Promise<FailleState> {
-  await requireAdmin();
-
-  const raw = String(formData.get("json") ?? "").trim();
-  if (!raw) {
-    return { error: "Collez le JSON à importer." };
-  }
-
-  let items: unknown;
-  try {
-    items = JSON.parse(raw);
-  } catch {
-    return { error: "JSON invalide." };
-  }
-  if (!Array.isArray(items)) {
-    return { error: "Le JSON doit être un tableau de failles." };
-  }
-  const checked = z.array(importItemSchema).safeParse(items);
-  if (!checked.success) {
-    return { error: "Champs invalides dans le JSON (voir le format exporté)." };
-  }
-
-  for (const f of checked.data) {
-    await prisma.failleJuridique.upsert({
-      where: { id: f.id },
-      update: {
-        typeInfraction: f.typeInfraction,
-        titreFaille: f.titreFaille,
-        articleLoi: f.articleLoi,
-        templateLettre: f.templateLettre,
-        source: f.source ?? null,
-        regle: f.regle ?? null,
-        statut: f.statut ?? "ACTIVE",
-        reglesDetection: f.reglesDetection ?? Prisma.JsonNull,
-        jurisprudence: f.jurisprudence ?? Prisma.JsonNull,
-      },
-      create: {
-        id: f.id,
-        typeInfraction: f.typeInfraction,
-        titreFaille: f.titreFaille,
-        articleLoi: f.articleLoi,
-        templateLettre: f.templateLettre,
-        source: f.source ?? null,
-        regle: f.regle ?? null,
-        statut: f.statut ?? "ACTIVE",
-        reglesDetection: f.reglesDetection ?? Prisma.JsonNull,
-        jurisprudence: f.jurisprudence ?? Prisma.JsonNull,
-      },
-    });
-  }
-
-  revalidatePath("/dashboard/juriste/failles");
-  invalidateQuestionsDynamiquesCache();
-  invaliderCacheVeille();
-  return { ok: true, count: checked.data.length };
 }
 
 const radarSchema = z.object({

@@ -211,9 +211,11 @@ export default async function BibliothequeFaillesPage(
         </div>
       )}
 
-      <ProgressionRegeneration campagnes={campagnes} />
+      {isAdmin && (
+        <ProgressionRegeneration campagnes={campagnes} />
+      )}
 
-      {campagnes.length > 0 && (
+      {isAdmin && campagnes.length > 0 && (
         <section
           data-testid="campagnes-veille"
           className="mt-4 rounded-2xl border border-zinc-200 bg-white p-5"

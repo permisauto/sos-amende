@@ -188,8 +188,8 @@ export function FaillesList({
                             data-testid="chip-historique"
                             title="Dossiers clôturés ayant retenu cette faille : acceptés / rejetés par l'administration. Indicateur de résultat, jamais une probabilité."
                           >
-                            Résultat : {faille.historique.gagnes} accepted(ies) /{" "}
-                            {faille.historique.perdus} rejet(é)s
+                            Résultat : {faille.historique.gagnes} accepté{faille.historique.gagnes > 1 ? "s" : ""} /{" "}
+                            {faille.historique.perdus} rejeté{faille.historique.perdus > 1 ? "s" : ""}
                           </span>
                         )}
                       {faille.deLaVeille && (
