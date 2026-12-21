@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
+import { AuditLogger } from "@/lib/services/audit";
 import { Resend } from "resend";
 import {
   libelleOffre,
@@ -110,6 +111,13 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
   ]);
 
   revalidatePath(`/dashboard/paiement/${dossierId}`);
+
+  // Trace d'audit (best-effort) : paiement par virement demandé.
+  await AuditLogger.logCreate(user.id, "Payment", payment.id, {
+    amount: montant,
+    kind,
+    offre,
+  });
 
   // Email confirmation d'inscription (défensif)
   try {

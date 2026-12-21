@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
+import { AuditLogger } from "@/lib/services/audit";
 import { enrichirApresOcr } from "@/lib/auto-enrichissement";
 import { storageRead, storageWrite } from "@/lib/storage";
 import {
@@ -170,6 +171,12 @@ export async function createDossier(
     type: dossier.type,
     user: { email: user.email, name: user.name },
   }).catch(() => false);
+
+  // Trace d'audit (best-effort) : création du dossier.
+  await AuditLogger.logCreate(user.id, "Dossier", dossier.id, {
+    type: dossier.type,
+    statut: dossier.statut,
+  });
 
   // OCR (garde-fou human-in-the-loop) : pré-remplit le formulaire d'analyse,
   // jamais l'analyse finale — un humain vérifie puis soumet. Borné par le
@@ -847,6 +854,11 @@ export async function analyserDossier(
   if (statut === "EN_ATTENTE_VALIDATION") {
     await notifierDossierPretValidation(dossier.id).catch(() => false);
   }
+
+  // Trace d'audit (best-effort) : analyse du dossier.
+  await AuditLogger.logBusinessEvent(dossier.userId, "ANALYSE", "Dossier", dossier.id, {
+    statut,
+  });
 
   // Enrichissement IA post-analyse (fire-and-forget, après la réponse) :
   // suggestions cas d'espèce versées dans les candidatures du dossier

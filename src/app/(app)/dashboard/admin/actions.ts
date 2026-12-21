@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/dal";
+import { AuditLogger } from "@/lib/services/audit";
 import { Prisma } from "@/prisma/generated-client";
 import type { RegleDetection } from "@/lib/moteur";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
@@ -603,7 +604,7 @@ export async function validerVirement(
   _prev: FailleState,
   formData: FormData,
 ): Promise<FailleState> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const payment = await prisma.payment.findUnique({ where: { id } });
   if (!payment) {
@@ -676,6 +677,12 @@ export async function validerVirement(
     const { notifierStatut } = await import("@/lib/notifications");
     await notifierStatut(dossierEnValidation).catch(() => false);
   }
+
+  // Trace d'audit (best-effort) : validation du virement par l'admin.
+  await AuditLogger.logBusinessEvent(admin.id, "VALIDE_PAIEMENT", "Payment", payment.id, {
+    amount: Number(payment.amount),
+    kind: payment.kind,
+  });
 
   revalidatePath("/dashboard/admin/paiements");
   revalidatePath("/dashboard");

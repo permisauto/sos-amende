@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireJuriste, requireJuristeRedacteur } from "@/lib/dal";
+import { AuditLogger } from "@/lib/services/audit";
 import {
   LIBELLES_STATUT_FPS,
   lireStatutFps,
@@ -234,7 +235,7 @@ export async function validerDossier(
   _prev: ValidationState,
   formData: FormData,
 ): Promise<ValidationState> {
-  await requireJuristeRedacteur();
+  const juriste = await requireJuristeRedacteur();
 
   const dossierId = String(formData.get("dossierId") ?? "");
   const canalSaisi = String(formData.get("canalEnvoi") ?? "");
@@ -511,10 +512,23 @@ export async function validerDossier(
   // Notification (défensive : sans AUTH_RESEND_KEY, aucun e-mail envoyé).
   await notifierStatut(dossier.id).catch(() => false);
 
+  // Trace d'audit (best-effort) : validation de la lettre par le juriste.
+  await AuditLogger.logBusinessEvent(juriste.id, "VALIDE", "Dossier", dossier.id, {
+    canal,
+  });
+
   revalidatePath("/dashboard/juriste");
   revalidatePath(`/dashboard/juriste/${dossier.id}`);
   revalidatePath(`/dashboard/cases/${dossier.id}`);
   revalidatePath("/dashboard/admin/dossiers");
+
+  // Validation express depuis la liste : le juriste reste sur la file
+  // au lieu d'atterrir sur le détail du dossier (1 clic = 1 traitement).
+  const redirectListe = String(formData.get("redirectListe") ?? "") === "1";
+  if (redirectListe) {
+    const label = estSigne && canal !== "LRAR" ? "ok&lien=envoye" : "valide=ok";
+    redirect(`/dashboard/juriste?${label}`);
+  }
 
   // Cas B : la lettre validée attend la signature du client (le lien de dépôt
   // sera émis à sa signature).
