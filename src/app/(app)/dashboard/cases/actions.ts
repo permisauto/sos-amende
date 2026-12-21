@@ -141,29 +141,41 @@ export async function createDossier(
   // Le dossier est créé AVANT l'OCR : un OCR qui pend ou plante (timeout,
   // panne API) ne doit jamais empêcher le dépôt — le PV est déjà stocké et le
   // client retombe sur la saisie manuelle (bannière ?ocr=echec).
-  const dossier = await prisma.$transaction(async (tx) => {
-    if (signatureUrl) {
-      await tx.user.update({
-        where: { id: user.id },
-        data: { signatureUrl },
+  let dossier: Awaited<ReturnType<typeof prisma.dossier.create>>;
+  try {
+    dossier = await prisma.$transaction(async (tx) => {
+      if (signatureUrl) {
+        await tx.user.update({
+          where: { id: user.id },
+          data: { signatureUrl },
+        });
+      }
+      const d = await tx.dossier.create({
+        data: {
+          userId: user.id,
+          type: parsedType.data,
+          statut: "EN_ANALYSE",
+          pvUrl,
+          pvTexte: null, // complété après l'OCR (best-effort)
+          prix,
+          extractedData: natureDocument ? { natureDocument } : {},
+        },
       });
-    }
-    const d = await tx.dossier.create({
-      data: {
-        userId: user.id,
-        type: parsedType.data,
-        statut: "EN_ANALYSE",
-        pvUrl,
-        pvTexte: null, // complété après l'OCR (best-effort)
-        prix,
-        extractedData: natureDocument ? { natureDocument } : {},
-      },
+      await tx.dossierEvent.create({
+        data: { dossierId: d.id, type: "CREATION" },
+      });
+      return d;
     });
-    await tx.dossierEvent.create({
-      data: { dossierId: d.id, type: "CREATION" },
+  } catch (e) {
+    console.error("createDossier: échec création du dossier", e);
+    await AuditLogger.logBusinessEvent(user.id, "ERREUR_CREATION", "Dossier", "", {
+      error: e instanceof Error ? e.message : "inconnu",
     });
-    return d;
-  });
+    return {
+      error:
+        "Une erreur est survenue lors de l'enregistrement de votre document. Votre fichier est conservé ; veuillez réessayer ou contacter le support.",
+    };
+  }
 
   // Alerte l'équipe (juristes + admins) : un nouveau dossier est arrivé.
   await notifierNouveauDossier({

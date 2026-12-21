@@ -490,7 +490,14 @@ export async function validerDossier(
           "Ce dossier n'est plus en attente de validation (déjà traité par un autre appel). Rechargez la page.",
       };
     }
-    throw e;
+    console.error("validerDossier: erreur inattendue", e);
+    await AuditLogger.logBusinessEvent(juriste.id, "ERREUR_VALIDATION", "Dossier", dossierId, {
+      error: e instanceof Error ? e.message : "inconnu",
+    });
+    return {
+      error:
+        "Une erreur est survenue pendant la validation. Le dossier n'a pas été modifié. Réessayez ou contactez le support.",
+    };
   }
 
   // Canal en ligne (ANTAI/Télérecours) : le client dépose lui-même sa
