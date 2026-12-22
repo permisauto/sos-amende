@@ -96,6 +96,7 @@ export async function POST(req: Request) {
         status: "PENDING_CARTE",
         kind: type,
         mode: "CARTE",
+        offre: type === "SUSPENSION" ? "SUSP_REP_REFERE" : "AMENDE",
         optionLrar,
         renonciationRetractationLe: new Date(),
         renonciationRetractationTexte: TEXTE_RENONCIATION_RETRACTATION,

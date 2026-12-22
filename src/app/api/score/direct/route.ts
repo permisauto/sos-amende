@@ -7,6 +7,7 @@ import {
 } from "@/lib/moteur";
 import { z } from "zod";
 import { detecterProcedure } from "@/lib/procedure";
+import { consommerCreneau } from "@/lib/rate-limit";
 import {
   faillesDepuisReponses,
   QUESTIONS_CIBLEES,
@@ -28,6 +29,17 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  // Rate-limit IP : 30 appels / 15 min (même que /api/paiement/virement/preuve).
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "inconue";
+  const restants = await consommerCreneau(`score-direct:${ip}`, 30, 15 * 60 * 1000);
+  if (restants === 0) {
+    return Response.json(
+      { error: "Trop d'appels récents, réessayez dans quelques minutes." },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

@@ -687,6 +687,12 @@ export async function marquerRembourse(
     await notifierRemboursement(user.email, user.name, Number(payment.amount));
   }
 
+  // Trace d'audit (best-effort) : remboursement exécuté par l'admin.
+  const admin = await requireAdmin();
+  await AuditLogger.logBusinessEvent(admin.id, "REMBOURSE", "Payment", id, {
+    amount: Number(payment.amount),
+  });
+
   revalidatePath("/dashboard/admin/paiements");
   revalidatePath("/dashboard");
   return { ok: true };

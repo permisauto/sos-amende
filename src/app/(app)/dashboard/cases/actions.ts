@@ -1043,6 +1043,9 @@ export async function signerDossier(
   revalidatePath("/dashboard/juriste");
   revalidatePath(`/dashboard/juriste/${dossier.id}`);
 
+  // Alerte l'équipe : le client vient de signer, le dossier est prêt.
+  await notifierDossierPretValidation(dossier.id).catch(() => false);
+
   // Signature du client = feu vert au dépôt : pour un canal en ligne validé
   // (ANTAI/Télérecours), le lien de dépôt assisté est émis maintenant (le
   // dossier est PRET) — le client dépose sa contestation sur le portail
