@@ -58,6 +58,7 @@ import {
   MAX_MOYENS_LETTRE,
   type CandidatAclasser,
 } from "@/lib/failles-classement";
+import { preuveRequis } from "@/lib/force-faille";
 import { chargerHistoriqueFailles } from "@/lib/failles-historique";
 import { contexteEtalonnage } from "@/lib/etalonnage";
 import { scoreFaille } from "@/lib/moteur";
@@ -171,6 +172,7 @@ type JuristeCaseDetail = {
       templateLettre?: string | null;
       reglesDetection?: unknown;
       force?: string | null;
+      regle?: string | null;
     };
   }>;
   courriers: Array<{
@@ -492,6 +494,7 @@ export default async function JuristeCasePage(
       rangOrdre: rangParId.get(df.failleId) ?? -1,
       score: scoresParFaille.get(df.failleId) ?? 0,
       reglesDetection: df.faille.reglesDetection as Array<{ type: string; motif?: string; champ?: string }> | null,
+      preuveRequis: preuveRequis(df.faille.regle),
       suggestionIa: df.suggestionIa as {
         source?: string;
         pertinence?: string;

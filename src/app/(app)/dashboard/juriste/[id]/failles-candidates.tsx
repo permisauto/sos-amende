@@ -18,6 +18,8 @@ export type CandidatDto = {
   score?: number;
   /** Règles de détection qui ont déclenché cette candidature (pour expliquer le « pourquoi »). */
   reglesDetection?: Array<{ type: string; motif?: string; champ?: string }> | null;
+  /** La règle indique « fait à établir » : une pièce probante est requise. */
+  preuveRequis?: boolean;
   /** Dernière suggestion/observation IA rattachée à cette candidature. */
   suggestionIa?: {
     source?: string;
@@ -247,6 +249,14 @@ function CandidatRow({
           {candidat.principale && (
             <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
               Faille retenue
+            </span>
+          )}
+          {candidat.preuveRequis && (
+            <span
+              className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800"
+              title="Cet argument doit être étayé par une pièce (photo, attestation…). Demandez la pièce au client via la messagerie."
+            >
+              Preuve requise
             </span>
           )}
           {typeof candidat.rangOrdre === "number" && candidat.rangOrdre >= 0 && (

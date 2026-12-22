@@ -633,6 +633,7 @@ incompatibleAvec: ["vehiculeVole", "vehiculeCede", "paiementDejaFait"],
       groupe: "Contexte stationnement (FPS)",
       types: ["AMENDE"],
       natures: ["fps"],
+      preuveClient: "PHOTO",
     },
     {
       cle: "adresseFps",
