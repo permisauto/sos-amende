@@ -327,7 +327,7 @@ export function dateLimitePv(
     return reporterJourOuvrable(ajouterJoursFrances(d, 30));
   }
   if (type === "FPS") {
-    // RÈGLE À CONFIRMER PAR LE JURISTE : 1 mois pour le RAPO d'un FPS.
+    // Art. R. 2333-120-13 CGCT : 1 mois à compter de la notification.
     return reporterJourOuvrable(ajouterMoisFrancs(d, 1));
   }
   return reporterJourOuvrable(ajouterJoursFrances(d, 45));
