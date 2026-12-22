@@ -18,6 +18,7 @@ import {
   type RegleDetection,
 } from "@/lib/moteur";
 import { notifierStatut } from "@/lib/notifications";
+import { detecterContradictions } from "@/lib/failles-classement";
 import { activerDepotEnLigne, peutActiverDepotEnLigne } from "@/lib/lien-depot";
 import { storageRead, storageWrite } from "@/lib/storage";
 import { generateLettrePdf } from "@/lib/lettre-pdf";
@@ -293,6 +294,18 @@ export async function validerDossier(
         };
       }
     }
+  }
+
+  // Contradictions factuelles du questionnaire (véhicule volé + autre
+  // conducteur, véhicule cédé + autre conducteur…) : bloquantes avant
+  // validation — le juriste doit trancher le fait avant d'envoyer la lettre.
+  const contradictions = detecterContradictions(
+    (dossier.extractedData ?? {}) as ExtractedData,
+  );
+  if (contradictions.length > 0) {
+    return {
+      error: `Faits contradictoires détectés : ${contradictions.map((c) => c.message).join(" ")}`,
+    };
   }
 
   // Canal d'envoi choisi par le juriste, restreint au type d'infraction

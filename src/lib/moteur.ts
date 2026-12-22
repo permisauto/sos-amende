@@ -1101,3 +1101,24 @@ export function bonusaQuestion(champ: string): number | null {
       return null;
   }
 }
+
+/** Tier de force d'un score de corroboration — honnête, jamais une probabilité. */
+export type TierForce = "fort" | "moyen" | "a_verifier";
+
+/**
+ * Convertit un score de corroboration en un tier lisible (fort / moyen / à
+ * vérifier), pour ne pas présenter un % précis comme une chance de succès.
+ * Pur. Seuils alignés sur les plafonds du `scoreFaille`.
+ */
+export function tierForce(score: number): TierForce {
+  if (score >= 85) return "fort";
+  if (score >= 60) return "moyen";
+  return "a_verifier";
+}
+
+/** Libellés français des tiers (affichage client/juriste). */
+export const LIBELLES_TIER: Record<TierForce, string> = {
+  fort: "Argument fort",
+  moyen: "Argument moyen",
+  a_verifier: "À vérifier",
+};

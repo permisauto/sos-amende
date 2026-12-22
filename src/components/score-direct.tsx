@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { tierForce, LIBELLES_TIER } from "@/lib/moteur";
 
 export type QuestionSuggestion = {
   champ: string;
@@ -18,6 +19,12 @@ type Props = {
 };
 
 const SEUIL_SUGGESTION = 50;
+
+const TIER_CLS: Record<string, string> = {
+  fort: "bg-emerald-100 text-emerald-800",
+  moyen: "bg-amber-100 text-amber-800",
+  a_verifier: "bg-orange-100 text-orange-800",
+};
 
 /**
  * Score en direct : calcule (débounce 400 ms) le score de corroboration
@@ -86,9 +93,14 @@ export function ScoreDirect({ type, pvTexte, data, questions }: Props) {
         )}
       </p>
       {score !== null && (
-        <p className="mt-1 text-3xl font-bold text-emerald-700">
-          {score}%
-        </p>
+        <>
+          <p className="mt-1 text-3xl font-bold text-emerald-700">
+            {score}%
+          </p>
+          <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TIER_CLS[tierForce(score)]}`}>
+            {LIBELLES_TIER[tierForce(score)]}
+          </span>
+        </>
       )}
       {nbFailles > 0 && (
         <p className="mt-1 text-xs text-emerald-600">
