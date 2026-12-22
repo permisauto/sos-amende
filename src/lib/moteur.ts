@@ -576,6 +576,8 @@ export type DocTypeDocument = "3F" | "48SI";
 export type FailleDetectable = {
   id: string;
   reglesDetection?: RegleDetection[] | null;
+  /** Force juridique (FORTE/MOYENNE/FAIBLE) — plafonne le score. Absente = neutre. */
+  force?: string | null;
 };
 
 // Ordre de priorité de restitution des candidates (les 4 failles seedées) :
@@ -967,6 +969,13 @@ const FAILLES_CALIBREES = new Set<string>(Object.values(FAILLE_IDS));
 /** Plafond d'un score non calibré : on dit « à analyser », jamais « réussi ». */
 export const SCORE_NON_CALIBRE = 45;
 
+/** Plafond de score par force juridique (FORTE/MOYENNE/FAIBLE) — cf. `force-faille.ts`. */
+export const PLAFOND_PAR_FORCE: Record<string, number> = {
+  FORTE: 88,
+  MOYENNE: 65,
+  FAIBLE: 45,
+};
+
 /** Un dossier n'est « solide » qu'avec au moins deux règles corroborantes. */
 export const SEUIL_SOLIDE = 2;
 
@@ -1062,17 +1071,19 @@ export function scoreFaille(
   if (texte && d.adresse && texte.toLowerCase().includes(String(d.adresse).toLowerCase().slice(0, 8))) bonus += 4;
 
   // Plafond de corroboration — jamais un % de réussite.
-  // - faille non calibrée : une règle unique prouvait un ratio de 100 puis un
-  //   plafond à 98, d'où un score fabriqué. Plafond à SCORE_NON_CALIBRE.
-  // - faille calibrée dont la base a été fixée à la main (switch ci-dessus) :
-  //   on respecte la calibration juriste existante.
-  // - faille calibrée multi-règles dont une seule matche : corroboration
-  //   insuffisante, on plafonne à 60 (« à analyser »).
-  const plafond = !calibree
-    ? SCORE_NON_CALIBRE
-    : total >= SEUIL_SOLIDE && matchees < SEUIL_SOLIDE
+  // - faille calibrée (seed, switch ci-dessus) : on respecte la calibration.
+  // - faille avec une force juridique (FORTE/MOYENNE/FAIBLE) : plafond dédié.
+  // - sinon (non calibrée, force absente) : plafond neutre SCORE_NON_CALIBRE.
+  const force = (faille as FailleDetectable).force;
+  const plafondForcé =
+    force === "FORTE" || force === "MOYENNE" || force === "FAIBLE"
+      ? PLAFOND_PAR_FORCE[force]
+      : null;
+  const plafond = calibree
+    ? total >= SEUIL_SOLIDE && matchees < SEUIL_SOLIDE
       ? 60
-      : 98;
+      : 98
+    : plafondForcé ?? SCORE_NON_CALIBRE;
   const score = Math.max(0, Math.min(plafond, base + bonus - malus));
   return { matchees, total, score, calibree };
 }

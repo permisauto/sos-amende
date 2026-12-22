@@ -60,6 +60,7 @@ export async function POST(req: Request) {
         articleLoi: true,
         reglesDetection: true,
         questionsDynamiques: true,
+        force: true,
       },
     });
 
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
     const candidatsRegles = detecterFailles(
       dataEnrichi as ExtractedData,
       pvTexte ?? null,
-      failles.map((f) => ({ id: f.id, reglesDetection: f.reglesDetection as RegleDetection[] })),
+      failles.map((f) => ({ id: f.id, reglesDetection: f.reglesDetection as RegleDetection[], force: f.force })),
     );
 
     // 4. Détection par cases cochées (faillesDepuisReponses)
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
 
     for (const faille of toutesFailles) {
       const s = scoreFaille(
-        { id: faille.id, reglesDetection: faille.reglesDetection as RegleDetection[] },
+        { id: faille.id, reglesDetection: faille.reglesDetection as RegleDetection[], force: faille.force },
         dataEnrichi as ExtractedData,
         pvTexte ?? null,
         { dateExpirationEtalonnage: etal.dateExpiration },

@@ -128,7 +128,7 @@ export default async function RelecturePage() {
                     </h2>
                     <p className="mt-1 text-xs text-zinc-500">{f.articleLoi}</p>
                   </div>
-                  <RelueButton failleId={f.id} />
+                  <RelueButton failleId={f.id} forceInitiale={f.force} />
                 </div>
 
                 <p className="mt-3 text-xs font-semibold text-zinc-800">

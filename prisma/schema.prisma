@@ -192,6 +192,9 @@ model FailleJuridique {
   // (article + règle + template). `null` = à relire. `reluPar` = qui a relu.
   reluLe         DateTime?
   reluPar        String?
+  /// Force juridique de l'argument : FORTE | MOYENNE | FAIBLE. Pré-classée
+  /// automatiquement (infererForceFaille) puis ajustable par le juriste.
+  force          String?
 
   dossiers       Dossier[]
   faillesRetenues DossierFaille[]

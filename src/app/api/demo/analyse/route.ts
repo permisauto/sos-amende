@@ -82,6 +82,7 @@ type FailleDb = {
   templateLettre: string;
   jurisprudence: unknown;
   reglesDetection: unknown;
+  force?: string | null;
 };
 
 function construireResultat(
@@ -282,6 +283,7 @@ export async function POST(req: Request) {
       faillesDb.map((f) => ({
         id: f.id,
         reglesDetection: f.reglesDetection as unknown as | RegleDetection[] | null,
+        force: f.force,
       })),
       { dateExpirationEtalonnage },
     );
@@ -290,7 +292,7 @@ export async function POST(req: Request) {
       const faille = faillesDb.find((f) => f.id === id) ?? null;
       const score = faille
         ? scoreFaille(
-            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as | RegleDetection[] | null },
+            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as | RegleDetection[] | null, force: faille.force },
             data,
             texte,
             { dateExpirationEtalonnage },
@@ -308,7 +310,7 @@ export async function POST(req: Request) {
       const withScore = candidatsSimule
         .map((faille) => {
           const sc = scoreFaille(
-            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as RegleDetection[] | null },
+            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as RegleDetection[] | null, force: faille.force },
             data,
             texte,
             { dateExpirationEtalonnage },
@@ -322,7 +324,7 @@ export async function POST(req: Request) {
         // Dernier fallback : 3 failles avec score pointu (pas fixe 82) pour que questionnaire fasse évoluer
         resultats = faillesDb.slice(0, 3).map((faille) => {
           const sc = scoreFaille(
-            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as RegleDetection[] | null },
+            { id: faille.id, reglesDetection: faille.reglesDetection as unknown as RegleDetection[] | null, force: faille.force },
             data,
             texte,
             { dateExpirationEtalonnage },

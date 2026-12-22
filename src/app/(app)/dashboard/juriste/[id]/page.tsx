@@ -170,6 +170,7 @@ type JuristeCaseDetail = {
       articleLoi: string;
       templateLettre?: string | null;
       reglesDetection?: unknown;
+      force?: string | null;
     };
   }>;
   courriers: Array<{
@@ -459,7 +460,7 @@ export default async function JuristeCasePage(
   const scoresParFaille = new Map<string, number>();
   for (const df of item.faillesRetenues) {
     const s = scoreFaille(
-      { id: df.failleId, reglesDetection: df.faille.reglesDetection as never },
+      { id: df.failleId, reglesDetection: df.faille.reglesDetection as never, force: df.faille.force },
       dataFaits,
       item.pvTexte,
       { dateExpirationEtalonnage: contexteEtal.dateExpiration },

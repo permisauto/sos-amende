@@ -26,6 +26,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated-client";
 import { CATALOGUE_SOURCES } from "@/lib/catalogue-sources";
 import { injecterFaillesPack } from "@/lib/failles";
+import { infererForceFaille } from "@/lib/force-faille";
 import { synchroniserVeilleJorf } from "@/lib/veille-juridique";
 import { invalidateQuestionsDynamiquesCache } from "@/lib/questions-dyn";
 
@@ -83,6 +84,12 @@ export async function synchroniserCatalogue(): Promise<number> {
         source: f.source,
         reglesDetection: f.reglesDetection as Prisma.InputJsonValue,
         jurisprudence: f.jurisprudence as Prisma.InputJsonValue,
+        force: infererForceFaille({
+          id: f.id,
+          regle: f.regle,
+          source: f.source,
+          jurisprudence: f.jurisprudence,
+        }),
       };
 
       await prisma.failleJuridique.upsert({

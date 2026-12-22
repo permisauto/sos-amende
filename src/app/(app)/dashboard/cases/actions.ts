@@ -582,6 +582,7 @@ export async function analyserDossier(
       reglesDetection: f.reglesDetection as unknown as
         | RegleDetection[]
         | null,
+      force: f.force,
     })),
     { dateExpirationEtalonnage },
   );
