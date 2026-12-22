@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { requireJuriste } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { synchroniserCatalogue, listerMisesAJourCatalogue } from "@/lib/auto-alimentation";
+import { synchroniserCatalogue } from "@/lib/auto-alimentation";
 import type { RegleDetection } from "@/lib/moteur";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 import { getMockFailles, getMockStats, getSuspensionActiveCount } from "@/lib/mock-failles";
 import { rechercherFailles } from "@/lib/failles-recherche";
 import { chargerHistoriqueFailles } from "@/lib/failles-historique";
+import { failleComplete } from "@/lib/etat-faille";
 import { FaillesAdmin, type FailleDto } from "../../admin/failles/failles-admin";
 import { ProgressionRegeneration } from "../../admin/failles/failles-admin";
-import { MisesAJourCatalogue } from "../../admin/failles/mises-a-jour-catalogue";
 import { FaillesList } from "./FaillesList";
 
 /** Libellé lisible d'une campagne d'auto-alimentation (`veille-dila:JADE`…). */
@@ -135,6 +135,16 @@ export default async function BibliothequeFaillesPage(
   } catch {
     // Rien à afficher : le bandeau et l'encart disparaissent.
   }
+  // Compteurs « à traiter » (avant filtrage) : propositions complètes à
+  // valider + failles incomplètes à compléter.
+  const nbAValider = failles.filter(
+    (f) => f.statut === "PROPOSEE" && failleComplete(f),
+  ).length;
+  const nbACompleter = failles.filter(
+    (f) =>
+      (f.statut === "PROPOSEE" || f.statut === "ACTIVE") &&
+      !failleComplete(f),
+  ).length;
 
   if (filter !== "ALL") {
     failles = failles.filter((f) => f.statut === filter);
@@ -166,9 +176,6 @@ export default async function BibliothequeFaillesPage(
       : heuresDepuisSync !== null && heuresDepuisSync > 24
         ? { label: `Synchronisé il y a ${heuresDepuisSync}h`, cls: "bg-amber-100 text-amber-700" }
         : { label: `Synchronisé il y a ${heuresDepuisSync ?? "?"}h`, cls: "bg-emerald-100 text-emerald-700" };
-  // Option B : écarts entre le catalogue sourcé et les failles déjà en base
-  // (vide si rien n'a changé ou si la DB est indisponible).
-  const ecartsCatalogue = isAdmin ? await listerMisesAJourCatalogue() : [];
 
   const dto: FailleDto[] = failles.map((f) => ({
     id: f.id,
@@ -208,6 +215,31 @@ export default async function BibliothequeFaillesPage(
           >
             Ouvrir la veille
           </Link>
+        </div>
+      )}
+
+      {(nbAValider > 0 || nbACompleter > 0) && (
+        <div
+          data-testid="bandeau-a-traiter"
+          className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4"
+        >
+          <p className="text-sm font-semibold text-zinc-800">À traiter :</p>
+          {nbAValider > 0 && (
+            <Link
+              href="/dashboard/juriste/failles?f=PROPOSEE"
+              className="rounded-full bg-sky-100 px-3 py-1 text-sm font-medium text-sky-800 hover:bg-sky-200"
+            >
+              {nbAValider} à valider
+            </Link>
+          )}
+          {nbACompleter > 0 && (
+            <Link
+              href="/dashboard/juriste/failles?f=ALL"
+              className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800 hover:bg-amber-200"
+            >
+              {nbACompleter} à compléter
+            </Link>
+          )}
         </div>
       )}
 
@@ -341,7 +373,6 @@ export default async function BibliothequeFaillesPage(
               </p>
             </div>
           )}
-          <MisesAJourCatalogue ecarts={ecartsCatalogue} />
           {syncFailed && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               <strong>Avertissement :</strong> La synchronisation du catalogue

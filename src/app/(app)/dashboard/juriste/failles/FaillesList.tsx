@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 import { libelleRegle } from "@/lib/failles";
+import { badgeEtatFaille } from "@/lib/etat-faille";
 import { buildFaillesHref, RechercheFailles } from "./recherche-failles";
 
 const statusMeta: Record<string, { label: string; cls: string }> = {
@@ -132,10 +133,12 @@ export function FaillesList({
         ) : (
           failles.map((faille) => {
             const detail = disclosed.has(faille.id);
-            const meta = statusMeta[faille.statut] ?? {
-              label: faille.statut,
-              cls: "bg-zinc-100 text-zinc-500",
-            };
+            const etat = badgeEtatFaille({
+              statut: faille.statut,
+              regle: faille.regle,
+              templateLettre: faille.templateLettre,
+              reglesDetection: faille.reglesDetection,
+            });
             const jurisprudence = faille.jurisprudence ?? [];
 
             return (
@@ -159,28 +162,26 @@ export function FaillesList({
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-                      <span className={`rounded-full px-2.5 py-0.5 font-medium ${meta.cls}`}>
-                        {meta.label}
+                      <span className={`rounded-full px-2.5 py-0.5 font-medium ${etat.cls}`} title={etat.detail}>
+                        {etat.label}
                       </span>
-                      {faille.statut === "ACTIVE" &&
-                        !faille.templateLettre.trim() && (
-                          <span
-                            className="rounded-full bg-red-100 px-2.5 py-0.5 font-medium text-red-700"
-                            data-testid="chip-template-manquant"
-                          >
-                            Template à rédiger
-                          </span>
-                        )}
-                      {faille.statut === "ACTIVE" &&
-                        !faille.reglesDetection?.length && (
-                          <span
-                            className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800"
-                            data-testid="chip-sans-detection"
-                            title="Aucune règle de détection : cette faille ne sera jamais proposée automatiquement par le moteur — seule l'analyse IA peut la faire remonter."
-                          >
-                            Détection auto : à définir
-                          </span>
-                        )}
+                      {faille.deLaVeille && (
+                        <span
+                          className="rounded-full bg-sky-100 px-2.5 py-0.5 font-medium text-sky-800"
+                          data-testid="chip-veille"
+                        >
+                          Proposition (veille)
+                        </span>
+                      )}
+                      {!faille.reglesDetection?.length && (
+                        <span
+                          className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800"
+                          data-testid="chip-sans-detection"
+                          title="Aucune règle de détection : cette faille ne sera jamais proposée automatiquement par le moteur — seule l'analyse IA peut la faire remonter."
+                        >
+                          Détection auto : à définir
+                        </span>
+                      )}
                       {faille.historique &&
                         faille.historique.gagnes + faille.historique.perdus > 0 && (
                           <span
@@ -192,14 +193,6 @@ export function FaillesList({
                             {faille.historique.perdus} rejeté{faille.historique.perdus > 1 ? "s" : ""}
                           </span>
                         )}
-                      {faille.deLaVeille && (
-                        <span
-                          className="rounded-full bg-sky-100 px-2.5 py-0.5 font-medium text-sky-800"
-                          data-testid="chip-veille"
-                        >
-                          Proposition (veille)
-                        </span>
-                      )}
                       <span>{faille.typeInfraction}</span>
                       {faille.source && <span>Source : {faille.source}</span>}
                       <span>

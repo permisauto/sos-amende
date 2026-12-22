@@ -13,6 +13,7 @@ import {
 import type { RegleDetection } from "@/lib/moteur";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 import { libelleRegle } from "@/lib/failles";
+import { badgeEtatFaille, failleComplete } from "@/lib/etat-faille";
 import {
   buildFaillesHref,
   RechercheFailles,
@@ -470,10 +471,12 @@ function FailleRow({
   }, [actState, faille.id, onStatutLocal]);
 
   const effectiveStatut: StatutFaille = statutLocal ?? (faille.statut as StatutFaille);
-  const meta = statusMeta[effectiveStatut] ?? {
-    label: effectiveStatut,
-    cls: "bg-zinc-100 text-zinc-500",
-  };
+  const etat = badgeEtatFaille({
+    statut: effectiveStatut,
+    regle: faille.regle,
+    templateLettre: faille.templateLettre,
+    reglesDetection: faille.reglesDetection,
+  });
   const jurisprudence = faille.jurisprudence ?? [];
   const nbNonVerifiees = jurisprudence.filter((j) => !j.verifiee).length;
 
@@ -489,21 +492,13 @@ function FailleRow({
               {faille.regle}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+<div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
             <span
-              className={`rounded-full px-2.5 py-0.5 font-medium ${meta.cls}`}
+              className={`rounded-full px-2.5 py-0.5 font-medium ${etat.cls}`}
+              title={etat.detail}
             >
-              {meta.label}
+              {etat.label}
             </span>
-            {effectiveStatut === "ACTIVE" && !faille.templateLettre.trim() && (
-              <span
-                  className="rounded-full bg-red-100 px-2.5 py-0.5 font-medium text-red-700"
-                  data-testid="chip-template-manquant"
-                  title="Le modèle de lettre doit être rédigé avant activation (garde-fou anti-hallucination)"
-                >
-                Template à rédiger
-              </span>
-            )}
             {faille.deLaVeille && (
               <span
                 className="rounded-full bg-sky-100 px-2.5 py-0.5 font-medium text-sky-800"
@@ -591,16 +586,22 @@ function FailleRow({
             {editing ? "Fermer" : "Modifier"}
           </button>
           {effectiveStatut === "PROPOSEE" ? (
-            <form action={actAction}>
-              <input type="hidden" name="id" value={faille.id} />
-              <button
-                type="submit"
-                disabled={actPending}
-                className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-              >
-                Valider (Active)
-              </button>
-            </form>
+            failleComplete(faille) ? (
+              <form action={actAction}>
+                <input type="hidden" name="id" value={faille.id} />
+                <button
+                  type="submit"
+                  disabled={actPending}
+                  className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  ✓ Valider
+                </button>
+              </form>
+            ) : (
+              <span className="rounded-full bg-amber-100 px-3 py-2 text-sm font-medium text-amber-800">
+                À compléter
+              </span>
+            )
           ) : (
             <form action={toggleAction}>
               <input type="hidden" name="id" value={faille.id} />
@@ -609,7 +610,7 @@ function FailleRow({
                 disabled={togglePending}
                 className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
               >
-                {effectiveStatut === "ACTIVE" ? "Désactiver" : "Activer"}
+                {effectiveStatut === "ACTIVE" ? "Désactiver" : "Réactiver"}
               </button>
             </form>
           )}

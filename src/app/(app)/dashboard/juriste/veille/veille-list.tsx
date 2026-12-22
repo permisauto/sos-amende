@@ -457,31 +457,31 @@ export function VeilleList({
           de lecture
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          {candidatsExtraction > 0 && (
-            <form action={actionLot}>
-              <button
-                type="submit"
-                disabled={pendingLot}
-                data-testid="extraire-lot"
-                className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
-              >
-                {pendingLot
-                  ? "Extraction en cours…"
-                  : `Extraire les propositions (${candidatsExtraction})`}
-              </button>
-            </form>
-          )}
-          <form action={action}>
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-full border border-zinc-300 px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50"
-            >
-              {pending ? "Interrogation en cours…" : "Relancer la veille maintenant"}
-            </button>
-          </form>
           {role === "ADMIN" && (
             <>
+              {candidatsExtraction > 0 && (
+                <form action={actionLot}>
+                  <button
+                    type="submit"
+                    disabled={pendingLot}
+                    data-testid="extraire-lot"
+                    className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+                  >
+                    {pendingLot
+                      ? "Extraction en cours…"
+                      : `Extraire les propositions (${candidatsExtraction})`}
+                  </button>
+                </form>
+              )}
+              <form action={action}>
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="rounded-full border border-zinc-300 px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50"
+                >
+                  {pending ? "Interrogation en cours…" : "Relancer la veille maintenant"}
+                </button>
+              </form>
               <form action={actionRegen}>
                 <button
                   type="submit"
