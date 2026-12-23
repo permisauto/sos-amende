@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/dal";
 export default async function AdminPage() {
   const user = await requireAdmin();
 
-  let stats = {
+  const stats = {
     dossiersEnCours: 0,
     aValider: 0,
     envoyes: 0,

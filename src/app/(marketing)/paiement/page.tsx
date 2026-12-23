@@ -1,18 +1,33 @@
 ﻿import type { Metadata } from "next";
 import { PaiementPublicClient } from "./paiement-client";
-import { libelleMontant } from "@/lib/tarifs";
+import {
+  libelleMontant,
+  PRIX_AMENDE,
+  PRIX_CONTENTIEUX,
+  PRIX_FPS_RAPO,
+} from "@/lib/tarifs";
+
+type NaturePaiement = "AMENDE" | "CONTENTIEUX" | "FPS";
+
+function libellePrix(type: string, nature?: string): string {
+  if (type === "SUSPENSION") return libelleMontant("SUSPENSION");
+  const n = nature as NaturePaiement | undefined;
+  if (n === "CONTENTIEUX") return `${PRIX_CONTENTIEUX} € / contentieux`;
+  if (n === "FPS") return `${PRIX_FPS_RAPO} € / FPS`;
+  return `${PRIX_AMENDE} € / amende`;
+}
 
 export const metadata: Metadata = { title: "Paiement — finaliser votre dossier" };
 
 export default async function PaiementPublicPage(props: {
-  searchParams: Promise<{ type?: string; offre?: string }>;
+  searchParams: Promise<{ type?: string; nature?: string; offre?: string }>;
 }) {
   const sp = await props.searchParams;
   const type = sp.type === "SUSPENSION" ? "SUSPENSION" : "AMENDE";
-  const titre =
-    type === "AMENDE"
-      ? `${libelleMontant("AMENDE")} / amende`
-      : `${libelleMontant("SUSPENSION")} / suspension & invalidation`;
+  const nature = sp.nature ?? undefined;
+  const titre = type === "AMENDE"
+    ? `${libellePrix(type, nature)}`
+    : `${libelleMontant("SUSPENSION")} / suspension & invalidation`;
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
       <h1 className="text-2xl font-bold">Paiement — {titre}</h1>

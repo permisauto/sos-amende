@@ -167,6 +167,7 @@ export default async function BibliothequeFaillesPage(
     derniereSync = derniere?.createdAt ?? null;
   } catch { /* silencieux */ }
   const heuresDepuisSync = derniereSync
+    // eslint-disable-next-line react-hooks/purity
     ? Math.round((Date.now() - derniereSync.getTime()) / 3600_000)
     : null;
   const syncBadge = !derniereSync

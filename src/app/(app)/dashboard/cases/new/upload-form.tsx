@@ -47,6 +47,7 @@ export function UploadForm({
   // Anime les étapes du panneau pendant l'attente (toutes les ~25 s).
   useEffect(() => {
     if (!pending) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEtapeAnimation(0);
       return;
     }

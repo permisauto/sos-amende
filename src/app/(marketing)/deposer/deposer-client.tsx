@@ -9,6 +9,7 @@ import type { GroupeQuestions } from "@/lib/questions";
 import { QUESTIONS_CIBLEES } from "@/lib/questions";
 import { bonusaQuestion } from "@/lib/moteur";
 import { QuestionsSupplementaires } from "@/components/questions-supplementaires";
+import { PRIX_AMENDE, PRIX_FPS_RAPO, PRIX_SUSPENSION, libelleMontantCentimes } from "@/lib/tarifs";
 
 const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
   AMENDE: "AMENDE",
@@ -330,7 +331,7 @@ export function DeposerClient({
                   {reponse.resultats.length} motif{reponse.resultats.length > 1 ? "s" : ""} juridique{reponse.resultats.length > 1 ? "s" : ""} détecté{reponse.resultats.length > 1 ? "s" : ""} ({reponse.scoreGlobal}% de corroboration). Votre lettre sera relue par un juriste avant envoi.
                 </p>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Prix : {type === "AMENDE" ? "39 €" : "149-199 €"} — paiement sécurisé par virement bancaire.
+                  Prix : {nature === "FPS" ? `${PRIX_FPS_RAPO} €` : nature === "CONTENTIEUX" ? "149 €" : type === "SUSPENSION" ? libelleMontantCentimes("SUSPENSION") : `${PRIX_AMENDE} €`} — paiement sécurisé par virement bancaire.
                 </p>
               </div>
             )}

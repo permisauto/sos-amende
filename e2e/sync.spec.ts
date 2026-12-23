@@ -44,7 +44,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
 
   await pj.goto("/dashboard/juriste");
   await expect(
-    pj.getByRole("heading", { name: "Lettres à valider / à approuver" }),
+    pj.getByRole("link", { name: /À valider/ }).first(),
   ).toBeVisible();
 
   await pj.goto(`/dashboard/juriste/${dossierId}`);

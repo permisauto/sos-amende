@@ -45,25 +45,38 @@ export default async function FicheClientPaiementPage(props: {
   });
   if (!client) notFound();
 
-  const [paiements, dossiers] = await Promise.all([
-    prisma.payment.findMany({
-      where: { userId: client.id },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    }),
-    prisma.dossier.findMany({
-      where: { userId: client.id },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-      include: { failleJuridique: { select: { titreFaille: true } } },
-    }),
-  ]);
-  const historique = await Promise.all(
-    paiements.map(async (p) => ({
-      ...p,
-      preuveUrl: await storageUrl(p.preuveUrl),
-    })),
-  );
+  let paiements: Awaited<ReturnType<typeof prisma.payment.findMany>> = [];
+  let dossiers: Awaited<
+    ReturnType<
+      typeof prisma.dossier.findMany<{
+        include: { failleJuridique: { select: { titreFaille: true } } };
+      }>
+    >
+  > = [];
+  let historique: Array<{ preuveUrl: string | null } & typeof paiements[number]> = [];
+  try {
+    [paiements, dossiers] = await Promise.all([
+      prisma.payment.findMany({
+        where: { userId: client.id },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+      }),
+      prisma.dossier.findMany({
+        where: { userId: client.id },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        include: { failleJuridique: { select: { titreFaille: true } } },
+      }),
+    ]);
+    historique = await Promise.all(
+      paiements.map(async (p) => ({
+        ...p,
+        preuveUrl: await storageUrl(p.preuveUrl),
+      })),
+    );
+  } catch (e) {
+    console.error("fiche client admin: DB indisponible", e);
+  }
 
   return (
     <div className="mx-auto max-w-6xl">
