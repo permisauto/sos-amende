@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useEffect, useRef, useActionState, useState } from "react";
 import { ajouterPreuve, supprimerPreuve } from "@/app/(app)/dashboard/preuves/actions";
 import type { PreuveSuggestionClient } from "@/lib/questions";
 import { TYPE_LABELS } from "@/lib/preuve-labels";
@@ -49,6 +49,19 @@ export function Preuves({
   );
   const [opened, setOpened] = useState(false);
   const [typeChoisi, setTypeChoisi] = useState<string>("AUTRE");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // À l'ouverture du formulaire d'ajout, on fait défiler l'écran jusqu'à lui
+  // (il est rendu tout en bas) pour que le clic sur « Ajouter une pièce » ait
+  // un retour visuel immédiat.
+  useEffect(() => {
+    if (opened) {
+      const raf = requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [opened]);
   // Les pièces « utiles à joindre » (suggérées par les réponses du
   // questionnaire) concernent le **client** : c'est lui qui détient ses
   // documents personnels. Côté juriste (`currentUserId` à null), on masque ce
@@ -166,7 +179,7 @@ export function Preuves({
       )}
 
       {opened && (
-        <form action={action} className="mt-5 flex flex-col gap-4 border-t border-zinc-100 pt-5">
+        <form ref={formRef} action={action} className="mt-5 flex flex-col gap-4 border-t border-zinc-100 pt-5">
           <input type="hidden" name="dossierId" value={dossierId} />
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
