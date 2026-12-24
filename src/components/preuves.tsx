@@ -49,6 +49,11 @@ export function Preuves({
   );
   const [opened, setOpened] = useState(false);
   const [typeChoisi, setTypeChoisi] = useState<string>("AUTRE");
+  // Les pièces « utiles à joindre » (suggérées par les réponses du
+  // questionnaire) concernent le **client** : c'est lui qui détient ses
+  // documents personnels. Côté juriste (`currentUserId` à null), on masque ce
+  // bloc — le bloc « Pièces manquantes : Demander au client » le remplace.
+  const estClient = currentUserId != null;
   const optionsTypes = Array.from(
     new Set([...TYPES_TELEVERSABLES, ...suggestions.map((s) => s.type)]),
   );
@@ -70,7 +75,7 @@ export function Preuves({
         pièces jointes étayent la contestation.
       </p>
 
-      {suggestions.length > 0 && (
+      {estClient && suggestions.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2">
           {suggestions.map((s) => (
             <li
