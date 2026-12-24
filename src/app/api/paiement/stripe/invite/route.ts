@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { storageWrite } from "@/lib/storage";
 import { consommerCreneau } from "@/lib/rate-limit";
 import { montantAvecOption } from "@/lib/tarifs";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
@@ -16,6 +15,10 @@ import {
  * webhook Stripe (au lieu de l'admin). Crée le compte par email (upsert, non
  * destructif), enregistre une commande `Payment` `PENDING_CARTE`, puis renvoie
  * l'URL du Payment Link avec `client_reference_id = payment.id`.
+ *
+ * Garde-fou : cette route est NON authentifiée — elle ne doit jamais écrire de
+ * donnée sensible sur un compte existant (nom, téléphone, signature de profil).
+ * La signature est capturée uniquement côté espace client authentifié.
  */
 const schema = z.object({
   type: z.enum(["AMENDE", "SUSPENSION"]),
@@ -25,7 +28,6 @@ const schema = z.object({
   whatsapp: z.string().min(6),
   optionLrar: z.boolean().optional().default(false),
   renonciationRetractation: z.boolean(),
-  signature: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -33,7 +35,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Champs requis manquants." }, { status: 400 });
   }
-  const { type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation, signature } =
+  const { type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation } =
     parsed.data;
 
   // Garde-fou CGV Art. 7 — exécution immédiate nécessite la renonciation.
@@ -76,17 +78,6 @@ export async function POST(req: Request) {
       update: {},
       create: { email, name: `${prenom} ${nom}`, telephone: whatsapp, credits: 0 },
     });
-
-    // Signature capturée au paiement : stockée sur le profil (réutilisée pour chaque lettre).
-    if (signature?.startsWith("data:image/png;base64,")) {
-      try {
-        const png = Buffer.from(signature.split(",")[1], "base64");
-        if (png.length > 0) {
-          const url = await storageWrite(`signatures/sig-${user.id}-${Date.now()}.png`, png);
-          await prisma.user.update({ where: { id: user.id }, data: { signatureUrl: url } });
-        }
-      } catch { /* ignore */ }
-    }
 
     const payment = await prisma.payment.create({
       data: {

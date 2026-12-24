@@ -81,25 +81,20 @@ export async function requireJuriste() {
  */
 export async function requireJuristeRedacteur(dossierId?: string) {
   const user = await requireUser();
-  if (user.role !== "JURISTE" && user.role !== "ADMIN") {
+  if (user.role !== "JURISTE") {
     redirect("/dashboard/juriste");
   }
-  
+
   // Si dossierId fourni, vérifier l'accès au dossier
   if (dossierId) {
-    const isAdmin = user.role === "ADMIN";
-    const whereClause = {
-      id: dossierId,
-      ...(isAdmin ? {} : { userId: user.id as string })
-    };
     const dossier = await prisma.dossier.findFirst({
-      where: whereClause
+      where: { id: dossierId },
     });
-    
+
     if (!dossier) {
       throw new Error("Access denied");
     }
   }
-  
+
   return user;
 }
