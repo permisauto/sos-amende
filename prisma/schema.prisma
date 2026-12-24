@@ -125,7 +125,7 @@ model Dossier {
   extractedData    Json? // OCR : {nom, plaque, num_pv, date, heure, typeRadar, numTelePaiement, cle}
   conditions_meteo String? // résumé météo au jour de l'infraction (pluie, brouillard etc.)
   lettreGeneree    String? @db.Text // lettre remplie à partir du templateLettre (sect. 5)
-  refereGenere     String? @db.Text // référé-suspension (L. 521-2 CJA) relu/modifié par le juriste avant validation — texte exact du pack Télérecours
+  refereGenere     String? @db.Text // référé-suspension (L. 521-1 CJA) relu/modifié par le juriste avant validation — texte exact du pack Télérecours
   motifRejet       String? @db.Text // raison du rejet juriste (statut REJETE)
   decisionOmp      String? // décision OMP après envoi : ACCEPTE | REJETE
   decisionDetail   String? @db.Text // note du juriste sur la décision OMP
@@ -175,7 +175,7 @@ model FailleJuridique {
   articleLoi     String
   regle          String?      @db.Text // règle dégagée : ce que la jurisprudence + l'article imposent
   templateLettre String       @db.Text // variables {nom}, {plaque}, {num_pv}…
-  templateRefere String?      @db.Text // 2ᵉ template validé admin : référé-suspension (CJA L. 521-2) du pack 3F/48SI — null ailleurs
+  templateRefere String?      @db.Text // 2ᵉ template validé admin : référé-suspension (CJA L. 521-1) du pack 3F/48SI — null ailleurs
   templateGracieux String?    @db.Text // 3ᵉ template (veille 2.0) : recours gracieux amiable préfet/ministre — null si non applicable
   // Parcours UX pré-rédigé par l'extraction veille (veille 2.0) : questions
   // ciblées + checklists de pièces générées à la validation admin. Forme :

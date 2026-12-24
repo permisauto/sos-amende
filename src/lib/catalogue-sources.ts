@@ -243,15 +243,15 @@ En conséquence, je vous demande de bien vouloir prononcer mon exonération du p
     titreFaille:
       "Certificat d'étalonnage du cinémomètre (mise à jour de la jurisprudence)",
     articleLoi:
-      "art. L. 130-3 du Code de la route ; art. R. 130-11 du Code de la route",
+      "art. L. 130-3 du Code de la route ; décret n° 2001-387 ; arrêté du 4 juin 2009",
     source: "contraventionavocat.fr (blog) ; legifrance",
     regle:
-      "La mesure de vitesse doit être effectuée par un appareil soumis à une vérification périodique par un organisme agréé : le certificat d'étalonnage du cinémomètre doit être valable à la date de l'infraction (art. L. 130-3, R. 130-11 CR) et communiqué sur demande, à défaut de quoi l'amende doit être annulée.",
+      "La mesure de vitesse doit être effectuée par un appareil soumis à une vérification périodique par un organisme agréé : le certificat d'étalonnage du cinémomètre doit être valable à la date de l'infraction (art. L. 130-3 CR, décret n° 2001-387, arrêté du 4 juin 2009) et communiqué sur demande, à défaut de quoi l'amende doit être annulée.",
     reglesDetection: [{ type: "etalonnageExpire" }],
     jurisprudence: [],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} qui m'a été notifié, établi au moyen du cinémomètre n° {radarId}.
 
-En application de l'article L. 130-3 du Code de la route et de l'article R. 130-11 du même code, la mesure de vitesse ne fait foi que si elle a été effectuée au moyen d'un appareil soumis à une vérification périodique réalisée par un organisme agréé, dont le certificat d'étalonnage devait être valable à la date de l'infraction.
+En application de l'article L. 130-3 du Code de la route, du décret n° 2001-387 et de l'arrêté du 4 juin 2009, la mesure de vitesse ne fait foi que si elle a été effectuée au moyen d'un appareil soumis à une vérification périodique réalisée par un organisme agréé, dont le certificat d'étalonnage devait être valable à la date de l'infraction.
 
 Je demande en conséquence la communication du certificat d'étalonnage du cinémomètre n° {radarId} valable à la date des faits, dans un délai de trente jours. À défaut de production de ce certificat dans ce délai, je vous demande de bien vouloir annuler la contravention n° {num_pv} et m'exonérer du paiement de l'amende qui m'est réclamée.`,
   },
