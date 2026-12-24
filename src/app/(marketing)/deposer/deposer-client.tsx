@@ -17,6 +17,9 @@ const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
   SUSPENSION: "SUSPENSION",
 };
 type NatureDoc = "AMENDE" | "CONTENTIEUX" | "FPS" | "SUSPENSION";
+// Sous-nature de l'infraction (amende uniquement) : force l'affichage des
+// questions spécifiques même si l'OCR ne détecte pas les mots-clés.
+type NatureInfraction = "" | "stationnement" | "radar" | "travaux" | "visibilite";
 
 type Resultat = { titreFaille: string | null; articleLoi: string | null; score: number; proposition: boolean };
 type Preuves = { radar: { checked: boolean; found: boolean; expired: boolean | null; preuveUrl: string | null }; meteo: { checked: boolean; value: string | null; source: string | null }; travaux: { checked: boolean; value: boolean | null }; dureeMs: number };
@@ -38,6 +41,7 @@ export function DeposerClient({
         : "AMENDE") as NatureDoc,
   );
   const type = NATURE_TO_TYPE[nature] ?? "AMENDE";
+  const [natureInfraction, setNatureInfraction] = useState<NatureInfraction>("");
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [infos, setInfos] = useState({ nom: "", plaque: "", num_pv: "", date: "", montant: "", heure: "", adresse: "", lieu: "", prefecture: "", duree: "", motif: "" });
@@ -73,10 +77,11 @@ export function DeposerClient({
     };
   }, [reponses]);
 
-  // Re-scan quand le type de document change dans le menu (nature modifiée).
+  // Re-scan quand le type de document change dans le menu (nature modifiée)
+  // ou quand la sous-nature de l'infraction change (questions spécifiques).
   useEffect(() => {
     if (file && reponse) handleScan();
-  }, [nature]);
+  }, [nature, natureInfraction]);
 
   async function handleFileChange(f: File | null) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -96,6 +101,7 @@ export function DeposerClient({
     const fd = new FormData();
     fd.set("type", type);
     fd.set("natureDocument", nature);
+    if (natureInfraction) fd.set("natureInfraction", natureInfraction);
     fd.set("pv", compresse);
     const res = await fetch("/api/demo/analyse", { method: "POST", body: fd });
       const body = (await res.json()) as Reponse & { data?: Record<string, string> };
@@ -134,6 +140,7 @@ export function DeposerClient({
       const fd = new FormData();
       fd.set("type", type);
       fd.set("natureDocument", nature);
+      if (natureInfraction) fd.set("natureInfraction", natureInfraction);
       if (file) fd.set("pv", file);
       Object.entries(infos).forEach(([k, v]) => v && fd.set(k, v));
       for (const [cle, valeur] of Object.entries(reponses)) {
@@ -169,6 +176,23 @@ export function DeposerClient({
           </select>
           <input type="hidden" name="type" value={type} />
         </label>
+
+        {type === "AMENDE" && (
+          <label className="mt-3 flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Nature de l&apos;infraction</span>
+            <select
+              value={natureInfraction}
+              onChange={(e) => setNatureInfraction(e.target.value as NatureInfraction)}
+              className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm"
+            >
+              <option value="">Non précisé</option>
+              <option value="stationnement">Stationnement</option>
+              <option value="radar">Excès de vitesse (radar)</option>
+              <option value="travaux">Travaux / signalisation</option>
+              <option value="visibilite">Visibilité réduite</option>
+            </select>
+          </label>
+        )}
 
         <div className="mt-4">
           <p className="text-sm font-medium">Téléverser avec votre smartphone — scan auto</p>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FAILLE_IDS,
+  calculerScoreGlobal,
   dateLimitePv,
   datePrescrite,
   detecterFaille,
@@ -406,6 +407,30 @@ describe("remplirLettreMulti", () => {
 
   it("retourne null sans faille", () => {
     expect(remplirLettreMulti([], data)).toBeNull();
+  });
+});
+
+describe("calculerScoreGlobal", () => {
+  it("retourne 0 sans faille", () => {
+    expect(calculerScoreGlobal([])).toBe(0);
+  });
+
+  it("retourne le score d'une seule faille", () => {
+    expect(calculerScoreGlobal([65])).toBe(65);
+  });
+
+  it("moyenne pondérée 0.7/0.3 pour deux failles", () => {
+    expect(calculerScoreGlobal([80, 60])).toBe(74); // 80*0.7 + 60*0.3 = 74
+  });
+
+  it("moyenne pondérée 0.5/0.3/0.2 pour trois failles ou plus", () => {
+    expect(calculerScoreGlobal([80, 60, 50])).toBe(68); // 40 + 18 + 10 = 68
+    // la 4e faille et au-delà sont ignorées
+    expect(calculerScoreGlobal([80, 60, 50, 10])).toBe(68);
+  });
+
+  it("trie les scores avant de pondérer (ordre d'entrée indifférent)", () => {
+    expect(calculerScoreGlobal([50, 80, 60])).toBe(68);
   });
 });
 

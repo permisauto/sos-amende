@@ -1144,3 +1144,25 @@ export const LIBELLES_TIER: Record<TierForce, string> = {
   moyen: "Argument moyen",
   a_verifier: "À vérifier",
 };
+
+/**
+ * Score global d'un dossier à partir des scores de ses failles candidates,
+ * triés par ordre décroissant. Moyenne pondérée des 3 meilleures failles
+ * (plus réactive aux réponses du questionnaire : une 3e faille relevée par une
+ * case cochée influence le score global). Repli propre : 1 faille → son score,
+ * 2 → 0.7/0.3. Reste une MESURE DE CORROBORATION, jamais une probabilité.
+ * Pur, testé.
+ */
+export function calculerScoreGlobal(
+  scores: readonly number[],
+): number {
+  const sorted = [...scores].sort((a, b) => b - a);
+  if (sorted.length === 0) return 0;
+  if (sorted.length === 1) return sorted[0];
+  if (sorted.length === 2) {
+    return Math.round(sorted[0] * 0.7 + sorted[1] * 0.3);
+  }
+  return Math.round(
+    sorted[0] * 0.5 + sorted[1] * 0.3 + sorted[2] * 0.2,
+  );
+}

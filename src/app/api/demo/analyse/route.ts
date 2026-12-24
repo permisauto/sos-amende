@@ -3,6 +3,7 @@ import {
   detecterFailles,
   remplirTemplate,
   scoreFaille,
+  calculerScoreGlobal,
   type ExtractedData,
   type RegleDetection,
 } from "@/lib/moteur";
@@ -146,6 +147,9 @@ export async function POST(req: Request) {
     const typeRaw = String(form.get("type") ?? "AMENDE");
     if (typeRaw === "SUSPENSION") type = "SUSPENSION";
     const natureDocument = String(form.get("natureDocument") ?? "");
+    // Sous-nature choisie par le client (amende uniquement) : force l'affichage
+    // des questions spécifiques même si l'OCR ne détecte pas les mots-clés.
+    const natureInfraction = String(form.get("natureInfraction") ?? "").trim();
 
     const fichier = form.get("pv");
     if (fichier instanceof File && fichier.size > 0) {
@@ -340,8 +344,7 @@ export async function POST(req: Request) {
     let scoreGlobal = 0;
     if (resultats.length > 0) {
       const sorted = [...resultats].sort((a, b) => b.score - a.score);
-      if (sorted.length === 1) scoreGlobal = sorted[0].score;
-      else scoreGlobal = Math.round(sorted[0].score * 0.7 + sorted[1].score * 0.3);
+      scoreGlobal = calculerScoreGlobal(sorted.map((r) => r.score));
       // Deux failles solides et calibrées : corroboration croisée.
       const croisee =
         sorted.length >= 2 &&
@@ -385,13 +388,20 @@ export async function POST(req: Request) {
 
     // Questions complémentaires ciblées, remontées au client pour un affichage
     // « selon la nature » dès le pré-remplissage (pas de questions dynamiques
-    // veille sur la page publique). On ajoute la natureDocument comme indice
-    // pour que les groupes s'adaptent au choix du menu (FPS, contentieux…),
-    // même si le texte OCR ne contient pas les mots-clés attendus.
-    const texteQuestions =
-      natureDocument === "FPS" && !/post[- ]?stationnement|\bfps\b/i.test(texte ?? "")
-        ? "Forfait de post-stationnement.\n" + (texte ?? "")
-        : (texte ?? "");
+    // veille sur la page publique). On ajoute la natureDocument / la
+    // sous-nature choisie comme indice pour que les groupes s'adaptent au
+    // choix du menu, même si le texte OCR ne contient pas les mots-clés.
+    const MOTS_CLES_NATURE: Record<string, string> = {
+      FPS: "Forfait de post-stationnement.",
+      stationnement: "Stationnement.",
+      radar: "Excès de vitesse radar.",
+      travaux: "Travaux et signalisation temporaire.",
+      visibilite: "Visibilité réduite.",
+    };
+    const indiceNature = MOTS_CLES_NATURE[natureInfraction] ?? MOTS_CLES_NATURE[natureDocument] ?? "";
+    const texteQuestions = indiceNature
+      ? `${indiceNature}\n${texte ?? ""}`
+      : (texte ?? "");
     const groupes = questionsPour({
       type: typeQuestionnaire,
       texte: texteQuestions,
