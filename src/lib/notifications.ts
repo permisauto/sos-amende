@@ -198,7 +198,7 @@ export async function notifierPaiementCarteCredit(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: "SOS Amende — paiement par carte confirmé",
+      subject: "SOS Amende — votre compte est débloqué",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre paiement par carte a bien été reçu. Votre compte est débloqué :
@@ -498,6 +498,16 @@ export async function notifierStatut(dossierId: string): Promise<boolean> {
         <p>Bonjour ${prenom},</p>
         <p>Votre dossier${ref} a été examiné : la requête a été rejetée.</p>
         ${dossier.decisionDetail ? `<p>Note du juriste : ${dossier.decisionDetail}</p>` : ""}
+        ${ACCUEIL}`;
+      break;
+    case "PRET":
+      // Lettre signée, prête à être transmise : le client est prévenu que son
+      // dossier est finalisé (Cas A — déjà signé à la validation).
+      subject = "Votre lettre de contestation est prête";
+      html = `
+        <p>Bonjour ${prenom},</p>
+        <p>Votre lettre de contestation${ref} est signée et prête. Vous recevrez
+        le lien de dépôt assisté pour la transmettre sur le portail officiel.</p>
         ${ACCUEIL}`;
       break;
     default:

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
 import { AuditLogger } from "@/lib/services/audit";
 import { enrichirApresOcr } from "@/lib/auto-enrichissement";
-import { storageRead, storageWrite } from "@/lib/storage";
+import { storageRead, storageWrite, extensionDepuisMime } from "@/lib/storage";
 import {
   FAILLE_IDS,
   dateLimitePv,
@@ -113,7 +113,7 @@ export async function createDossier(
 
   // Parcours analyse d'abord : le dépôt est gratuit, le paiement n'intervient
   // qu'après le scoring si une faille est validée (le crédit sera débité à ce moment-là).
-  const ext = (file.name.split(".").pop() ?? "jpg").replace(/[^a-z0-9]/gi, "");
+  const ext = extensionDepuisMime(file.type);
   const safeName = `pv/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
   const pvUrl = await storageWrite(safeName, buffer);
@@ -123,8 +123,10 @@ export async function createDossier(
   // Signature du client capturée au dépôt : stockée une fois sur le profil,
   // réutilisée pour chaque lettre (plus besoin de la retracer par dossier).
   // Best-effort : en cas d'échec, le dépôt continue sans signature enregistrée.
+  // Borne anti-DoS : une signature PNG raisonnable fait < 100 Ko ; on refuse
+  // au-delà de ~500 Ko (base64) pour ne jamais décoder un data-URL géant.
   let signatureUrl: string | null = null;
-  if (signature && signature.startsWith("data:image/png;base64,")) {
+  if (signature && signature.startsWith("data:image/png;base64,") && signature.length < 700_000) {
     try {
       const png = Buffer.from(signature.split(",")[1], "base64");
       if (png.length > 0) {
@@ -928,7 +930,9 @@ export async function signerDossier(
   });
   let signatureDataUrl: string | null = null;
   let signatureUrl = userRow?.signatureUrl ?? null;
-  if (signature.startsWith("data:image/png;base64,")) {
+  // Borne anti-DoS : une signature PNG raisonnable fait < 100 Ko ; on refuse
+  // au-delà de ~500 Ko (base64) pour ne jamais décoder un data-URL géant.
+  if (signature.startsWith("data:image/png;base64,") && signature.length < 700_000) {
     signatureDataUrl = signature;
     const png = Buffer.from(signature.split(",")[1], "base64");
     if (png.length > 0) {

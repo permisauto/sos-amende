@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, requireJuriste } from "@/lib/dal";
-import { storageWrite } from "@/lib/storage";
+import { storageWrite, extensionDepuisMime } from "@/lib/storage";
 import { PREUVE_CLIENT_TYPES } from "@/lib/questions";
 
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -66,7 +66,7 @@ export async function ajouterPreuve(
     return { error: "Fichier trop volumineux (maximum 8 Mo)." };
   }
 
-  const ext = (file.name.split(".").pop() ?? "jpg").replace(/[^a-z0-9]/gi, "");
+  const ext = extensionDepuisMime(file.type);
   const safeName = `preuves/${dossierId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
   const url = await storageWrite(safeName, buffer);
