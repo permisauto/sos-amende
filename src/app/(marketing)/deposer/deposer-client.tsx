@@ -9,7 +9,6 @@ import type { GroupeQuestions } from "@/lib/questions";
 import { QUESTIONS_CIBLEES } from "@/lib/questions";
 import { bonusaQuestion } from "@/lib/moteur";
 import { QuestionsSupplementaires } from "@/components/questions-supplementaires";
-import { PRIX_AMENDE, PRIX_FPS_RAPO, PRIX_SUSPENSION, libelleMontantCentimes } from "@/lib/tarifs";
 
 const NATURE_TO_TYPE: Record<string, "AMENDE" | "SUSPENSION"> = {
   AMENDE: "AMENDE",
@@ -325,13 +324,12 @@ export function DeposerClient({
         {hasResult && (
           <>
             {reponse.resultats && reponse.resultats.length > 0 && (
-              <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
-                <p className="font-semibold text-zinc-800">Résumé de votre dossier</p>
-                <p className="mt-2 text-xs text-zinc-600">
-                  {reponse.resultats.length} motif{reponse.resultats.length > 1 ? "s" : ""} juridique{reponse.resultats.length > 1 ? "s" : ""} détecté{reponse.resultats.length > 1 ? "s" : ""} ({reponse.scoreGlobal}% de corroboration). Votre lettre sera relue par un juriste avant envoi.
+              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
+                <p className="text-sm font-bold uppercase tracking-wide text-emerald-900">
+                  Conclusion de l&apos;analyse
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Prix : {nature === "FPS" ? `${PRIX_FPS_RAPO} €` : nature === "CONTENTIEUX" ? "149 €" : type === "SUSPENSION" ? libelleMontantCentimes("SUSPENSION") : `${PRIX_AMENDE} €`} — paiement sécurisé par virement bancaire.
+                <p className="mt-2 text-xs font-medium text-zinc-700">
+                  {reponse.resultats.length} motif{reponse.resultats.length > 1 ? "s" : ""} juridique{reponse.resultats.length > 1 ? "s" : ""} détecté{reponse.resultats.length > 1 ? "s" : ""} ({reponse.scoreGlobal}% de corroboration). Votre lettre sera relue par un juriste avant envoi.
                 </p>
               </div>
             )}
