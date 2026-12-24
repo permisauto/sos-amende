@@ -1,89 +1,232 @@
 {
-  "version": 1,
   "skills": {
+    "browser-testing-with-devtools": {
+      "computedHash": "4e76269b455e079e76f29e11fdd80c61a7dd6ef0ab12e26432ea1b782c0a245e",
+      "skillPath": "skills/browser-testing-with-devtools/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "code-simplification": {
+      "computedHash": "48e59225ea45232623e47d35d4ac6028fb2f37a9fbbc0563313d67bab448f664",
+      "skillPath": "skills/code-simplification/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "competitor-profiling": {
+      "computedHash": "3d4b2b3e15d888f5d6910a477c6a365e7ac010f214ba51bcffe128bd60ee7d1d",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "connect-recommend": {
+      "computedHash": "7b41ace66a33e85c9dfef6f53aadfd000b558d9e82f2e0ac6d19db4065902221",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:e75fde272980e5b2c8ec7a8128cfe534fb13bb12afdeaeb0b1aa116f38287a4e"
+    },
+    "connect-required-verification-information": {
+      "computedHash": "befbbfa39b9d9e703f366f2eb5bb9918ccd930cbb37376a555e43fcc767e89e0",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:12a4200279071a0a2580a952f3967f9d97b05133b5de2aa9fbc05870fb221871"
+    },
+    "context-engineering": {
+      "computedHash": "0b9e3d177ec4e42d9b39c76ef8ee751f88cce40e3879c785a1a8c6eeabc6119d",
+      "skillPath": "skills/context-engineering/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-ui-engineering": {
+      "computedHash": "73a13aa14acf407518dccde3d021becac59e42e0a90a6a52a86dc53c3a279d12",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "git-workflow-and-versioning": {
+      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b",
+      "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "5e0c683385eafd83f106ac6c9d67dfbbfe5aa4b3fe65aad114eb1055a99c818f"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "idea-refine": {
+      "computedHash": "f93acea3b4a197e2fda976bc9b7aa1aafedfd819fe190c7b33e70eaf745820fb",
+      "skillPath": "skills/idea-refine/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "metronome": {
+      "computedHash": "df7120c011045d316246d1eeb97269b213083958ec0585dee8e579d91a70e894",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:34ad5c4b6bfe34233b5f0d643c0ab0edf231fd831c3898147f512e2fece468d3"
+    },
+    "planning-and-task-breakdown": {
+      "computedHash": "11b51e8874c451ef4d0d18f4a56f9210310f5364cc1b176a7df1ff36014cef41",
+      "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     },
     "ponytail": {
-      "source": "dietrichgebert/ponytail",
-      "sourceType": "github",
+      "computedHash": "3af42a29c072819c06c2827b1de7b1f0b8537cb6307e4ae2669010fd17c489bb",
       "skillPath": "skills/ponytail/SKILL.md",
-      "computedHash": "9e8d05cbbaf6dc38f0cffc924c09b3cbe76d94ba4ba0d09bde803da2f8c6b5a0"
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-audit": {
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-review": {
+      "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "source": "dietrichgebert/ponytail",
+      "sourceType": "github"
     },
     "prisma-cli": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "8fb9e1e59c49c52cd051e431173516f3a9ad14df9887485abf090b9c93f4d3b2",
       "skillPath": "prisma-cli/SKILL.md",
-      "computedHash": "b92e55aef78f6796d81433c44738a6733211a04c16e65cbad6d42c5f71092aab"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-client-api": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "a4810158b4b436a69e782e6fab95a0ed5e5e0b2786c2ed00322051d29c4c2b64",
       "skillPath": "prisma-client-api/SKILL.md",
-      "computedHash": "5dcc0793337151efa73a444e5adbc7e1c24180778e83b4fe94c9109c391bd333"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-compute": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "70bca1e8dd69b3f8ad925aed03194fcc9399369917a0462caded44bda148f28b",
       "skillPath": "prisma-compute/SKILL.md",
-      "computedHash": "fbbdcf3e01ed876113d18804d38d17359d9f7ba7a4bd353193673d5924f19818"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-database-setup": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "6f7c74dc352653b2524f53b2d9a199d5e46905774aae74e6c26c1f44b26052c5",
       "skillPath": "prisma-database-setup/SKILL.md",
-      "computedHash": "0911d9454bd48df3badd23a50fd90a280eabb15dcbd472c14e7b729075dadefb"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-driver-adapter-implementation": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "6786760df68cf983505e8ea085c2ffa5253a0aa70c7b9ed72031d5f106d7d44f",
       "skillPath": "prisma-driver-adapter-implementation/SKILL.md",
-      "computedHash": "07484627aea6cce4d0f94b4090ff9acc0caa7e104f9988b95abecf80132f4103"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-mongodb-upgrade": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "b3f156b33e119b13b77a6ef5b7aeded419ead3f55f47cb48c484a75dbfb7deb5",
       "skillPath": "prisma-mongodb-upgrade/SKILL.md",
-      "computedHash": "f9ba440e88ca4cec9801d04762296e29e99ca08cb8a8156e4f783ecf90279c8f"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-postgres": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "bd56be6bb0ca2f18e99fc99126de10a13cea148035cdc9961c65725052773d53",
       "skillPath": "prisma-postgres/SKILL.md",
-      "computedHash": "d669fbd0d8017d16c967f18b20e1c1345cd4a2a0076d762459bfef79f551f655"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-postgres-setup": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "0d47ae66f7928080006bded2d89f01bda12857f861af74376133208a38c69685",
       "skillPath": "prisma-postgres-setup/SKILL.md",
-      "computedHash": "c89d3aa91285d8e4964fcaa5238c99a3d3c20b617e032e731cf632330a85a5a6"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-upgrade-v7": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "2741875c6b391d14de21efca6445fe9abf91bbd07f12739176dfb46289539287",
       "skillPath": "prisma-upgrade-v7/SKILL.md",
-      "computedHash": "dcc6c71adca6b22f37c5bda5ac7fd63c3bb59495596a22e06a29c7c85371558f"
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "stripe-apps": {
+      "computedHash": "629afb9d5175395ad5972a9af7edd2a217f2b75a952b16c8bddaa756d4d306bb",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:2e4b26d82609c8f119d1b3eba37ba2d44051d624c0806afd6cac87c70bbc2d49"
+    },
+    "stripe-best-practices": {
+      "computedHash": "45e3a105cdd7a36e1a158dd5d68a55a55112cdd6c2e2fefe3877feb11bfda1db",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:aa201befa212e4f9d14f7be15e07d5a1472ec66989a409f07be2c6a37c19f37e"
+    },
+    "stripe-bfcm-dashboard": {
+      "computedHash": "7474500cd0584c486e44aa8e58d94ad366021e9f26f395fcdc579e8b07241ba0",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:5ab58710fe8aabe866254eabfa99cc61ed6150ff2b25a0d6d6fb3af6e200d409"
+    },
+    "stripe-directory": {
+      "computedHash": "c03c0ea5797e54266d5373ef30c6847d994e7a764643aadc23c1cdfd50c29e74",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:feb678ecf47b42e7c393a2a579328db61a96e2daa3210e48611444bb2ddfce05"
+    },
+    "stripe-docs": {
+      "computedHash": "e4d4628efd7efb5558971920fcbf94176691fa279990a9a8b0833c12bf54bc0d",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:354fb04e9c979223bfecabc994fff41c8da5b5ea155684f1b4ade3a6fed07bac"
+    },
+    "stripe-implementation-planner": {
+      "computedHash": "78a73742ae5e09540bfdeede9a86affc302008023f534e57ca8814ff445d6628",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:146631c649f81d4cf0cc942fb1c3b85dca2d4cc395ee013a542352d1d66f3ebe"
+    },
+    "stripe-pay": {
+      "computedHash": "89ed0d2b8bb18c48dc84911c9be6ab63ed1e65f579a605f7fbc78633d5bb7a77",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:eece1dc547660fabb46dc1a532ddf59a6dd66c83d58de10ac6e26537056fcb50"
+    },
+    "stripe-projects": {
+      "computedHash": "0f6c06ef52475cb91c36fecea1b0c7297e7c69b7c1fe79c11b6982dabaefdcf6",
+      "source": "docs.stripe.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://docs.stripe.com",
+      "wellKnownDigest": "sha256:2e5ad4612bcabfd3da97f68dd882ba6818a964f837e57114427c020c74ec8347"
     },
     "supabase": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "338d074a99b84c8e0882b623d413c16250279c75d185c5c00770d7c8670c9f4e",
       "skillPath": "skills/supabase/SKILL.md",
-      "computedHash": "a6260582f48df8ba53380bb9b9e870ed2ae5fe147799e90ed783b8aa25167d50"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "128fac78002d916c8ca908245d398e634f540d8bcf20915b2b2359aeb18eba59"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "using-agent-skills": {
+      "computedHash": "64ee1ea9d458df9cd5cdbf40dd0961a0322d9be6b85e45f9de8abae65b4fe7b1",
+      "skillPath": "skills/using-agent-skills/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "6b526d013e28073246a36f99b529bc43745d30832ecfa8217b359c34f260ca6b"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

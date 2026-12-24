@@ -45,12 +45,17 @@ export default async function BibliothequeFaillesPage(
       console.error("bibliothèque: synchroniserCatalogue fail (DB down)", e);
     }
   }
-  const { f, q } = await props.searchParams;
+  const { f, q, page: pageBrute } = await props.searchParams;
   const raw = typeof f === "string" ? f.toUpperCase() : "ALL";
   const filter = ["ACTIVE", "INACTIVE", "PROPOSEE", "ALL"].includes(raw)
     ? raw
     : "ALL";
   const recherche = (typeof q === "string" ? q : "").trim().slice(0, 100);
+  const page = Math.max(
+    1,
+    Number.parseInt(typeof pageBrute === "string" ? pageBrute : "", 10) || 1,
+  );
+  const PAR_PAGE = 50;
 
   // `deLaVeille` signale l'origine : faille née d'une publication de la veille
   // (auto-proposition PROPOSEE), tracée via la relation `sources`.
@@ -154,6 +159,14 @@ export default async function BibliothequeFaillesPage(
     failles = rechercherFailles(failles, recherche);
   }
 
+  // Pagination : on découpe APRÈS le filtre statut + la recherche, pour que le
+  // compteur de résultats reste juste et que les liens Précédent/Suivant
+  // préservent `f` et `q`.
+  const nbResultats = failles.length;
+  const nbPages = Math.max(1, Math.ceil(nbResultats / PAR_PAGE));
+  const debut = (page - 1) * PAR_PAGE;
+  const faillesPage = failles.slice(debut, debut + PAR_PAGE);
+
   const nbActives = stats.find((x) => x.statut === "ACTIVE")?._count ?? 0;
   const nbProposees = stats.find((x) => x.statut === "PROPOSEE")?._count ?? 0;
   // Dernière synchronisation du catalogue (badge vert/rouge).
@@ -178,7 +191,7 @@ export default async function BibliothequeFaillesPage(
         ? { label: `Synchronisé il y a ${heuresDepuisSync}h`, cls: "bg-amber-100 text-amber-700" }
         : { label: `Synchronisé il y a ${heuresDepuisSync ?? "?"}h`, cls: "bg-emerald-100 text-emerald-700" };
 
-  const dto: FailleDto[] = failles.map((f) => ({
+  const dto: FailleDto[] = faillesPage.map((f) => ({
     id: f.id,
     typeInfraction: f.typeInfraction,
     titreFaille: f.titreFaille,
@@ -393,17 +406,23 @@ export default async function BibliothequeFaillesPage(
               failles={dto}
               filter={filter}
               q={recherche}
+              nb={nbResultats}
               nbTotal={nbTotalRecherche}
+              page={page}
+              nbPages={nbPages}
               stats={stats}
             />
           </div>
         </div>
       ) : (
         <FaillesList
-          failles={failles}
+          failles={faillesPage}
           filter={filter}
           q={recherche}
+          nb={nbResultats}
           nbTotal={nbTotalRecherche}
+          page={page}
+          nbPages={nbPages}
           stats={stats}
         />
       )}

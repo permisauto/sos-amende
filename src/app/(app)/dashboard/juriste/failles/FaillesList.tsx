@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { JurisprudenceRef } from "@/lib/catalogue-sources";
 import { libelleRegle } from "@/lib/failles";
 import { badgeEtatFaille } from "@/lib/etat-faille";
-import { buildFaillesHref, RechercheFailles } from "./recherche-failles";
+import { buildFaillesHref, RechercheFailles, PaginationFailles } from "./recherche-failles";
 
 const statusMeta: Record<string, { label: string; cls: string }> = {
   ACTIVE: { label: "Active", cls: "bg-emerald-100 text-emerald-800" },
@@ -38,7 +38,10 @@ interface FaillesListProps {
   failles: FailleDto[];
   filter: string;
   q?: string;
+  nb?: number;
   nbTotal?: number;
+  page?: number;
+  nbPages?: number;
   stats?: Array<{ statut: string; _count: number }>;
 }
 
@@ -46,7 +49,10 @@ export function FaillesList({
   failles,
   filter,
   q = "",
+  nb,
   nbTotal,
+  page = 1,
+  nbPages = 1,
   stats = [],
 }: FaillesListProps) {
   const [disclosed, setDisclosed] = useState<ReadonlySet<string>>(new Set());
@@ -78,12 +84,35 @@ export function FaillesList({
         l&apos;auto-alimentation ; l&apos;admin valide leur activation.
       </p>
 
+      {/* KPIs cliquables (même rôle que côté admin) */}
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {[
+          { statut: "ACTIVE", label: "Actives", cls: "border-emerald-200 bg-emerald-50", num: "text-emerald-900" },
+          { statut: "PROPOSEE", label: "Propositions", cls: "border-amber-200 bg-amber-50", num: "text-amber-900" },
+          { statut: "INACTIVE", label: "Inactives", cls: "border-zinc-200 bg-white", num: "text-zinc-900" },
+        ].map((kpi) => {
+          const n = stats.find((x) => x.statut === kpi.statut)?._count ?? 0;
+          return (
+            <Link
+              key={kpi.statut}
+              href={buildFaillesHref(kpi.statut, q)}
+              className={`rounded-2xl border p-4 transition hover:shadow-sm ${kpi.cls} ${
+                filter === kpi.statut ? "ring-2 ring-emerald-500" : ""
+              }`}
+            >
+              <p className={`text-3xl font-bold ${kpi.num}`}>{n}</p>
+              <p className="mt-1 text-sm font-medium text-zinc-700">{kpi.label}</p>
+            </Link>
+          );
+        })}
+      </div>
+
       <div className="mt-6">
         <RechercheFailles
           q={q}
           filter={filter}
-          nb={failles.length}
-          nbTotal={nbTotal ?? failles.length}
+          nb={nb ?? failles.length}
+          nbTotal={nbTotal ?? (nb ?? failles.length)}
         />
       </div>
 
@@ -150,17 +179,6 @@ export function FaillesList({
                   <div>
                     <h2 className="font-semibold">{faille.titreFaille}</h2>
                     <p className="mt-0.5 text-sm text-zinc-600">{faille.articleLoi}</p>
-                    {faille.templateLettre?.trim() && (
-                      <p className="mt-2 truncate text-xs italic text-zinc-400">
-                        {faille.templateLettre.trim().split("\n")[0].slice(0, 120)}{faille.templateLettre.trim().split("\n")[0].length > 120 ? "…" : ""}
-                      </p>
-                    )}
-                    {faille.regle && (
-                      <p className="mt-2 rounded-xl bg-zinc-50 px-3 py-2 text-sm leading-relaxed text-zinc-700">
-                        <span className="font-semibold text-zinc-800">Règle dégagée : </span>
-                        {faille.regle}
-                      </p>
-                    )}
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                       <span className={`rounded-full px-2.5 py-0.5 font-medium ${etat.cls}`} title={etat.detail}>
                         {etat.label}
@@ -173,15 +191,7 @@ export function FaillesList({
                           Proposition (veille)
                         </span>
                       )}
-                      {!faille.reglesDetection?.length && (
-                        <span
-                          className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800"
-                          data-testid="chip-sans-detection"
-                          title="Aucune règle de détection : cette faille ne sera jamais proposée automatiquement par le moteur — seule l'analyse IA peut la faire remonter."
-                        >
-                          Détection auto : à définir
-                        </span>
-                      )}
+                      <span>{faille.typeInfraction}</span>
                       {faille.historique &&
                         faille.historique.gagnes + faille.historique.perdus > 0 && (
                           <span
@@ -193,13 +203,15 @@ export function FaillesList({
                             {faille.historique.perdus} rejeté{faille.historique.perdus > 1 ? "s" : ""}
                           </span>
                         )}
-                      <span>{faille.typeInfraction}</span>
-                      {faille.source && <span>Source : {faille.source}</span>}
-                      <span>
-                        {faille.reglesDetection?.length
-                          ? `${faille.reglesDetection.length} règle(s) de détection`
-                          : "Détection : prédicats par défaut"}
-                      </span>
+                      {!faille.reglesDetection?.length && (
+                        <span
+                          className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800"
+                          data-testid="chip-sans-detection"
+                          title="Aucune règle de détection : cette faille ne sera jamais proposée automatiquement par le moteur — seule l'analyse IA peut la faire remonter."
+                        >
+                          Détection auto : à définir
+                        </span>
+                      )}
                       {jurisprudence.length > 0 && (
                         <span>
                           {jurisprudence.length} jurisprudence
@@ -210,41 +222,6 @@ export function FaillesList({
                         </span>
                       )}
                     </div>
-                    {jurisprudence.length > 0 && (
-                      <ul className="mt-3 flex flex-col gap-1.5">
-                        {jurisprudence.map((j, i) => (
-                          <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                j.verifiee
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-red-100 text-red-700"
-                              }`}
-                            >
-                              {j.verifiee ? "Vérifiée" : "À vérifier"}
-                            </span>
-                            <span className="text-zinc-700">{j.reference}</span>
-                            {j.url && (
-                              <a
-                                href={j.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="font-medium text-emerald-700 hover:underline"
-                              >
-                                Source
-                              </a>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {faille.statut === "PROPOSEE" && jurisprudence.filter((j) => !j.verifiee).length > 0 && (
-                      <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                        Attention : {jurisprudence.filter((j) => !j.verifiee).length} référence(s) de jurisprudence{" "}
-                        {jurisprudence.filter((j) => !j.verifiee).length > 1 ? "restent" : "reste"} à confirmer sur une
-                        source primaire (Judilibre / Legifrance) avant activation.
-                      </p>
-                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -367,6 +344,13 @@ export function FaillesList({
           })
         )}
       </div>
+
+      <PaginationFailles
+        page={page}
+        pages={nbPages}
+        filter={filter}
+        q={q}
+      />
     </div>
   );
 }

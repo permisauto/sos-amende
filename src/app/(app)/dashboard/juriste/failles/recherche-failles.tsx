@@ -60,11 +60,60 @@ export function RechercheFailles({
   );
 }
 
-/** Construit l'URL de la bibliothèque en conservant `f` et/ou `q`. */
-export function buildFaillesHref(filter: string, q: string): string {
+/** Construit l'URL de la bibliothèque en conservant `f`, `q` et/ou `page`. */
+export function buildFaillesHref(filter: string, q: string, page?: number): string {
   const params = new URLSearchParams();
   if (filter && filter !== "ALL") params.set("f", filter);
   if (q) params.set("q", q);
+  if (page && page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/dashboard/juriste/failles${qs ? `?${qs}` : ""}`;
+}
+
+/**
+ * Pagination de la bibliothèque (Précédent / Suivant). Rendu uniquement quand
+ * il y a plus d'une page ; préserve `f` et `q` dans les liens.
+ */
+export function PaginationFailles({
+  page,
+  pages,
+  filter,
+  q,
+}: {
+  page: number;
+  pages: number;
+  filter: string;
+  q: string;
+}) {
+  if (pages <= 1) return null;
+  return (
+    <nav
+      data-testid="pagination-failles"
+      className="mt-6 flex items-center justify-between gap-3 text-sm"
+    >
+      {page > 1 ? (
+        <Link
+          href={buildFaillesHref(filter, q, page - 1)}
+          className="rounded-full border border-zinc-300 px-4 py-2 font-medium text-zinc-700 transition hover:bg-zinc-50"
+        >
+          ← Précédent
+        </Link>
+      ) : (
+        <span />
+      )}
+      <span className="text-zinc-500">
+        Page {page} / {pages}
+      </span>
+      {page < pages ? (
+        <Link
+          href={buildFaillesHref(filter, q, page + 1)}
+          className="rounded-full border border-zinc-300 px-4 py-2 font-medium text-zinc-700 transition hover:bg-zinc-50"
+        >
+          Suivant →
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
+  );
 }

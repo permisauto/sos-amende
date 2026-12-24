@@ -17,6 +17,7 @@ import { badgeEtatFaille, failleComplete } from "@/lib/etat-faille";
 import {
   buildFaillesHref,
   RechercheFailles,
+  PaginationFailles,
 } from "../../juriste/failles/recherche-failles";
 
 export type FailleDto = {
@@ -94,13 +95,19 @@ export function FaillesAdmin({
   failles,
   filter,
   q = "",
+  nb,
   nbTotal,
+  page = 1,
+  nbPages = 1,
   stats = [],
 }: {
   failles: FailleDto[];
   filter: string;
   q?: string;
+  nb?: number;
   nbTotal?: number;
+  page?: number;
+  nbPages?: number;
   stats?: Array<{ statut: string; _count: number }>;
 }) {
   const [localValidated, setLocalValidated] = useState<
@@ -211,8 +218,8 @@ export function FaillesAdmin({
         <RechercheFailles
           q={q}
           filter={filter}
-          nb={failles.length}
-          nbTotal={nbTotal ?? failles.length}
+          nb={nb ?? failles.length}
+          nbTotal={nbTotal ?? (nb ?? failles.length)}
         />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">
@@ -266,6 +273,13 @@ export function FaillesAdmin({
           )}
         </div>
       </section>
+
+      <PaginationFailles
+        page={page}
+        pages={nbPages}
+        filter={filter}
+        q={q}
+      />
     </div>
   );
 }

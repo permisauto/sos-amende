@@ -197,27 +197,34 @@ export default async function VeillePage({
         n'êtes pas juriste, veuillez contacter l'administrateur du système.
       </div>
 
-      <nav className="mt-4 flex flex-wrap gap-2 text-xs">
+      <nav className="mt-6 grid gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Filtres de la veille">
         {[
           ["NOUVEAU", "À lire", compteurs.NOUVEAU],
           ["A_VALIDER", "À valider", compteurs.A_VALIDER],
           ["PROMU", "Promues", compteurs.PROMU],
           ["ECARTE", "Écartées", compteurs.ECARTE],
           ["TOUTES", "Toutes", null],
-        ].map(([v, label, n]) => (
-          <Link
-            key={String(v)}
-            href={`/dashboard/juriste/veille?s=${String(v)}`}
-            className={`rounded-full px-3.5 py-1.5 font-semibold transition ${
-              filtre === v
-                ? "bg-zinc-900 text-white"
-                : "border border-zinc-300 text-zinc-700 hover:bg-zinc-50"
-            }`}
-          >
-            {String(label)}
-            {typeof n === "number" ? ` (${n})` : ""}
-          </Link>
-        ))}
+        ].map(([v, label, n]) => {
+          const actif = filtre === v;
+          return (
+            <Link
+              key={String(v)}
+              href={`/dashboard/juriste/veille?s=${String(v)}`}
+              className={`rounded-2xl border p-3 transition ${
+                actif
+                  ? "border-zinc-900 bg-zinc-900 text-white"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+              }`}
+            >
+              <p className="text-2xl font-bold">
+                {typeof n === "number" ? n : compteurs.NOUVEAU + compteurs.PROMU + compteurs.ECARTE}
+              </p>
+              <p className={`mt-0.5 text-sm font-medium ${actif ? "text-zinc-300" : "text-zinc-500"}`}>
+                {String(label)}
+              </p>
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="mt-5">
