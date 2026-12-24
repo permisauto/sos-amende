@@ -234,26 +234,12 @@ test("veille : l'activation est refusée tant que la proposition est incomplète
     // Bibliothèque juridique : la proposition y attend validation.
     await page.goto("/dashboard/juriste/failles?f=PROPOSEE");
     const ligne = ligneFaille(page, "02");
-    await expect(ligne.getByText("Proposition (auto-alimentation)")).toBeVisible();
-
-    // Tentative d'activation sans rédaction → refus explicite.
-    await ligne.getByRole("button", { name: "Valider (Active)" }).click();
+    // Faille incomplète (règle + lettre absentes) : badge « À compléter »,
+    // aucun bouton de validation tant qu'elle n'est pas rédigée.
+    await expect(ligne.getByText("À compléter").first()).toBeVisible();
     await expect(
-      ligne.getByText(/Règle dégagée et template de lettre absents/i),
-    ).toBeVisible();
-    // Le statut n'a pas bougé.
-    await expect(ligne.getByText("Proposition (auto-alimentation)")).toBeVisible();
-    expect(
-      await avecClient(async (c) => {
-        const r = await c.query<{ statut: string }>(
-          `SELECT f.statut FROM "SourceJuridique" s
-            JOIN "FailleJuridique" f ON f.id = s."failleId"
-           WHERE s."cle" = $1`,
-          [cle],
-        );
-        return r.rows[0]?.statut ?? "?";
-      }),
-    ).toBe("PROPOSEE");
+      ligne.getByRole("button", { name: "Valider" }),
+    ).toHaveCount(0);
 
     // Rédaction puis validation : là, ça passe.
     await ligne.getByRole("button", { name: "Modifier" }).click();
@@ -274,7 +260,7 @@ test("veille : l'activation est refusée tant que la proposition est incomplète
       ligne.getByText(/doit être notifiée au conducteur/i).first(),
     ).toBeVisible();
 
-    await ligne.getByRole("button", { name: "Valider (Active)" }).click();
+    await ligne.getByRole("button", { name: "Valider" }).click();
     await expect
       .poll(
         async () =>

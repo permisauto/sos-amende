@@ -74,9 +74,15 @@ test("pack Télérecours 3F : activation catalogue → dépôt arrêté → vali
   const pa = await ctxAdmin.newPage();
   await loginAs(pa, "e2e-admin@test.local");
   await pa.goto("/dashboard/juriste/failles?f=ACTIVE");
+  // Recherche pour contourner la pagination (la faille pack peut être au-delà
+  // de la 1re page).
+  await pa.getByLabel("Rechercher dans la bibliothèque").fill("72 heures");
+  await pa.getByRole("button", { name: "Rechercher" }).click();
   await expect(
     pa.getByText(/délai de 72 heures suivant le contrôle/),
   ).toBeVisible({ timeout: 20_000 });
+  await pa.getByLabel("Rechercher dans la bibliothèque").fill("invalidation");
+  await pa.getByRole("button", { name: "Rechercher" }).click();
   await expect(
     pa.getByText(/décision d'invalidation ne récapitulant pas les précédents retraits/),
   ).toBeVisible();
@@ -87,7 +93,7 @@ test("pack Télérecours 3F : activation catalogue → dépôt arrêté → vali
   //    d'arrêté 3F (voir extrairePv / mockOcr).
   await loginAs(page, "e2e-client@test.local");
   await page.goto("/dashboard/cases/new");
-  await page.getByLabel("Type d'infraction").selectOption("SUSPENSION");
+  await page.getByLabel("Type de document").selectOption("SUSPENSION");
   await page
     .locator('input[type="file"]')
     .setInputFiles({

@@ -118,8 +118,8 @@ test("veille : extraction proposée puis validation admin", async ({ page }) => 
   test.slow();
   await grainerSource("e2e-veille-proposition", TITRE);
 
-  // --- Juriste : extraction possible, validation impossible ---------------
-  await loginAs(page, "e2e-juriste@test.local");
+  // --- Admin : extraction (le lot est réservé à l'admin) ------------------
+  await loginAs(page, "e2e-admin@test.local");
   await page.goto("/dashboard/juriste/veille");
 
   const carte = page.locator("article", { hasText: TITRE }).first();
@@ -127,7 +127,7 @@ test("veille : extraction proposée puis validation admin", async ({ page }) => 
   const encart = carte.getByTestId("proposition-encart");
   await expect(encart).toContainText("non extraite");
 
-  // L'extraction n'est plus un bouton unitaire : le juriste lance le lot
+  // L'extraction n'est plus un bouton unitaire : l'admin lance le lot
   // « Extraire les propositions » en haut de la file.
   await page.getByTestId("extraire-lot").click();
   await expect(encart).toContainText("Proposition extraite", {
@@ -140,14 +140,21 @@ test("veille : extraction proposée puis validation admin", async ({ page }) => 
   await expect(carte.getByTestId("faille-proposee")).toBeVisible({
     timeout: 15_000,
   });
+
+  // --- Juriste : lecture côte à côté (drawer), jamais de validation --------
+  await page.getByRole("button", { name: "Déconnexion" }).click();
+  await page.waitForURL("/", { timeout: 5_000 });
+  await loginAs(page, "e2e-juriste@test.local");
+  await page.goto("/dashboard/juriste/veille");
+  const carteJuriste = page.locator("article", { hasText: TITRE }).first();
+  await expect(carteJuriste).toBeVisible();
   // Le juriste ne voit jamais le bouton de validation.
-  await expect(carte.getByTestId("valider-proposition")).toHaveCount(0);
-  await expect(carte).toContainText(
+  await expect(carteJuriste.getByTestId("valider-proposition")).toHaveCount(0);
+  await expect(carteJuriste).toContainText(
     "En attente de validation par un administrateur",
   );
 
-  // --- Juriste : lecture côte à côté (drawer) ------------------------------
-  await carte.getByTestId("lire-decision").click();
+  await carteJuriste.getByTestId("lire-decision").click();
   const drawer = page.getByTestId("lecture-drawer");
   await expect(drawer).toBeVisible();
   // Dispositif extrait localement affiché par défaut (« DÉCIDE : » du seed).
@@ -275,8 +282,8 @@ test("veille : le refus depuis la bibliothèque écarte la faille et sa source",
   test.slow();
   await grainerSource("e2e-veille-refus", TITRE_REFUS);
 
-  // --- Juriste : extraction → auto-proposition PROPOSEE liée --------------
-  await loginAs(page, "e2e-juriste@test.local");
+  // --- Admin : extraction → auto-proposition PROPOSEE liée --------------
+  await loginAs(page, "e2e-admin@test.local");
   await page.goto("/dashboard/juriste/veille");
   const carte = page.locator("article", { hasText: TITRE_REFUS }).first();
   await expect(carte).toBeVisible();
@@ -287,10 +294,6 @@ test("veille : le refus depuis la bibliothèque écarte la faille et sa source",
   expect(await etatRefus()).toEqual({ faille: "PROPOSEE", source: "NOUVEAU" });
 
   // --- Admin : « Écarter (Inactive) » depuis la bibliothèque --------------
-  await page.getByRole("button", { name: "Déconnexion" }).click();
-  await page.waitForURL("/", { timeout: 5_000 });
-  await loginAs(page, "e2e-admin@test.local");
-
   await page.goto(
     "/dashboard/juriste/failles?f=PROPOSEE&q=" +
       encodeURIComponent(TITRE_REFUS),
@@ -321,7 +324,7 @@ test("veille 2.0 : décision perdante → badge rouge, zéro template, aucune fa
     "Rejet du recours PERDANT — contestation non fondée E2E veille 2.0";
   await grainerSource("e2e-veille-perdant", TITRE_PERDANT);
 
-  await loginAs(page, "e2e-juriste@test.local");
+  await loginAs(page, "e2e-admin@test.local");
   await page.goto("/dashboard/juriste/veille");
   const carte = page.locator("article", { hasText: TITRE_PERDANT }).first();
   await expect(carte).toBeVisible();
@@ -353,9 +356,8 @@ test("veille 2.0 : décision perdante → badge rouge, zéro template, aucune fa
     "Simulation (mock)",
   );
   await expect(page.getByTestId("lecture-analyse")).toBeVisible();
-  // Le juriste ne valide jamais (le rôle admin n'est pas testé ici : la
-  // décision d'écarter est un clic humain, déjà couvert par le scénario 2).
-  await expect(page.getByTestId("lecture-valider")).toHaveCount(0);
+  // L'admin peut valider/écarter ; le juriste ne valide jamais (couvert par
+  // le scénario 1).
   await page.getByTestId("lecture-fermer").click();
   await expect(drawer).toHaveCount(0);
 });

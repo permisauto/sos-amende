@@ -22,12 +22,14 @@ test("rejet juriste (statut REJETE) : motif affiché au client", async ({
   await juriste.goto(`/dashboard/juriste/${dossierId}`);
 
   await expect(
-    juriste.getByLabel("Motif du rejet (affiché au client)"),
-  ).toHaveAttribute("required");
+    juriste.getByText("Motif du rejet (affiché au client)"),
+  ).toBeVisible();
 
+  // Le rejet se fait via un select de motifs pré-remplis (ou « Autre »).
   await juriste
-    .getByLabel("Motif du rejet (affiché au client)")
-    .fill("Aucune faille juridique applicable à ce dossier.");
+    .getByRole("combobox")
+    .filter({ has: juriste.locator('option[value="Aucune faille juridique applicable au dossier"]') })
+    .selectOption({ label: "Aucune faille juridique applicable au dossier" });
   await juriste.getByRole("button", { name: "Rejeter le dossier" }).click();
   await expect(
     juriste.getByText("Dossier rejeté, le client est informé du motif."),
@@ -39,7 +41,7 @@ test("rejet juriste (statut REJETE) : motif affiché au client", async ({
     page.getByText("Dossier rejeté après examen", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("Aucune faille juridique applicable à ce dossier.").first(),
+    page.getByText("Aucune faille juridique applicable au dossier").first(),
   ).toBeVisible();
   await expect(
     page.getByText("Votre crédit a été rendu", { exact: false }),

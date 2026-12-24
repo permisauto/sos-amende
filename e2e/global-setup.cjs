@@ -61,6 +61,19 @@ module.exports = async function globalSetup() {
       ["e2e-admin@test.local", "Admin E2E", "ADMIN", 0, e2ePwd],
     );
 
+    // Client principal E2E : recharge ses crédits à 50 avant chaque suite
+    // (chaque run d'analyse en consomme un). Sans ce rechargement, le client
+    // retombe à 0 crédit après quelques runs et les specs d'analyse échouent
+    // (le dossier passe en EN_ATTENTE_PAIEMENT au lieu d'EN_ATTENTE_VALIDATION).
+    await client.query(
+      `INSERT INTO "User" (id, email, name, role, credits, "emailVerified", "passwordHash", "updatedAt")
+       VALUES (gen_random_uuid(), $1, $2, $3, $4, now(), $5, now())
+       ON CONFLICT (email) DO UPDATE SET
+         "passwordHash" = EXCLUDED."passwordHash",
+         credits = EXCLUDED.credits`,
+      ["e2e-client@test.local", "Client E2E", "CLIENT", 50, e2ePwd],
+    );
+
     // Compte dédié au suivi de décision (e2e/suivi-decision.spec.ts) : créé
     // (sur les bases fraîches) puis rechargé — isolé pour que sa signature de
     // profil (Cas A) n'interfère pas avec les autres specs.

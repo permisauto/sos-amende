@@ -52,7 +52,10 @@ test.describe("Garde-fous audit (lot 5)", () => {
     await expect(page.getByText("Lancer l'auto-alimentation")).toHaveCount(0);
     await expect(page.getByText("Propositions à valider")).toHaveCount(0);
 
-    // Les failles seedées restent visibles en consultation.
+    // Les failles seedées restent visibles en consultation (recherche pour
+    // contourner la pagination : la faille peut être au-delà de la 1re page).
+    await page.getByLabel("Rechercher dans la bibliothèque").fill("prescription");
+    await page.getByRole("button", { name: "Rechercher" }).click();
     await expect(
       page.getByRole("heading", { name: /Prescription/ }).first(),
     ).toBeVisible();

@@ -26,7 +26,7 @@ async function validerPaiementContentieux(
   await expect(
     ligne.getByText("Offre Contentieux (tribunal de police)"),
   ).toBeVisible();
-  await expect(ligne.getByText(email)).toBeVisible();
+  await expect(ligne.getByText(email).first()).toBeVisible();
 
   await ligne.getByRole("button", { name: "Valider le paiement" }).click();
   await expect(page.getByText("Action effectuée.")).toBeVisible();
@@ -133,8 +133,8 @@ test("contentieux : 149 € payés avant validation et envoi", async ({
     await client.query(`UPDATE "User" SET "telephone" = $1 WHERE email = $2`, [whatsapp, email]);
     if (userId) {
       await client.query(
-        `INSERT INTO "Payment" (id, "userId", "dossierId", amount, currency, status, kind, "optionLrar", "preuveUrl", "preuveNom", "preuveUploadedAt", "createdAt", "updatedAt")
-         VALUES (gen_random_uuid(), $1, $2, 149.00, 'EUR', 'PENDING_VIREMENT', 'CONTENTIEUX', false, '/uploads/fake-proof.pdf', 'fake-proof.pdf', now(), now(), now())`,
+        `INSERT INTO "Payment" (id, "userId", "dossierId", amount, currency, status, kind, offre, "optionLrar", "preuveUrl", "preuveNom", "preuveUploadedAt", "createdAt", "updatedAt")
+         VALUES (gen_random_uuid(), $1, $2, 149.00, 'EUR', 'PENDING_VIREMENT', 'CONTENTIEUX', 'CONTENTIEUX', false, '/uploads/fake-proof.pdf', 'fake-proof.pdf', now(), now(), now())`,
         [userId, dossierId],
       );
     }

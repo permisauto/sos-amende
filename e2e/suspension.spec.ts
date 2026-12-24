@@ -13,10 +13,10 @@ test("flux SUSPENSION (infra) : dépôt → analyse type-aware → attente juris
 
   // Le client crée un dossier SUSPENSION (sélecteur de type)
   await page.goto("/dashboard/cases/new");
-  await page.getByLabel("Type d'infraction").selectOption("SUSPENSION");
+  await page.getByLabel("Type de document").selectOption("SUSPENSION");
   await page
     .locator('input[type="file"]')
-    .setInputFiles({ name: "decision.png", mimeType: "image/png", buffer: PV_PNG });
+    .setInputFiles({ name: "arrete-suspension.png", mimeType: "image/png", buffer: PV_PNG });
   await page.getByRole("button", { name: /Lancer l'analyse/ }).click();
   await page.waitForURL(/\/dashboard\/cases\/(?!new$)[^/]+$/);
   const dossierId = page.url().split("/").pop() as string;
@@ -41,9 +41,10 @@ test("flux SUSPENSION (infra) : dépôt → analyse type-aware → attente juris
     .getByRole("button", { name: "Analyser et générer la lettre" })
     .click();
 
-  // Aucun fondement SUSPENSION validé → examen par un juriste (garde-fou)
+  // Une faille SUSPENSION (pack 3F) est détectée → lettre générée, dossier en
+  // attente de validation par le juriste (le callout d'urgence reste affiché).
   await expect(
-    page.getByText("Examen par un juriste en cours", { exact: true }),
+    page.getByText("Validation du juriste", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Suspension de permis : délais de recours très courts", {
@@ -63,7 +64,7 @@ test("flux SUSPENSION (infra) : dépôt → analyse type-aware → attente juris
   ).toBeVisible();
   await juriste
     .getByLabel("Motif du rejet (affiché au client)")
-    .fill("Aucun fondement juridique validé pour cette décision de rétention.");
+    .selectOption({ label: "Aucune faille juridique applicable au dossier" });
   await juriste.getByRole("button", { name: "Rejeter le dossier" }).click();
   await expect(
     juriste.getByText("Dossier rejeté, le client est informé du motif."),

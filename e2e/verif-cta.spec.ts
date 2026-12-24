@@ -25,8 +25,6 @@ test.describe("Marketing — CTA", () => {
     await page.goto("/");
     for (const [label, href] of [
       ["Fonctionnement", "/#fonctionnement"],
-      ["Amendes", "/#amendes"],
-      ["Permis", "/#permis"],
       ["Tarifs", "/pricing"],
       ["Connexion", "/login"],
       ["Commencer", "/deposer?type=AMENDE"],
@@ -42,8 +40,8 @@ test.describe("Marketing — CTA", () => {
   test("pricing : les offres et leurs CTA", async ({ page }) => {
     await page.goto("/pricing");
     for (const [label, href] of [
-      ["Contester mon amende — analyse gratuite", "/deposer?type=AMENDE"],
-      ["Défendre mon permis — analyse gratuite", "/deposer?type=SUSPENSION"],
+      ["Contester mon amende", "/deposer?type=AMENDE"],
+      ["Préparer mon recours", "/deposer?type=SUSPENSION"],
     ] as const) {
       const link = page.getByRole("link", { name: label }).first();
       await expect(link).toBeVisible();
@@ -115,7 +113,7 @@ test.describe("Client — dossiers", () => {
   }) => {
     await loginAs(page, "e2e-client@test.local");
     await page.goto("/dashboard/cases/new");
-    const select = page.getByLabel("Type d'infraction");
+    const select = page.getByLabel("Type de document");
     await expect(select).toBeVisible();
     await select.selectOption({ label: "Suspension de permis" });
     // Le bouton submit est désactivé sans fichier
@@ -151,7 +149,7 @@ test.describe("Client — dossiers", () => {
       page.getByRole("button", { name: "Traitement en cours…" }),
     ).toBeDisabled();
     // Le formulaire reste monté (état conservé) mais désactivé.
-    await expect(page.getByLabel("Type d'infraction")).toBeDisabled();
+    await expect(page.getByLabel("Type de document")).toBeDisabled();
 
     // Puis la navigation vers le dossier créé : l'état transitoire disparaît.
     await expect(panneau).toBeHidden({ timeout: 20_000 });
@@ -281,12 +279,12 @@ test.describe("Juriste — file & actions", () => {
 });
 
 test.describe("Admin — base & radars", () => {
-  test("admin : navigation (Bibliothèque juridique, Radars) et synchronisation", async ({
+  test("admin : navigation (Bibliothèque juridique, Pilotage) et synchronisation", async ({
     page,
   }) => {
     await loginAs(page, "e2e-admin@test.local");
     await expect(page.getByRole("link", { name: "Bibliothèque juridique" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Radars" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Pilotage" })).toBeVisible();
 
     // Bibliothèque juridique : bouton synchroniser + lancement manuel
     await page.getByRole("link", { name: "Bibliothèque juridique" }).click();
@@ -302,8 +300,9 @@ test.describe("Admin — base & radars", () => {
       page.getByText(/Aucune faille activée \(validation humaine inchangée\)/),
     ).toBeVisible();
 
-    // Radars : formulaire + bouton enregistrer
-    await page.getByRole("link", { name: "Radars" }).click();
+    // Radars : la page existe toujours (accessible par URL directe, plus de
+    // lien « Radars » dans la nav — remplacé par « Pilotage »).
+    await page.goto("/dashboard/admin/radars");
     await expect(page).toHaveURL(/\/dashboard\/admin\/radars/);
     await expect(page.getByLabel("Référence radar")).toBeVisible();
     await expect(

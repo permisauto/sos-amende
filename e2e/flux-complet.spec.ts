@@ -153,7 +153,7 @@ test("flux complet : dépôt → analyse → validation juriste → signature �
     page.getByRole("heading", { name: "Votre lettre de contestation" }),
   ).toBeVisible();
   await expect(
-    page.getByText("vérifiée et validée par un juriste", { exact: false }),
+    page.getByText("relue, corrigée et validée par nos juristes", { exact: false }),
   ).toBeVisible();
 
   // Le juriste enregistre la décision OMP → dossier Résolu

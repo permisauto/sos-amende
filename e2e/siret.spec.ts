@@ -12,7 +12,7 @@ test("SIRET (lot 4) : questionnaire urgence pro → vérification API mock → b
   //    s'affiche pour toute suspension ; le SIRET reste filtré 3F/48SI).
   await loginAs(page, "e2e-client@test.local");
   await page.goto("/dashboard/cases/new");
-  await page.getByLabel("Type d'infraction").selectOption("SUSPENSION");
+  await page.getByLabel("Type de document").selectOption("SUSPENSION");
   await page
     .locator('input[type="file"]')
     .setInputFiles({

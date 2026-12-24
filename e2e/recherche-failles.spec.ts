@@ -21,7 +21,7 @@ test.describe("Bibliothèque — recherche par mots-clés", () => {
     await expect(page.getByText(/failles? pour/)).toBeVisible();
     // le chip « Actives » conserve la recherche (q survit au filtre)
     await page
-      .getByRole("link", { name: "Actives", exact: true })
+      .getByRole("link", { name: /^Actives/ })
       .click();
     await expect(page).toHaveURL(/q=etalonnage/);
     await expect(page.getByText(/failles? pour/)).toBeVisible();
