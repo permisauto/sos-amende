@@ -102,7 +102,18 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/virement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature, scan }),
+        body: JSON.stringify({
+          type,
+          nature,
+          nom,
+          prenom,
+          email,
+          whatsapp,
+          optionLrar,
+          renonciationRetractation: true,
+          signature,
+          ...(scan ? { scan } : {}),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -124,7 +135,18 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/stripe/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature, scan }),
+        body: JSON.stringify({
+          type,
+          nature,
+          nom,
+          prenom,
+          email,
+          whatsapp,
+          optionLrar,
+          renonciationRetractation: true,
+          signature,
+          ...(scan ? { scan } : {}),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
