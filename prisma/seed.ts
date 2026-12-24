@@ -51,17 +51,17 @@ Cette contestation est dès lors fondée. En conséquence, je vous demande de bi
     id: "faille-mentions-obligatoires",
     typeInfraction: "AMENDE",
     titreFaille: "Défaut de mentions obligatoires sur l'avis de contravention",
-    articleLoi: "Articles R. 246-1 et suivants du Code de la route",
-    source: "Code de la route",
+    articleLoi: "Articles A. 37-1 et A. 37-4 du Code de procédure pénale",
+    source: "Code de procédure pénale",
     regle:
-      "L'avis de contravention doit comporter l'ensemble des mentions obligatoires du code de la route (signature de l'agent, heure de constatation, matricule…) ; leur absence entache le titre exécutoire d'irrégularité.",
+      "L'avis de contravention doit comporter l'ensemble des mentions obligatoires du code de procédure pénale (signature de l'agent, heure de constatation, matricule…) ; leur absence entache le titre exécutoire d'irrégularité.",
     reglesDetection: [
       { type: "champAbsent", champ: "numTelePaiement" },
       { type: "champAbsent", champ: "cle" },
     ],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} qui m'a été notifié.
 
-Cet avis ne comporte pas l'ensemble des mentions obligatoires prescrites par les articles R. 246-1 et suivants du Code de la route, notamment la signature de l'agent verbalisateur, l'heure de constatation et le matricule de celui-ci. Cette omission entache la procédure d'une irrégularité substantielle.
+Cet avis ne comporte pas l'ensemble des mentions obligatoires prescrites par les articles A. 37-1 et A. 37-4 du Code de procédure pénale, notamment la signature de l'agent verbalisateur, l'heure de constatation et le matricule de celui-ci. Cette omission entache la procédure d'une irrégularité substantielle.
 
 En conséquence, je vous demande de bien vouloir annuler la contravention n° {num_pv} et m'exonérer du paiement de l'amende réclamée.`,
   },
@@ -86,14 +86,14 @@ En application de l'article 530-1 du Code de procédure pénale, je demande à �
     titreFaille:
       "Demande de communication du certificat d'étalonnage du cinémomètre",
     articleLoi:
-      "Article L. 130-3 du Code de la route et arrêté du 27 mars 2007",
-    source: "Code de la route / Arrêté du 27 mars 2007",
+      "Article L. 130-3 du Code de la route, décret n° 2001-387 et arrêté du 4 juin 2009",
+    source: "Code de la route / Décret 2001-387 / Arrêté du 4 juin 2009",
     regle:
-      "La mesure de vitesse doit être effectuée par un appareil dûment étalonné (art. L. 130-3 CR, arrêté du 27 mars 2007) : le certificat d'étalonnage valable à la date de l'infraction doit être communiqué sur demande, à défaut l'amende est annulée.",
+      "La mesure de vitesse doit être effectuée par un appareil dûment étalonné (art. L. 130-3 CR, décret n° 2001-387, arrêté du 4 juin 2009) : le certificat d'étalonnage valable à la date de l'infraction doit être communiqué sur demande, à défaut l'amende est annulée.",
     reglesDetection: [{ type: "etalonnageExpire" }],
     templateLettre: `Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} établi d'après une mesure de vitesse réalisée par un cinémomètre.
 
-En application de l'article L. 130-3 du Code de la route et de l'arrêté du 27 mars 2007 relatif aux conditions de l'étalonnage des cinémomètres, la mesure de vitesse doit être effectuée au moyen d'un appareil dûment étalonné. Je demande en conséquence la communication du certificat d'étalonnage du cinémomètre utilisé, valable à la date de l'infraction, dans un délai de trente jours.
+En application de l'article L. 130-3 du Code de la route, du décret n° 2001-387 et de l'arrêté du 4 juin 2009 relatifs aux conditions de l'étalonnage des cinémomètres, la mesure de vitesse doit être effectuée au moyen d'un appareil dûment étalonné. Je demande en conséquence la communication du certificat d'étalonnage du cinémomètre utilisé, valable à la date de l'infraction, dans un délai de trente jours.
 
 À défaut de production de ce certificat dans le délai imparti, la mesure doit être regardée comme irrégulière et la contravention annulée. Je vous prie dès lors de bien vouloir m'exonérer du paiement de l'amende réclamée.`,
   },

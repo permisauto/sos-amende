@@ -391,7 +391,7 @@ défaut du type SUSPENSION).
 ### Pack PDF (`src/lib/pack-telerecours.ts`)
 
 - `genererPackTelecours` rend **requête au fond + Référé-Suspension
-  (art. L. 521-2 CJA) + bordereau des pièces** ; le référé vient de
+  (art. L. 521-1 CJA) + bordereau des pièces** ; le référé vient de
   `remplirTemplate(faille.templateRefere, data)` **brut** (pas de mise en forme
   officielle) et n'est requis qu'**avec** `templateRefere` (sinon pack =
   requête + bordereau, jamais de référé inventé).
@@ -444,7 +444,7 @@ uploads du run sont donc vérifiés sur disque, jamais via HTTP).
 ## J. DEUX OFFRES ÉTCHES — LOT H (2026-10-07)
 
 Arbitrages validés par le client : **Sebaoun toujours refusé** (jamais versé en
-base), **référé maintenu en L. 521-2 CJA** (pas de L. 521-1), **activation
+base), **référé maintenu en L. 521-1 CJA** (pas de L. 521-2), **activation
 `PROPOSEE → ACTIVE` réservée à l'admin** (`requireAdmin` conservé — le juriste
 propose et écarte, jamais d'activation), **périmètre lots H1 + H2 + H3** (H4
 refusé : types KBIS/attestation, n° Pièce 1/2/3 du bordereau).

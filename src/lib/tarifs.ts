@@ -214,3 +214,24 @@ export function kindPaiementAmende(
 ): "AMENDE" | "CONTENTIEUX" {
   return estContentieux(voie) ? "CONTENTIEUX" : "AMENDE";
 }
+
+/**
+ * Nature du document choisie par le client sur le parcours public `/deposer`
+ * (AMENDE | CONTENTIEUX | FPS | SUSPENSION) → offre à vendre. Le `type` dérivé
+ * (AMENDE/SUSPENSION) ne suffit pas : un contentieux (149 €) et un FPS (29 €)
+ * sont tous deux des amendes. La nature est la source de vérité du prix public.
+ */
+export function offreDepuisNature(
+  nature: string | null | undefined,
+): Offre {
+  switch (nature) {
+    case "CONTENTIEUX":
+      return "CONTENTIEUX";
+    case "FPS":
+      return "FPS_RAPO";
+    case "SUSPENSION":
+      return "SUSP_REP_REFERE";
+    default:
+      return "AMENDE";
+  }
+}

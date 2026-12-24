@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { generatePreuvePdf } from "@/lib/preuve-pdf";
 import { storageWrite } from "@/lib/storage";
+import { isRealProduction } from "@/lib/dev-access";
 
 // Le mock ne doit JAMAIS être exposé en production : il exige un opt-in
 // explicite (ANTAI_MOCK=1), utilisé uniquement par les E2E (build prod local).
-const MOCK_ACTIF =
-  process.env.NODE_ENV !== "production" || process.env.ANTAI_MOCK === "1";
+// Double-gate aligné sur `antai.ts` : en production, ANTAI_MOCK=1 seul ne
+// suffit pas — il faut aussi AUTH_DEV_FILE=1 (opt-in E2E).
+const MOCK_ACTIF = !isRealProduction();
 // Token sans valeur par défaut en prod ; en dev (npm run dev), défaut local.
 const DEV_TOKEN =
   process.env.ANTAI_MOCK_TOKEN ??

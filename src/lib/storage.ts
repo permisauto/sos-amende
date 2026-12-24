@@ -42,6 +42,28 @@ function exigerS3EnProd(): void {
 
 const UPLOADS_PREFIX = "/uploads/";
 
+/** MIME acceptés pour les pièces téléversées (PV, preuves, signature). */
+export const MIMES_ACCEPTES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+] as const;
+
+/** Extension de fichier dérivée du MIME validé — jamais du nom de fichier
+ * client (un nom forgé ne doit pas influencer le chemin de stockage). */
+const EXT_PAR_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/** Extension sûre pour un MIME validé ; repli `jpg` si inconnu. */
+export function extensionDepuisMime(mime: string): string {
+  return EXT_PAR_MIME[mime] ?? "jpg";
+}
+
 /** Résout une URL de fichier : telle quelle en local, signée en S3. */
 export async function storageUrl(raw: string | null | undefined): Promise<string | null> {
   if (!raw) return null;

@@ -3,7 +3,13 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
 import { consommerCreneau } from "@/lib/rate-limit";
-import { montantAvecOption, libelleMontant, PRIX_OPTION_LRAR } from "@/lib/tarifs";
+import {
+  offreDepuisNature,
+  prixOffre,
+  prixBase,
+  libelleOffre,
+  PRIX_OPTION_LRAR,
+} from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
 
@@ -17,8 +23,25 @@ function echapper(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+// Whitelist stricte des champs scannés transmis par `/deposer` (sessionStorage)
+// → on ne laisse passer que des chaînes bornées, jamais de JSON arbitraire.
+const scanSchema = z.object({
+  nom: z.string().trim().max(120).optional(),
+  plaque: z.string().trim().max(30).optional(),
+  num_pv: z.string().trim().max(40).optional(),
+  date: z.string().trim().max(10).optional(),
+  montant: z.string().trim().max(40).optional(),
+  heure: z.string().trim().max(10).optional(),
+  adresse: z.string().trim().max(200).optional(),
+  lieu: z.string().trim().max(200).optional(),
+  prefecture: z.string().trim().max(120).optional(),
+  duree: z.string().trim().max(60).optional(),
+  motif: z.string().trim().max(120).optional(),
+});
+
 const schema = z.object({
   type: z.enum(["AMENDE", "SUSPENSION"]),
+  nature: z.enum(["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"]).optional(),
   nom: z.string().min(1),
   prenom: z.string().min(1),
   email: z.string().email(),
@@ -26,12 +49,13 @@ const schema = z.object({
   dossierId: z.string().optional(),
   optionLrar: z.boolean().optional().default(false),
   renonciationRetractation: z.boolean(),
+  scan: scanSchema.optional(),
 });
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Champs requis manquants." }, { status: 400 });
-  const { type, nom, prenom, email, whatsapp, dossierId, optionLrar, renonciationRetractation } = parsed.data;
+  const { type, nature, nom, prenom, email, whatsapp, dossierId, optionLrar, renonciationRetractation, scan } = parsed.data;
 
   // Garde-fou CGV Art. 7 : sans renonciation expresse au droit de rétractation
   // (exécution immédiate), la commande ne peut pas être validée.
@@ -58,7 +82,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const montant = montantAvecOption(type, optionLrar);
+  // Offre et montant calculés CÔTÉ SERVEUR depuis la nature du document
+  // (jamais depuis le navigateur) : un contentieux (149 €) et un FPS (29 €)
+  // sont tous deux des amendes — la nature est la source de vérité du prix.
+  const offre = offreDepuisNature(nature);
+  const montant = prixOffre(offre, optionLrar);
 
   let paymentId = "";
   let ref = "";
@@ -85,6 +113,34 @@ export async function POST(req: Request) {
           data: { extractedData: { ...data, contactNom: nom, contactPrenom: prenom, contactEmail: email, contactWhatsapp: whatsapp } as object },
         });
       }
+    } else if (scan && Object.keys(scan).length > 0) {
+      // B5 — dépôt public `/deposer` : le client a scanné son PV avant de payer.
+      // On crée le dossier EN_ANALYSE pré-rempli avec les champs scannés (sans
+      // fichier : le client re-téléverse le PV dans son espace). Le paiement est
+      // rattaché au dossier, net à zéro à la validation admin.
+      const champs = Object.fromEntries(
+        Object.entries(scan).filter(([, v]) => v !== undefined),
+      );
+      const dossier = await prisma.dossier.create({
+        data: {
+          userId: user.id,
+          type,
+          statut: "EN_ANALYSE",
+          prix: prixBase(type),
+          extractedData: {
+            ...champs,
+            natureDocument: nature ?? (type === "SUSPENSION" ? "SUSPENSION" : "AMENDE"),
+            contactNom: nom,
+            contactPrenom: prenom,
+            contactEmail: email,
+            contactWhatsapp: whatsapp,
+          } as object,
+        },
+      });
+      await prisma.dossierEvent.create({
+        data: { dossierId: dossier.id, type: "CREATION" },
+      });
+      dossierLieId = dossier.id;
     }
     const fenetreIdempotence = new Date(Date.now() - 10 * 60 * 1000);
     const paiementExistant = await prisma.payment.findFirst({
@@ -106,7 +162,7 @@ export async function POST(req: Request) {
         currency: "EUR",
         status: "PENDING_VIREMENT",
         kind: type,
-        offre: type === "SUSPENSION" ? "SUSP_REP_REFERE" : "AMENDE",
+        offre,
         optionLrar,
         dossierId: dossierLieId,
         renonciationRetractationLe: new Date(),
@@ -136,14 +192,14 @@ export async function POST(req: Request) {
     if (key) {
       const resend = new Resend(key);
       const from = process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>";
-      const libelle = libelleMontant(type, optionLrar);
+      const libelle = `${prixOffre(offre, optionLrar)} €`;
       const optionLinee = optionLrar ? `<p>Option « lettre recommandée » incluse (+${PRIX_OPTION_LRAR} €).</p>` : "";
-      const offreLinee = type === "SUSPENSION" ? "<p>Offre Suspension &amp; Invalidation incluse : requête au fond, référé-suspension (art. L. 521-1 CJA) et bordereau des pièces, pour un dépôt sur Télérecours Citoyens.</p>" : "";
+      const offreLinee = offre === "SUSP_REP_REFERE" ? "<p>Offre Suspension &amp; Invalidation incluse : requête au fond, référé-suspension (art. L. 521-1 CJA) et bordereau des pièces, pour un dépôt sur Télérecours Citoyens.</p>" : "";
       await resend.emails.send({
         from,
         to: email,
         subject: "SOS Amende — votre compte est créé, virement en attente",
-        html: `<p>Bonjour ${echapper(prenom)},</p><p>Votre compte SOS Amende (${echapper(email)}) est créé. Votre dossier ${type} est en attente de virement ${libelle}.</p>${optionLinee}${offreLinee}<p><strong>RIB :</strong> ${echapper(RIB.iban)} / BIC ${echapper(RIB.bic)} / Titulaire ${echapper(RIB.titulaire)}</p><p><strong>Référence obligatoire :</strong> ${ref} — ${echapper(prenom)} ${echapper(nom)}</p><p>Dès que le virement est effectué, envoyez la référence + capture par email à contact@recours-permis-pv.com. Un juriste validera sous 24h et débloquera votre lettre. Accédez à votre espace : ${(process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com")}/dashboard</p>`,
+        html: `<p>Bonjour ${echapper(prenom)},</p><p>Votre compte SOS Amende (${echapper(email)}) est créé. Votre dossier ${type} est en attente de virement ${libelle} (${libelleOffre(offre)}).</p>${optionLinee}${offreLinee}<p><strong>RIB :</strong> ${echapper(RIB.iban)} / BIC ${echapper(RIB.bic)} / Titulaire ${echapper(RIB.titulaire)}</p><p><strong>Référence obligatoire :</strong> ${ref} — ${echapper(prenom)} ${echapper(nom)}</p><p>Dès que le virement est effectué, envoyez la référence + capture par email à contact@recours-permis-pv.com. Un juriste validera sous 24h et débloquera votre lettre. Accédez à votre espace : ${(process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com")}/dashboard</p>`,
       }, { signal: AbortSignal.timeout(8_000) });
     } else {
       console.log(`[DEV] Email confirmation pour ${email} (sans clé Resend) — ref ${ref}`);

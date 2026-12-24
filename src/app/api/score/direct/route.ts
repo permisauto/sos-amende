@@ -31,7 +31,7 @@ const schema = z.object({
 export async function POST(req: Request) {
   // Rate-limit IP : 30 appels / 15 min (même que /api/paiement/virement/preuve).
   const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "inconue";
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "inconnue";
   const restants = await consommerCreneau(`score-direct:${ip}`, 30, 15 * 60 * 1000);
   if (restants === 0) {
     return Response.json(

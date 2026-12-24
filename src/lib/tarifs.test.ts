@@ -13,6 +13,7 @@ import {
   estOffreSuspension,
   estOffreFps,
   offreFpsPourEtape,
+  offreDepuisNature,
   kindPaiementAmende,
   libelleMontant,
   libelleMontantCentimes,
@@ -207,5 +208,27 @@ describe("FPS — offres stationnement payant", () => {
     expect(offreFpsPourEtape("ATTENTE_REPONSE")).toBe("FPS_RAPO");
     expect(offreFpsPourEtape("A_ENVOYER")).toBe("FPS_RAPO");
     expect(offreFpsPourEtape(null)).toBe("FPS_RAPO");
+  });
+});
+
+describe("offreDepuisNature (parcours public /deposer)", () => {
+  it("mappe la nature du document vers l'offre à vendre", () => {
+    expect(offreDepuisNature("AMENDE")).toBe("AMENDE");
+    expect(offreDepuisNature("CONTENTIEUX")).toBe("CONTENTIEUX");
+    expect(offreDepuisNature("FPS")).toBe("FPS_RAPO");
+    expect(offreDepuisNature("SUSPENSION")).toBe("SUSP_REP_REFERE");
+  });
+
+  it("repli sûr : nature absente ou inconnue → amende simple (39 €)", () => {
+    expect(offreDepuisNature(null)).toBe("AMENDE");
+    expect(offreDepuisNature(undefined)).toBe("AMENDE");
+    expect(offreDepuisNature("INCONNU")).toBe("AMENDE");
+  });
+
+  it("le prix suit la nature (contentieux 149 €, FPS 29 €, jamais 39 €)", () => {
+    expect(prixOffre(offreDepuisNature("CONTENTIEUX"))).toBe(149);
+    expect(prixOffre(offreDepuisNature("FPS"))).toBe(29);
+    expect(prixOffre(offreDepuisNature("AMENDE"))).toBe(39);
+    expect(prixOffre(offreDepuisNature("SUSPENSION"))).toBe(199);
   });
 });

@@ -1,4 +1,4 @@
-# Templates à valider — SOS Amende
+﻿# Templates à valider — SOS Amende
 
 **Document de travail pour relecture juridique par avocat**
 
@@ -48,13 +48,13 @@ Cette contestation est dès lors fondée. En conséquence, je vous demande de bi
 ---
 
 ### 1.2 `faille-mentions-obligatoires`
-**Article** : Articles R. 246-1 et suivants du Code de la route  
+**Article** : Articles A. 37-1 et A. 37-4 du Code de procédure pénale  
 **Variables** : `{nom}`, `{plaque}`, `{num_pv}`
 
 ```
 Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} qui m'a été notifié.
 
-Cet avis ne comporte pas l'ensemble des mentions obligatoires prescrites par les articles R. 246-1 et suivants du Code de la route, notamment la signature de l'agent verbalisateur, l'heure de constatation et le matricule de celui-ci. Cette omission entache la procédure d'une irrégularité substantielle.
+Cet avis ne comporte pas l'ensemble des mentions obligatoires prescrites par les articles A. 37-1 et A. 37-4 du Code de procédure pénale, notamment la signature de l'agent verbalisateur, l'heure de constatation et le matricule de celui-ci. Cette omission entache la procédure d'une irrégularité substantielle.
 
 En conséquence, je vous demande de bien vouloir annuler la contravention n° {num_pv} et m'exonérer du paiement de l'amende réclamée.
 ```
@@ -76,13 +76,13 @@ En application de l'article 530-1 du Code de procédure pénale, je demande à �
 ---
 
 ### 1.4 `faille-certificat-etalonnage`
-**Article** : Article L. 130-3 du Code de la route et arrêté du 27 mars 2007  
+**Article** : Article L. 130-3 du Code de la route, décret n° 2001-387 et arrêté du 4 juin 2009  
 **Variables** : `{nom}`, `{plaque}`, `{num_pv}`, `{radarId}`
 
 ```
 Je soussigné(e) {nom}, titulaire du certificat d'immatriculation du véhicule immatriculé {plaque}, conteste l'avis de contravention n° {num_pv} établi d'après une mesure de vitesse réalisée par un cinémomètre.
 
-En application de l'article L. 130-3 du Code de la route et de l'arrêté du 27 mars 2007 relatif aux conditions de l'étalonnage des cinémomètres, la mesure de vitesse doit être effectuée au moyen d'un appareil dûment étalonné. Je demande en conséquence la communication du certificat d'étalonnage du cinémomètre utilisé, valable à la date de l'infraction, dans un délai de trente jours.
+En application de l'article L. 130-3 du Code de la route, du décret n° 2001-387 et de l'arrêté du 4 juin 2009 relatifs aux conditions de l'étalonnage des cinémomètres, la mesure de vitesse doit être effectuée au moyen d'un appareil dûment étalonné. Je demande en conséquence la communication du certificat d'étalonnage du cinémomètre utilisé, valable à la date de l'infraction, dans un délai de trente jours.
 
 À défaut de production de ce certificat dans le délai imparti, la mesure doit être regardée comme irrégulière et la contravention annulée. Je vous prie dès lors de bien vouloir m'exonérer du paiement de l'amende réclamée.
 ```
@@ -141,7 +141,7 @@ En conséquence, je vous demande de bien vouloir retirer la décision de suspens
 
 **Tous utilisent le même `templateRefere` (modèle commun pack)**
 
-### Modèle commun : `REFERE_SUSPENSION_PACK` (art. L. 521-2 CJA)
+### Modèle commun : `REFERE_SUSPENSION_PACK` (art. L. 521-1 CJA)
 
 **Variables** : `{nom}`, `{num_pv}`, `{date}`, `{metier}`, `{entreprise}`, `{risque_licenciement}`
 
@@ -150,7 +150,7 @@ En conséquence, je vous demande de bien vouloir retirer la décision de suspens
 
 Je soussigné(e) {nom}, ai l'honneur de saisir Monsieur le Président, par la présente requête en référé, d'une demande de suspension d'exécution de la décision n° {num_pv} en date du {date} portant atteinte à la validité de mon permis de conduire.
 
-SUR LE FONDEMENT DE L'ARTICLE L. 521-2 DU CODE DE JUSTICE ADMINISTRATIVE
+SUR LE FONDEMENT DE L'ARTICLE L. 521-1 DU CODE DE JUSTICE ADMINISTRATIVE
 
 L'urgence est caractérisée par les conséquences immédiates de la décision contestée sur ma vie personnelle et professionnelle. J'exerce l'activité de {metier} au sein de {entreprise}, et la privation immédiate de la possibilité de conduire met en péril la poursuite de mon activité : {risque_licenciement}.
 
@@ -158,7 +158,7 @@ Le moyen présenté à l'appui de la présente demande est la légalité manifes
 
 EN CONSÉQUENCE
 
-Je demande qu'il plaise à Monsieur le Président du tribunal administratif, en application de l'article L. 521-2 du code de justice administrative, d'ordonner la suspension de l'exécution de la décision n° {num_pv} en date du {date}, l'administration disposant du délai légal pour régulariser la situation si elle le juge opportun.
+Je demande qu'il plaise à Monsieur le Président du tribunal administratif, en application de l'article L. 521-1 du code de justice administrative, d'ordonner la suspension de l'exécution de la décision n° {num_pv} en date du {date}, l'administration disposant du délai légal pour régulariser la situation si elle le juge opportun.
 ```
 
 > ⚠️ **À vérifier** : Destinataire correct selon type dossier (3F → Préfet, 48SI → Ministre Intérieur) — géré par `civiliteSuspension(docType)` dans `envoi.ts`, mais le template ci-dessus vise le TA (référé).
@@ -301,24 +301,24 @@ En conséquence, je vous demande de bien vouloir recréditer les points ouverts 
 | # | Faille ID | Type template | Article cité | Validation | Commentaires |
 |---|-----------|---------------|--------------|------------|--------------|
 | 1 | faille-prescription-1-an | Lettre | Art. 9 CPP | ☐ Validé / ☐ À modifier | |
-| 2 | faille-mentions-obligatoires | Lettre | Art. R.246-1+ CR | ☐ Validé / ☐ À modifier | |
+| 2 | faille-mentions-obligatoires | Lettre | Art. A.37-1/A.37-4 CPP | ☐ Validé / ☐ À modifier | |
 | 3 | faille-erreur-plaque | Lettre | Art. 530-1 CPP | ☐ Validé / ☐ À modifier | |
-| 4 | faille-certificat-etalonnage | Lettre | Art. L.130-3 CR + arr. 27/03/2007 | ☐ Validé / ☐ À modifier | |
+| 4 | faille-certificat-etalonnage | Lettre | Art. L.130-3 CR + décret 2001-387 + arr. 04/06/2009 | ☐ Validé / ☐ À modifier | |
 | 5 | faille-suspension-sans-contradictoire | Lettre | L.121-1/211-2 CRPA, L.224-2 CR | ☐ Validé / ☐ À modifier | |
 | 6 | faille-suspension-marge-erreur-ethylometre | Lettre | L.224-2/L.234-1 CR, arr. 08/07/2003 | ☐ Validé / ☐ À modifier | |
 | 7 | faille-suspension-notification-irreguliere | Lettre | L.224-16/R.224-4 CR | ☐ Validé / ☐ À modifier | |
 | 8 | faille-3f-delai-retention | Lettre | L.224-2 (I A, I, III) CR | ☐ Validé / ☐ À modifier | |
-| 9 | faille-3f-delai-retention | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 9 | faille-3f-delai-retention | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 | 10 | faille-3f-defaut-motivation | Lettre | L.211-2/211-5 CRPA | ☐ Validé / ☐ À modifier | |
-| 11 | faille-3f-defaut-motivation | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 11 | faille-3f-defaut-motivation | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 | 12 | faille-3f-incompetence | Lettre | L.224-2 CR + délégation | ☐ Validé / ☐ À modifier | |
-| 13 | faille-3f-incompetence | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 13 | faille-3f-incompetence | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 | 14 | faille-48si-defaut-info | Lettre | L.223-3 CR | ☐ Validé / ☐ À modifier | |
-| 15 | faille-48si-defaut-info | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 15 | faille-48si-defaut-info | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 | 16 | faille-48si-plafond-8pts | Lettre | L.223-2/R.223-2 CR | ☐ Validé / ☐ À modifier | |
-| 17 | faille-48si-plafond-8pts | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 17 | faille-48si-plafond-8pts | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 | 18 | faille-48si-stage-avant-notification | Lettre | L.223-1/223-6 CR | ☐ Validé / ☐ À modifier | |
-| 19 | faille-48si-stage-avant-notification | Référé | L.521-2 CJA | ☐ Validé / ☐ À modifier | |
+| 19 | faille-48si-stage-avant-notification | Référé | L.521-1 CJA | ☐ Validé / ☐ À modifier | |
 
 ---
 

@@ -302,6 +302,13 @@ export function datePrescrite(datePv?: string): boolean {
   if (!datePv) return false;
   const d = new Date(`${datePv}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return false;
+  // ⚠️ À CONFIRMER PAR LE JURISTE (B11) : la prescription de l'action publique
+  // (art. 9 CPP) court de l'infraction jusqu'à la **notification** de l'avis,
+  // pas jusqu'à aujourd'hui. `datePv` est la date de l'infraction ; la date de
+  // notification n'est pas extraite par l'OCR. Le déclencheur ci-dessous est
+  // donc un proxy (infraction → maintenant) : il peut produire un faux positif
+  // si l'infraction date de plus d'un an mais que l'avis a été notifié dans
+  // l'année. À corriger dès qu'une date de notification fiable est disponible.
   return Date.now() - d.getTime() > 365 * 24 * 3600 * 1000;
 }
 
