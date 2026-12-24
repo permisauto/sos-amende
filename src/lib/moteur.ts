@@ -377,10 +377,14 @@ export function margeTechniqueVitesse(valeurMesuree: number): number {
 
 /**
  * Marge d'erreur d'un éthylomètre (art. 15 de l'arrêté du 8 juillet 2003) :
- * 8 % de la valeur mesurée, ou marge fixe quand le taux est bas — seuils
- * 0,40 g/L (sang) / 0,20 mg/L (air expiré), marge 0,032 g/L ou 0,016 mg/L.
- * Le taux retenu par l'administration doit être mesuré − marge ; à défaut,
- * la suspension est annulable (CE 14 févr. 2018 n° 407914).
+ * 8 % de la valeur mesurée, ou marge fixe minimale quand le taux est bas.
+ * La marge fixe réglementaire est 0,032 g/L (sang) / 0,016 mg/L (air expiré) ;
+ * le pivot 0,40 g/L / 0,20 mg/L est le point de bascule arithmétique où 8 %
+ * dépasse la marge fixe (0,032 / 0,08 = 0,40 ; 0,016 / 0,08 = 0,20) — ce ne
+ * sont PAS les seuils légaux d'infraction (délit : 0,40 mg/L air / 0,80 g/L
+ * sang ; contravention : 0,25 mg/L / 0,50 g/L ; probatoire : 0,10 mg/L /
+ * 0,20 g/L). Le taux retenu par l'administration doit être mesuré − marge ;
+ * à défaut, la suspension est annulable (CE 14 févr. 2018 n° 407914).
  */
 export function margeEthylometre(
   valeurMesuree: number,
