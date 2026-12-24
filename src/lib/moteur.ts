@@ -1052,10 +1052,20 @@ export function scoreFaille(
       break;
   }
 
+  // Bonus de contexte OCR (indépendant des cases cochées) : reste dans le
+  // `bonus` plafonné par la force — ce n'est pas un signal de questionnaire.
+  if (d.adresse && d.lieu) bonus += 4;
+  if (texte && d.adresse && texte.toLowerCase().includes(String(d.adresse).toLowerCase().slice(0, 8))) bonus += 4;
+
   // Bonus questionnaire global — affine tout scoring (très pointu, chaque réponse fait évoluer)
   // Pondération par pertinence : un bonus n'est appliqué que si la faille a une
   // règle qui référence ce champ (via reponseVrai, reponseFausse, reponseTexte,
   // champAbsent ou tout attribut `champ`).
+  // Ces bonus de FAIT DÉCLARÉ s'ajoutent AU-DESSUS du plafond de force (le
+  // plafond borne la corroboration du fondement juridique, pas le signal
+  // factuel du questionnaire) — c'est ce qui rend le scoring réactif aux cases
+  // cochées, sans jamais dépasser 98 (toujours une corroboration, pas une
+  // probabilité).
   const aReglePour = (champ: string) =>
     (regles as Record<string, unknown>[]).some(
       (r) =>
@@ -1064,22 +1074,20 @@ export function scoreFaille(
         (r as { siChamp?: { champ: string } }).siChamp?.champ === champ,
     );
 
-  if (d.vehiculeCede && aReglePour("vehiculeCede")) bonus += 12;
-  if (d.vehiculeVole && aReglePour("vehiculeVole")) bonus += 10;
-  if (d.conducteurDifferent && aReglePour("conducteurDifferent")) bonus += 9;
+  let bonusQuestionnaire = 0;
+  if (d.vehiculeCede && aReglePour("vehiculeCede")) bonusQuestionnaire += 12;
+  if (d.vehiculeVole && aReglePour("vehiculeVole")) bonusQuestionnaire += 10;
+  if (d.conducteurDifferent && aReglePour("conducteurDifferent")) bonusQuestionnaire += 9;
   // « Déjà payé » ne majorait plus le score : un paiement n'est pas un
   // argument de contestation (garde-fou « amende déjà payée »).
   // Preuves externes / questionnaire — pondérées par pertinence.
   // aReglePour vérifie r.type === champ — le type de règle (travauxPresents,
   // meteoDefavorable) doit correspondre au champ bonus, pas au nom de champ data.
-  if (d.travaux_présents && aReglePour("travauxPresents")) bonus += 14;
-  if (d.conditions_meteo && aReglePour("meteoDefavorable")) bonus += 10;
-  if (d.adresseIncorrecte && aReglePour("adresseIncorrecte")) bonus += 8;
+  if (d.travaux_présents && aReglePour("travauxPresents")) bonusQuestionnaire += 14;
+  if (d.conditions_meteo && aReglePour("meteoDefavorable")) bonusQuestionnaire += 10;
+  if (d.adresseIncorrecte && aReglePour("adresseIncorrecte")) bonusQuestionnaire += 8;
   // Données OCR globales (adresse/lieu) — pas de champ de règle à vérifier.
-  if (d.plaqueIncorrecte && faille.id !== FAILLE_IDS.erreurPlaque) bonus += 6;
-  if (d.adresse && d.lieu) bonus += 4;
-  // Preuve textuelle renforce
-  if (texte && d.adresse && texte.toLowerCase().includes(String(d.adresse).toLowerCase().slice(0, 8))) bonus += 4;
+  if (d.plaqueIncorrecte && faille.id !== FAILLE_IDS.erreurPlaque) bonusQuestionnaire += 6;
 
   // Plafond de corroboration — jamais un % de réussite.
   // - faille calibrée (seed, switch ci-dessus) : on respecte la calibration.
@@ -1095,7 +1103,10 @@ export function scoreFaille(
       ? 60
       : 98
     : plafondForcé ?? SCORE_NON_CALIBRE;
-  const score = Math.max(0, Math.min(plafond, base + bonus - malus));
+  // Le fondement est plafonné par la force ; le bonus questionnaire s'y ajoute
+  // ensuite, borné à 98 (jamais une probabilité de 100 %).
+  const scoreFondement = Math.max(0, Math.min(plafond, base + bonus - malus));
+  const score = Math.min(98, scoreFondement + bonusQuestionnaire);
   return { matchees, total, score, calibree };
 }
 

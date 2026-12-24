@@ -533,6 +533,42 @@ describe("scoreFaille", () => {
       ),
     ).toEqual({ matchees: 1, total: 1, score: 88, calibree: true });
   });
+
+  it("le bonus questionnaire s'ajoute AU-DESSUS du plafond de force", () => {
+    // Une faille MOYENNE (plafond 65) avec une règle `vehiculeCede` : cocher la
+    // case doit relever le score de 65 → 77 (bonus +12), et non rester à 65.
+    const s = scoreFaille(
+      {
+        id: "faille-x",
+        force: "MOYENNE",
+        reglesDetection: [
+          { type: "vehiculeCede" },
+          { type: "texteContient", motif: "vol" },
+        ],
+      },
+      { vehiculeCede: true },
+      "avis de contravention vol",
+    );
+    expect(s?.score).toBe(77); // 65 (plafond MOYENNE) + 12 (bonus questionnaire)
+  });
+
+  it("le bonus questionnaire ne dépasse jamais 98 (pas de probabilité)", () => {
+    const s = scoreFaille(
+      {
+        id: "faille-x",
+        force: "FORTE",
+        reglesDetection: [
+          { type: "vehiculeCede" },
+          { type: "vehiculeVole" },
+          { type: "conducteurDifferent" },
+          { type: "texteContient", motif: "vol" },
+        ],
+      },
+      { vehiculeCede: true, vehiculeVole: true, conducteurDifferent: true },
+      "avis de contravention vol",
+    );
+    expect(s?.score).toBeLessThanOrEqual(98);
+  });
 });
 
 describe("FAILLE_IDS — synchronisation seed (audit lot 5)", () => {
