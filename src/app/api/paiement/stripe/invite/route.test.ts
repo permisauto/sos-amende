@@ -4,6 +4,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: { upsert: vi.fn() },
     payment: { create: vi.fn() },
+    dossier: { create: vi.fn() },
+    dossierEvent: { create: vi.fn() },
   },
 }));
 
@@ -18,6 +20,8 @@ import { POST } from "./route";
 const mockPrisma = prisma as unknown as {
   user: { upsert: ReturnType<typeof vi.fn> };
   payment: { create: ReturnType<typeof vi.fn> };
+  dossier: { create: ReturnType<typeof vi.fn> };
+  dossierEvent: { create: ReturnType<typeof vi.fn> };
 };
 const mockConsommerCreneau = consommerCreneau as ReturnType<typeof vi.fn>;
 
@@ -120,6 +124,42 @@ describe("POST /api/paiement/stripe/invite", () => {
     );
     expect(mockPrisma.payment.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ amount: 49, optionLrar: true }),
+    });
+  });
+
+  it("crée un dossier EN_ANALYSE pré-rempli quand des champs scannés sont fournis", async () => {
+    mockPrisma.dossier.create.mockResolvedValue({ id: "dos_1" });
+    const scan = { nom: "MARTIN Jean", plaque: "AB-123-CD", num_pv: "999", date: "2026-07-01" };
+    const res = await POST(requete({ ...bodyValide, scan }));
+    expect(res.status).toBe(200);
+
+    expect(mockPrisma.dossier.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: "u1",
+        type: "AMENDE",
+        statut: "EN_ANALYSE",
+        prix: 39,
+        extractedData: expect.objectContaining({
+          nom: "MARTIN Jean",
+          plaque: "AB-123-CD",
+          num_pv: "999",
+        }),
+      }),
+    });
+    expect(mockPrisma.dossierEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ dossierId: "dos_1", type: "CREATION" }),
+    });
+    expect(mockPrisma.payment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ dossierId: "dos_1" }),
+    });
+  });
+
+  it("ne crée pas de dossier quand aucun champ scanné n'est fourni", async () => {
+    const res = await POST(requete(bodyValide));
+    expect(res.status).toBe(200);
+    expect(mockPrisma.dossier.create).not.toHaveBeenCalled();
+    expect(mockPrisma.payment.create).toHaveBeenCalledWith({
+      data: expect.not.objectContaining({ dossierId: expect.anything() }),
     });
   });
 });

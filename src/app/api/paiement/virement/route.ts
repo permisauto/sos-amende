@@ -6,6 +6,7 @@ import { consommerCreneau } from "@/lib/rate-limit";
 import {
   offreDepuisNature,
   prixOffre,
+  prixBase,
   libelleOffre,
   PRIX_OPTION_LRAR,
 } from "@/lib/tarifs";
@@ -22,6 +23,22 @@ function echapper(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+// Whitelist stricte des champs scannés transmis par `/deposer` (sessionStorage)
+// → on ne laisse passer que des chaînes bornées, jamais de JSON arbitraire.
+const scanSchema = z.object({
+  nom: z.string().trim().max(120).optional(),
+  plaque: z.string().trim().max(30).optional(),
+  num_pv: z.string().trim().max(40).optional(),
+  date: z.string().trim().max(10).optional(),
+  montant: z.string().trim().max(40).optional(),
+  heure: z.string().trim().max(10).optional(),
+  adresse: z.string().trim().max(200).optional(),
+  lieu: z.string().trim().max(200).optional(),
+  prefecture: z.string().trim().max(120).optional(),
+  duree: z.string().trim().max(60).optional(),
+  motif: z.string().trim().max(120).optional(),
+});
+
 const schema = z.object({
   type: z.enum(["AMENDE", "SUSPENSION"]),
   nature: z.enum(["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"]).optional(),
@@ -32,12 +49,13 @@ const schema = z.object({
   dossierId: z.string().optional(),
   optionLrar: z.boolean().optional().default(false),
   renonciationRetractation: z.boolean(),
+  scan: scanSchema.optional(),
 });
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Champs requis manquants." }, { status: 400 });
-  const { type, nature, nom, prenom, email, whatsapp, dossierId, optionLrar, renonciationRetractation } = parsed.data;
+  const { type, nature, nom, prenom, email, whatsapp, dossierId, optionLrar, renonciationRetractation, scan } = parsed.data;
 
   // Garde-fou CGV Art. 7 : sans renonciation expresse au droit de rétractation
   // (exécution immédiate), la commande ne peut pas être validée.
@@ -95,6 +113,34 @@ export async function POST(req: Request) {
           data: { extractedData: { ...data, contactNom: nom, contactPrenom: prenom, contactEmail: email, contactWhatsapp: whatsapp } as object },
         });
       }
+    } else if (scan && Object.keys(scan).length > 0) {
+      // B5 — dépôt public `/deposer` : le client a scanné son PV avant de payer.
+      // On crée le dossier EN_ANALYSE pré-rempli avec les champs scannés (sans
+      // fichier : le client re-téléverse le PV dans son espace). Le paiement est
+      // rattaché au dossier, net à zéro à la validation admin.
+      const champs = Object.fromEntries(
+        Object.entries(scan).filter(([, v]) => v !== undefined),
+      );
+      const dossier = await prisma.dossier.create({
+        data: {
+          userId: user.id,
+          type,
+          statut: "EN_ANALYSE",
+          prix: prixBase(type),
+          extractedData: {
+            ...champs,
+            natureDocument: nature ?? (type === "SUSPENSION" ? "SUSPENSION" : "AMENDE"),
+            contactNom: nom,
+            contactPrenom: prenom,
+            contactEmail: email,
+            contactWhatsapp: whatsapp,
+          } as object,
+        },
+      });
+      await prisma.dossierEvent.create({
+        data: { dossierId: dossier.id, type: "CREATION" },
+      });
+      dossierLieId = dossier.id;
     }
     const fenetreIdempotence = new Date(Date.now() - 10 * 60 * 1000);
     const paiementExistant = await prisma.payment.findFirst({

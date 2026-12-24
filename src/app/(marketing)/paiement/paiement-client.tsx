@@ -56,6 +56,24 @@ export function PaiementPublicClient({
   const [signature, setSignature] = useState<string | null>(null);
   const padRef = useRef<SignatureCanvas>(null);
 
+  // Champs scannés/corrigés sur `/deposer` (sessionStorage) : transmis au
+  // paiement pour créer le dossier (B5) — le client retrouve un dossier déjà
+  // pré-rempli, il ne re-téléverse le PV que dans son espace.
+  const [scan] = useState<Record<string, string> | null>(() => {
+    try {
+      const raw = sessionStorage.getItem("deposer_infos");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const champs: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === "string" && v.trim()) champs[k] = v.trim();
+      }
+      return Object.keys(champs).length > 0 ? champs : null;
+    } catch {
+      return null;
+    }
+  });
+
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
@@ -84,7 +102,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/virement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
+        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature, scan }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -106,7 +124,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/stripe/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
+        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature, scan }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
