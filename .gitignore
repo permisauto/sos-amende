@@ -64,3 +64,9 @@ next-env.d.ts
 /images/
 
 /prisma/generated-client
+
+# audit local (rapports, logs, artifacts de test — jamais commités)
+/audit/
+
+# skills installés localement (dupliqués dans .claude/ et .windsurf/)
+/.agents/skills/
