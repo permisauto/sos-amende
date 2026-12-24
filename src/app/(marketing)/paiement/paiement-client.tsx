@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import { PreuveVirementUpload } from "@/components/preuve-virement-upload";
 import {
-  libelleMontant,
-  libelleMontantCentimes,
+  offreDepuisNature,
+  prixOffre,
   PRIX_OPTION_LRAR,
 } from "@/lib/tarifs";
 import { RIB } from "@/lib/rib";
@@ -14,8 +14,10 @@ import { tarifLienDisponible } from "@/lib/stripe-lien";
 
 export function PaiementPublicClient({
   initialType,
+  initialNature,
 }: {
   initialType: "AMENDE" | "SUSPENSION";
+  initialNature?: string | null;
 }) {
   const [type, _setType] = useState<"AMENDE" | "SUSPENSION">(() => {
     try {
@@ -26,6 +28,19 @@ export function PaiementPublicClient({
       }
     } catch {}
     return initialType;
+  });
+  // Nature du document (AMENDE | CONTENTIEUX | FPS | SUSPENSION) : source de
+  // vérité du prix public (un contentieux 149 € et un FPS 29 € sont des amendes).
+  const [nature, _setNature] = useState<string>(() => {
+    if (initialNature) return initialNature;
+    try {
+      const raw = sessionStorage.getItem("deposer_data");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { nature?: string };
+        if (parsed.nature) return parsed.nature;
+      }
+    } catch {}
+    return type === "SUSPENSION" ? "SUSPENSION" : "AMENDE";
   });
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
@@ -44,9 +59,10 @@ export function PaiementPublicClient({
   const RIB_IBAN = RIB.iban;
   const RIB_BIC = RIB.bic;
   const RIB_TITULAIRE = RIB.titulaire;
+  const offre = offreDepuisNature(nature);
   const carteDisponible = tarifLienDisponible(type, null, optionLrar);
-  const total = libelleMontant(type, optionLrar);
-  const totalCentimes = libelleMontantCentimes(type, optionLrar);
+  const total = `${prixOffre(offre, optionLrar)} €`;
+  const totalCentimes = `${prixOffre(offre, optionLrar).toFixed(2).replace(".", ",")} €`;
   const typeBadge = type === "SUSPENSION" ? "Suspension de permis" : "Amende / Stationnement";
 
   function validerChamps(): string | null {
@@ -68,7 +84,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/virement", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
+        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -90,7 +106,7 @@ export function PaiementPublicClient({
       const res = await fetch("/api/paiement/stripe/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
+        body: JSON.stringify({ type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation: true, signature }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erreur");

@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { consommerCreneau } from "@/lib/rate-limit";
-import { montantAvecOption } from "@/lib/tarifs";
+import { offreDepuisNature, prixOffre } from "@/lib/tarifs";
 import { TEXTE_RENONCIATION_RETRACTATION } from "@/lib/consentements";
 import {
-  construireLienPaiementTarif,
-  tarifLienDisponible,
+  construireLienOffre,
+  offreLienDisponible,
 } from "@/lib/stripe-lien";
 
 /**
@@ -22,6 +22,7 @@ import {
  */
 const schema = z.object({
   type: z.enum(["AMENDE", "SUSPENSION"]),
+  nature: z.enum(["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"]).optional(),
   nom: z.string().min(1),
   prenom: z.string().min(1),
   email: z.string().email(),
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Champs requis manquants." }, { status: 400 });
   }
-  const { type, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation } =
+  const { type, nature, nom, prenom, email, whatsapp, optionLrar, renonciationRetractation } =
     parsed.data;
 
   // Garde-fou CGV Art. 7 — exécution immédiate nécessite la renonciation.
@@ -46,8 +47,12 @@ export async function POST(req: Request) {
     );
   }
 
+  // Offre et montant calculés CÔTÉ SERVEUR depuis la nature du document.
+  const offre = offreDepuisNature(nature);
+  const montant = prixOffre(offre, optionLrar);
+
   // Lien de paiement non configuré pour ce tarif : on refuse avant de créer quoi que ce soit.
-  if (!tarifLienDisponible(type, null, optionLrar)) {
+  if (!offreLienDisponible(offre, optionLrar)) {
     return NextResponse.json(
       { error: "Le paiement par carte est momentanément indisponible pour ce tarif." },
       { status: 503 },
@@ -69,8 +74,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const montant = montantAvecOption(type, optionLrar);
-
   try {
     const user = await prisma.user.upsert({
       where: { email },
@@ -87,14 +90,14 @@ export async function POST(req: Request) {
         status: "PENDING_CARTE",
         kind: type,
         mode: "CARTE",
-        offre: type === "SUSPENSION" ? "SUSP_REP_REFERE" : "AMENDE",
+        offre,
         optionLrar,
         renonciationRetractationLe: new Date(),
         renonciationRetractationTexte: TEXTE_RENONCIATION_RETRACTATION,
       },
     });
 
-    const url = construireLienPaiementTarif(payment.id, email, type, null, optionLrar);
+    const url = construireLienOffre(payment.id, email, offre, optionLrar);
     if (!url) {
       return NextResponse.json(
         { error: "Le paiement par carte est momentanément indisponible." },

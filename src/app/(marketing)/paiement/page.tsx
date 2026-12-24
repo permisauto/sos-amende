@@ -38,7 +38,7 @@ export default async function PaiementPublicPage(props: {
         ) : null}
       </p>
       <div className="mt-8">
-        <PaiementPublicClient initialType={type} />
+        <PaiementPublicClient initialType={type} initialNature={nature} />
       </div>
     </div>
   );
