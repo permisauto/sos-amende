@@ -48,11 +48,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-200 bg-white/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold" aria-label="SOS Amende - Accueil">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white" aria-hidden>
-            S
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold" aria-label="Recours Permis PV - Accueil">
+          <span className="whitespace-nowrap text-zinc-900 tracking-tight">Recours Permis</span>
+          <span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-xs font-bold tracking-wide text-white" aria-hidden>
+            PV
           </span>
-          <span className="whitespace-nowrap">SOS Amende</span>
         </Link>
 
         {/* Menu ordinateur : ≥ 1024 px */}

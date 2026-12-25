@@ -6,7 +6,7 @@ import { notifierDecisionsEnAttente, notifierStatut } from "@/lib/notifications"
 
 /**
  * Récupération AUTOMATIQUE des décisions OMP — indépendante du client (v1.1).
- * Pour les dossiers déposés en ligne (ANTAI/Télérecours), SOS Amende interroge
+ * Pour les dossiers déposés en ligne (ANTAI/Télérecours), Recours Permis PV interroge
  * elle-même le portail (via le cron /api/cron/recuperations-decisions),
  * récupère la décision de l'OMP, passe le dossier RESOLU et notifie le client.
  * Aucune décision n'est jamais fabriquée : sans retour du portail, le dossier
@@ -290,7 +290,7 @@ export async function executerSuiviDecisions(opts?: {
         data: {
           statut: "RESOLU",
           decisionOmp: res.decision,
-          decisionDetail: `${detail} Décision récupérée automatiquement par SOS Amende.`,
+          decisionDetail: `${detail} Décision récupérée automatiquement par Recours Permis PV.`,
           decisionRecupereeLe: new Date(),
           reponsePortail: res.reponsePortail,
         },
@@ -299,7 +299,7 @@ export async function executerSuiviDecisions(opts?: {
         data: {
           dossierId: dossier.id,
           type: "DECISION",
-          detail: `Décision lue sur le portail ${organismeEnvoi(dossier.type)} par SOS Amende (récupération automatique). ${res.reponsePortail}`,
+          detail: `Décision lue sur le portail ${organismeEnvoi(dossier.type)} par Recours Permis PV (récupération automatique). ${res.reponsePortail}`,
         },
       }),
     ]);

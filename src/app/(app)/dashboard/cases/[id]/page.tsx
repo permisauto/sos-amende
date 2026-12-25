@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
@@ -539,7 +539,7 @@ export default async function CaseDetailPage(
           <p className="mt-2 text-sm text-orange-900">
             Un avis de contravention délictuelle ou une convocation devant le
             tribunal correctionnel ne relève pas de la contestation
-            administrative traitée par SOS Amende : ce type de dossier exige
+            administrative traitée par Recours Permis PV : ce type de dossier exige
             l&apos;assistance d&apos;un <strong>avocat</strong>.
           </p>
           <p className="mt-2 text-sm text-orange-800">
@@ -728,7 +728,7 @@ export default async function CaseDetailPage(
           )}
           {item.decisionRecupereeLe && (
             <p className="mt-2 text-xs text-zinc-500">
-              La décision a été récupérée automatiquement par SOS Amende depuis
+              La décision a été récupérée automatiquement par Recours Permis PV depuis
               le portail officiel.
             </p>
           )}
@@ -1189,8 +1189,8 @@ export default async function CaseDetailPage(
             </h2>
             <p className="mt-1 text-sm text-emerald-800">
               {item.type === "AMENDE"
-                ? "Votre contestation a été transmise par SOS Amende — l'OMP examinera votre requête"
-                : "Votre contestation a été transmise par SOS Amende — le préfet examinera votre recours"}
+                ? "Votre contestation a été transmise par Recours Permis PV — l'OMP examinera votre requête"
+                : "Votre contestation a été transmise par Recours Permis PV — le préfet examinera votre recours"}
               . Conservez votre accusé d&apos;envoi, il fait foi de la date.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -1240,7 +1240,7 @@ export default async function CaseDetailPage(
           <h2 className="font-semibold text-amber-900">Prochaines étapes</h2>
           <p className="mt-1 text-sm text-amber-800">
             Une fois signée et validée par nos juristes spécialistes en droit routier, votre lettre sera
-            transmise par SOS Amende (en ligne ou en recommandé avec accusé de
+            transmise par Recours Permis PV (en ligne ou en recommandé avec accusé de
             réception).
           </p>
         </div>

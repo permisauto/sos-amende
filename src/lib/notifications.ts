@@ -5,11 +5,11 @@ import { libelleMontantEncaisse, prixBase } from "@/lib/tarifs";
 const cleanKey = process.env.AUTH_RESEND_KEY?.replace(/^\uFEFF/, "").trim();
 const resend = cleanKey ? new Resend(cleanKey) : null;
 
-const EMAIL_FROM = (process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>")
+const EMAIL_FROM = (process.env.EMAIL_FROM ?? "Recours Permis PV <onboarding@resend.dev>")
   .replace(/\uFEFF/g, "")
   .trim();
 
-const ACCUEIL = `<p>Connectez-vous à votre espace SOS Amende pour suivre votre dossier.</p>`;
+const ACCUEIL = `<p>Connectez-vous à votre espace Recours Permis PV pour suivre votre dossier.</p>`;
 
 const ROLES_LABEL: Record<string, string> = {
   CLIENT: "client",
@@ -56,7 +56,7 @@ export async function notifierLienDepot(opts: {
     await resend.emails.send({
       from: EMAIL_FROM,
       to: dossier.user.email,
-      subject: `SOS Amende — votre contestation${ref} est prête à déposer`,
+      subject: `Recours Permis PV — votre contestation${ref} est prête à déposer`,
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre lettre de contestation${ref} a été validée par notre juriste et
@@ -94,10 +94,10 @@ export async function notifierCompteCree(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: role === "ADMIN" ? "SOS Amende — votre compte administrateur est prêt" : role === "JURISTE" ? "SOS Amende — votre compte juriste est prêt" : "Bienvenue sur SOS Amende",
+      subject: role === "ADMIN" ? "Recours Permis PV — votre compte administrateur est prêt" : role === "JURISTE" ? "Recours Permis PV — votre compte juriste est prêt" : "Bienvenue sur Recours Permis PV",
       html: `
         <p>Bonjour ${prenom},</p>
-        <p>Votre compte ${label} SOS Amende (${email}) a été créé.</p>
+        <p>Votre compte ${label} Recours Permis PV (${email}) a été créé.</p>
         <p>Pour vous connecter, cliquez sur le lien ci-dessous puis saisissez votre adresse
         e-mail : un lien de connexion sécurisé vous sera envoyé.</p>
         <p><a href="${appUrl}/login">${appUrl}/login</a></p>
@@ -130,8 +130,8 @@ export async function notifierPaiementValide(
       from: EMAIL_FROM,
       to: email,
       subject: estContentieux
-        ? "SOS Amende — paiement validé, dossier transmis au juriste"
-        : "SOS Amende — paiement validé",
+        ? "Recours Permis PV — paiement validé, dossier transmis au juriste"
+        : "Recours Permis PV — paiement validé",
       html: estContentieux
         ? `
         <p>Bonjour ${prenom},</p>
@@ -169,7 +169,7 @@ export async function notifierPaiementCarte(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: "SOS Amende — paiement par carte confirmé",
+      subject: "Recours Permis PV — paiement par carte confirmé",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre paiement par carte a bien été reçu. Votre dossier est transmis
@@ -198,7 +198,7 @@ export async function notifierPaiementCarteCredit(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: "SOS Amende — votre compte est débloqué",
+      subject: "Recours Permis PV — votre compte est débloqué",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre paiement par carte a bien été reçu. Votre compte est débloqué :
@@ -228,7 +228,7 @@ export async function notifierPaiementRefuse(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: "SOS Amende — virement non validé",
+      subject: "Recours Permis PV — virement non validé",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre virement n'a pas pu être validé par notre équipe.</p>
@@ -260,7 +260,7 @@ export async function notifierRemboursement(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: "SOS Amende — remboursement effectué",
+      subject: "Recours Permis PV — remboursement effectué",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Votre dossier n'a pas pu être traité et le remboursement de
@@ -290,7 +290,7 @@ export async function notifierMessage(
     await resend.emails.send({
       from: EMAIL_FROM,
       to: dossier.user.email,
-      subject: "SOS Amende — nouveau message sur votre dossier",
+      subject: "Recours Permis PV — nouveau message sur votre dossier",
       html: `
         <p>Bonjour ${prenom},</p>
         <p>Un juriste vous a adressé un message concernant votre dossier
@@ -298,7 +298,7 @@ export async function notifierMessage(
         <blockquote style="border-left:3px solid #ddd;padding-left:12px;margin:12px 0;color:#555">
           ${contenu.replace(/</g, "&lt;").replace(/\n/g, "<br>")}
         </blockquote>
-        <p>Vous pouvez répondre directement dans votre espace SOS Amende.</p>
+        <p>Vous pouvez répondre directement dans votre espace Recours Permis PV.</p>
         <p><a href="${appUrl}/dashboard/cases/${dossier.id}">${appUrl}/dashboard/cases/${dossier.id}</a></p>`,
     });
     return true;
@@ -328,7 +328,7 @@ export async function notifierDecisionsEnAttente(
       await resend.emails.send({
         from: EMAIL_FROM,
         to: membre.email,
-        subject: `SOS Amende — ${items.length} décision${items.length > 1 ? "s" : ""} LRAR en attente`,
+        subject: `Recours Permis PV — ${items.length} décision${items.length > 1 ? "s" : ""} LRAR en attente`,
         html: `
           <p>Bonjour ${membre.name ?? "membre de l'équipe"},</p>
           <p><strong>${items.length} dossier(s)</strong> transmis en lettre recommandée n'a/ont pas encore de réponse de l'administration (au-delà du délai attendu) :</p>
@@ -448,7 +448,7 @@ export async function notifierStatut(dossierId: string): Promise<boolean> {
       subject = "Votre lettre de contestation a été transmise";
       html = `
         <p>Bonjour ${prenom},</p>
-        <p>Votre dossier${ref} a été transmis par SOS Amende (en ligne ou en
+        <p>Votre dossier${ref} a été transmis par Recours Permis PV (en ligne ou en
         lettre recommandée avec accusé de réception). ${
           dossier.type === "SUSPENSION"
             ? "Votre recours sera examiné par l'autorité compétente ; l'accusé de dépôt est consultable dans votre suivi."
@@ -580,7 +580,7 @@ export async function notifierDigestVeille(opts: {
       await resend.emails.send({
         from: EMAIL_FROM,
         to: membre.email,
-        subject: `SOS Amende — veille juridique : ${opts.lignes.length} publication(s) à lire`,
+        subject: `Recours Permis PV — veille juridique : ${opts.lignes.length} publication(s) à lire`,
         html: `
           <p>Bonjour ${echapper(membre.name ?? "")},</p>
           <p>La veille automatique a relevé <strong>${opts.lignes.length} publication(s)
@@ -633,7 +633,7 @@ export async function notifierNouveauDossier(dossier: {
       await resend.emails.send({
         from: EMAIL_FROM,
         to: membre.email,
-        subject: "SOS Amende — nouveau dossier à analyser",
+        subject: "Recours Permis PV — nouveau dossier à analyser",
         html: `
           <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
           <p>Un client a déposé un nouveau dossier de type <strong>${echapper(libelle)}</strong>.</p>
@@ -673,7 +673,7 @@ export async function notifierNouvellePreuveVirement(
       await resend.emails.send({
         from: EMAIL_FROM,
         to: membre.email,
-        subject: "SOS Amende — preuve de virement à valider",
+        subject: "Recours Permis PV — preuve de virement à valider",
         html: `
           <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
           <p>Un client a téléversé la preuve d'un virement de <strong>${paiement.amount} €</strong>.</p>
@@ -714,7 +714,7 @@ export async function notifierDossierPretValidation(
       await resend.emails.send({
         from: EMAIL_FROM,
         to: membre.email,
-        subject: "SOS Amende — dossier prêt à valider",
+        subject: "Recours Permis PV — dossier prêt à valider",
         html: `
           <p>Bonjour ${echapper(membre.name ?? "membre de l'équipe")},</p>
           <p>Un dossier (${echapper(libelle)}) de <strong>${echapper(dossier.user?.name ?? "un client")}</strong> a été analysé et attend votre validation.</p>

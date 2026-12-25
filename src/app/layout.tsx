@@ -35,15 +35,15 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "SOS Amende — Contester vos amendes et défendre votre permis",
-    template: "%s · SOS Amende",
+    default: "Recours Permis PV — Contester vos amendes et défendre votre permis",
+    template: "%s · Recours Permis PV",
   },
   description:
     "Contestez vos amendes routières et votre suspension de permis en quelques clics : analyse des motifs, courrier de recours prêt à envoyer, suivi des délais.",
   metadataBase: getBaseUrl(),
   alternates: { canonical: "/" },
   openGraph: {
-    title: "SOS Amende — Contester vos amendes",
+    title: "Recours Permis PV — Contester vos amendes",
     description: "Analyse des motifs de contestation, lettre relue, corrigée et validée par nos juristes spécialistes en droit routier, suivi LRAR.",
     locale: "fr_FR",
     type: "website",

@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -527,7 +527,7 @@ export async function analyserDossier(
     delete data.voieProcedure;
   }
 
-  // Délit détecté : SOS Amende ne traite pas les délits (avocat nécessaire).
+  // Délit détecté : Recours Permis PV ne traite pas les délits (avocat nécessaire).
   // Aucun débit, aucune lettre, aucune candidature — le dossier est orienté et
   // le client peut agir immédiatement. La détection serveur prime sur un choix
   // contradictoire du formulaire.
@@ -554,7 +554,7 @@ export async function analyserDossier(
           dossierId: dossier.id,
           type: "ANALYSE",
           detail:
-            "Délit détecté : aucun traitement possible par SOS Amende — orientation vers un avocat (aucun débit)",
+            "Délit détecté : aucun traitement possible par Recours Permis PV — orientation vers un avocat (aucun débit)",
         },
       });
       return true;
@@ -1053,7 +1053,7 @@ export async function signerDossier(
   // Signature du client = feu vert au dépôt : pour un canal en ligne validé
   // (ANTAI/Télérecours), le lien de dépôt assisté est émis maintenant (le
   // dossier est PRET) — le client dépose sa contestation sur le portail
-  // officiel puis marque le dossier comme déposé. Canal LRAR : SOS Amende
+  // officiel puis marque le dossier comme déposé. Canal LRAR : Recours Permis PV
   // envoie par nos soins (le juriste déclenche le dépôt). Un dossier hérité en
   // A_VERIFIER (jamais validé) reste en PRET : le juriste le validera avant
   // tout dépôt.

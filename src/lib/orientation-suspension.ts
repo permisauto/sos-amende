@@ -90,7 +90,7 @@ export function orienterSuspension(
     return {
       recommandation: "AVOCAT",
       raison:
-        "Le délai de recours est dépassé : SOS Amende ne peut plus vous accompagner, un avocat est nécessaire.",
+        "Le délai de recours est dépassé : Recours Permis PV ne peut plus vous accompagner, un avocat est nécessaire.",
     };
   }
 

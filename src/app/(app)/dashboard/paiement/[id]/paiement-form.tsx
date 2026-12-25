@@ -186,7 +186,7 @@ export function PaiementForm({
           <input type="checkbox" checked={optionLrar} onChange={(e) => setOptionLrar(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600" />
           <span className="text-sm">
             <span className="font-semibold text-emerald-800">Option « lettre recommandée » (+{PRIX_OPTION_LRAR} €)</span>
-            <span className="mt-0.5 block text-xs text-emerald-700">SOS Amende envoie votre contestation en recommandé avec accusé de réception. Sans cette option, l'envoi se fait en ligne sur le portail officiel.</span>
+            <span className="mt-0.5 block text-xs text-emerald-700">Recours Permis PV envoie votre contestation en recommandé avec accusé de réception. Sans cette option, l'envoi se fait en ligne sur le portail officiel.</span>
           </span>
         </label>
         <p className="mt-4 text-2xl font-bold">{libelleMontantAffiche}</p>
@@ -204,7 +204,7 @@ export function PaiementForm({
           <h4 className="font-semibold text-emerald-700">Payer par carte bancaire (immédiat)</h4>
           <p className="mt-1 text-sm text-zinc-600">
             Paiement sécurisé hébergé par Stripe — votre lettre est débloquée dès
-            confirmation (aucune donnée de carte n&apos;est traitée par SOS Amende).
+            confirmation (aucune donnée de carte n&apos;est traitée par Recours Permis PV).
           </p>
           <form action={carteAction} className="mt-4">
             <input type="hidden" name="dossierId" value={dossierId} />

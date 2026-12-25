@@ -111,7 +111,7 @@ test("suivi décision : le cron récupère la décision sans action du client", 
   ).toBeVisible();
   await expect(
     page.getByText(
-      "La décision a été récupérée automatiquement par SOS Amende depuis le portail officiel.",
+      "La décision a été récupérée automatiquement par Recours Permis PV depuis le portail officiel.",
       { exact: true },
     ),
   ).toBeVisible();

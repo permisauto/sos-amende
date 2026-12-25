@@ -8,7 +8,7 @@ import { CONFIG_FPS_DELAIS, calculerEcheancesFps } from "@/lib/fps-delais";
 
 const cleanKey = process.env.AUTH_RESEND_KEY?.replace(/^\uFEFF/, "").trim();
 const resend = cleanKey ? new Resend(cleanKey) : null;
-const EMAIL_FROM = (process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>")
+const EMAIL_FROM = (process.env.EMAIL_FROM ?? "Recours Permis PV <onboarding@resend.dev>")
   .replace(/^\uFEFF/, "")
   .trim();
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://recours-permis-pv.com";
@@ -455,7 +455,7 @@ async function envoyerRappelFps(opts: {
         opts.numPv ? ` (avis n° ${opts.numPv})` : ""
       } a une date limite de paiement au <strong>${dateStr}</strong>.</p>
       <p>Rappel factuel : contester un FPS ne suspend pas le délai de paiement.
-      Vous décidez de payer ou non pendant votre contestation — SOS Amende ne
+      Vous décidez de payer ou non pendant votre contestation — Recours Permis PV ne
       décide pas à votre place.</p>
       <p><a href="${APP_URL}/dashboard/cases/${opts.dossierId}">Ouvrir mon dossier</a></p>
       <p style="font-size: 12px; color: #666;">Rappel automatique (J-${opts.jours}).</p>

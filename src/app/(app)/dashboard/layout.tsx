@@ -43,7 +43,7 @@ export default async function DashboardLayout({
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
                 S
               </span>
-              <span>SOS Amende</span>
+              <span>Recours Permis PV</span>
             </Link>
             <nav className="hidden items-center gap-6 text-sm font-medium text-zinc-600 md:flex">
               <Link href="/dashboard" className="hover:text-zinc-900">

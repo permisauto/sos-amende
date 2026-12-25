@@ -5,7 +5,7 @@ import {
   chargerFunnel,
 } from "@/lib/pilotage";
 
-export const metadata = { title: "Pilotage — SOS Amende" };
+export const metadata = { title: "Pilotage — Recours Permis PV" };
 
 /**
  * Cockpit de pilotage (Pilier 5) — lecture seule, réservée à l'ADMIN :

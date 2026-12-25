@@ -5,10 +5,10 @@ import { PricingOffres } from "@/components/pricing-offres";
 export const metadata: Metadata = {
   title: "Tarifs",
   description:
-    "Tarifs de SOS Amende : contestation d'amende, forfait de post-stationnement (FPS) et suspension de permis. Paiement à l'acte, sans abonnement, mêmes prix pour tous.",
+    "Tarifs de Recours Permis PV : contestation d'amende, forfait de post-stationnement (FPS) et suspension de permis. Paiement à l'acte, sans abonnement, mêmes prix pour tous.",
   alternates: { canonical: "/pricing" },
   openGraph: {
-    title: "Tarifs · SOS Amende",
+    title: "Tarifs · Recours Permis PV",
     description:
       "Amende forfaitaire 39 €, contentieux 149 €, FPS 29 €, suspension 149 € ou 199 €. Paiement à l'acte, sans abonnement.",
     locale: "fr_FR",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Que comprend le paiement de ma contestation ?",
-    r: "L'analyse de votre document, la détection des fondements juridiques, la génération de la lettre de recours et sa validation par nos juristes. Vous recevez un guide de dépôt (portail officiel ou Télérecours). L'option lettre recommandée (+10 €) inclut l'envoi par SOS Amende avec accusé de réception.",
+    r: "L'analyse de votre document, la détection des fondements juridiques, la génération de la lettre de recours et sa validation par nos juristes. Vous recevez un guide de dépôt (portail officiel ou Télérecours). L'option lettre recommandée (+10 €) inclut l'envoi par Recours Permis PV avec accusé de réception.",
   },
   {
     q: "Le prix change-t-il selon mes chances de succès ?",
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: "Dois-je payer mon forfait de post-stationnement pendant que je le conteste ?",
-    r: "Contester un FPS ne suspend pas le délai de paiement. Vous disposez de 3 mois à compter de la notification pour le régler. Passé ce délai sans paiement, le montant est majoré de 20 % (50 € au minimum). Vous décidez de payer ou non pendant votre contestation. SOS Amende ne peut pas décider à votre place.",
+    r: "Contester un FPS ne suspend pas le délai de paiement. Vous disposez de 3 mois à compter de la notification pour le régler. Passé ce délai sans paiement, le montant est majoré de 20 % (50 € au minimum). Vous décidez de payer ou non pendant votre contestation. Recours Permis PV ne peut pas décider à votre place.",
   },
 ];
 
@@ -95,7 +95,7 @@ export default function PricingPage() {
 
       <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-zinc-500">
         Aucune garantie de résultat. Les recours ont des délais : déposez votre dossier
-        dès réception du courrier. SOS Amende fournit un outil d&apos;assistance à la
+        dès réception du courrier. Recours Permis PV fournit un outil d&apos;assistance à la
         contestation. Il ne se substitue pas à un avocat pour les cas où la
         représentation est obligatoire. Consultez nos CGV pour le détail.
       </p>

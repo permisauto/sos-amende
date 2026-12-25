@@ -25,7 +25,7 @@ async function signerLettre(page: import("@playwright/test").Page) {
     .click();
 }
 
-test("synchronisation : pipeline juriste, lettres proposées, signature visible du juriste, envoi LRAR par SOS Amende et suivi admin", async ({
+test("synchronisation : pipeline juriste, lettres proposées, signature visible du juriste, envoi LRAR par Recours Permis PV et suivi admin", async ({
   page,
   browser,
 }) => {
@@ -37,7 +37,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
   await analyserDossier(page);
 
   // 2) Juriste : la file est classée par étapes et le drawer propose les
-  //    lettres ; approbation en canal LRAR (l'envoi est effectué par SOS Amende).
+  //    lettres ; approbation en canal LRAR (l'envoi est effectué par Recours Permis PV).
   const ctxJuriste = await browser.newContext();
   const pj = await ctxJuriste.newPage();
   await loginAs(pj, "e2e-juriste@test.local");
@@ -93,7 +93,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
 
   // 3) Client : si la lettre n'a pas déjà été signée via la signature du profil
   //    (Cas A), le client signe lui-même → PRET validé. Le client n'envoie
-  //    plus rien : il voit le suivi informatif « transmission par SOS Amende ».
+  //    plus rien : il voit le suivi informatif « transmission par Recours Permis PV ».
   await page.goto(`/dashboard/cases/${dossierId}`);
   if (
     await page
@@ -105,7 +105,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
   }
   await expect(
     page.getByRole("heading", {
-      name: "Contestation validée — transmission par SOS Amende",
+      name: "Contestation validée — transmission par Recours Permis PV",
     }),
   ).toBeVisible();
   await expect(
@@ -114,7 +114,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
 
   // 4) Juriste : la signature du client est visible dans la lettre (PDF
   //    signé régénéré) — synchronisation client → juriste. Le juriste envoie
-  //    ensuite la lettre recommandée, par nos soins (SOS Amende).
+  //    ensuite la lettre recommandée, par nos soins (Recours Permis PV).
   const ctxJuriste2 = await browser.newContext();
   const pj2 = await ctxJuriste2.newPage();
   await loginAs(pj2, "e2e-juriste@test.local");
@@ -143,7 +143,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
   ).toBeVisible();
   await expect(
     pj2.getByRole("definition").filter({
-      hasText: "Lettre recommandée avec accusé de réception (envoi par SOS Amende)",
+      hasText: "Lettre recommandée avec accusé de réception (envoi par Recours Permis PV)",
     }),
   ).toBeVisible();
   // Le formulaire d'envoi propose le choix de canal, pré-rempli au canal
@@ -153,7 +153,7 @@ test("synchronisation : pipeline juriste, lettres proposées, signature visible 
     pj2.getByLabel("Canal d'envoi de la contestation"),
   ).toHaveValue("LRAR");
   await pj2
-    .getByRole("button", { name: "Envoyer la lettre recommandée (SOS Amende)" })
+    .getByRole("button", { name: "Envoyer la lettre recommandée (Recours Permis PV)" })
     .click();
   await expect(
     pj2.getByText("Contestation envoyée à", { exact: false }),

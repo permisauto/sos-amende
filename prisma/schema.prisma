@@ -1,4 +1,4 @@
-// SOS Amende — schéma conforme à la section 4 du cahier des charges
+// Recours Permis PV — schéma conforme à la section 4 du cahier des charges
 
 generator client {
   provider = "prisma-client-js"
@@ -592,7 +592,7 @@ enum DossierStatut {
   PAYE // virement validé par l'admin — dossier payé, en attente de prise en charge par le juriste
   EN_ATTENTE_VALIDATION // lettre générée, soumise à la validation du juriste
   EN_ATTENTE_PRE_SIGNATURE // lettre validée par le juriste, en attente de la signature du client (cas B)
-  AVOCAT_REQUIS // délit détecté : aucun traitement SOS Amende, le client doit consulter un avocat (aucun débit)
+  AVOCAT_REQUIS // délit détecté : aucun traitement Recours Permis PV, le client doit consulter un avocat (aucun débit)
   PRET
   ENVOYE
   REJETE

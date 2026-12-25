@@ -23,8 +23,8 @@ export function lireDocType(v: unknown): DocTypeAnalyse | undefined {
 
 /**
  * Canaux d'envoi proposés selon le type d'infraction.
- * - AMENDE : ANTAI (envoi en ligne) ou LRAR (envoi par SOS Amende)
- * - SUSPENSION : Télérecours (envoi en ligne) ou LRAR (envoi par SOS Amende)
+ * - AMENDE : ANTAI (envoi en ligne) ou LRAR (envoi par Recours Permis PV)
+ * - SUSPENSION : Télérecours (envoi en ligne) ou LRAR (envoi par Recours Permis PV)
  */
 export function canauxEnvoi(type: InfractionType): CanalEnvoi[] {
   return type === "SUSPENSION" ? ["TELERECOURS", "LRAR"] : ["ANTAI", "LRAR"];
@@ -37,7 +37,7 @@ export function libelleCanal(canal: CanalEnvoi): string {
     case "TELERECOURS":
       return "Télérecours — envoi en ligne (tribunal administratif)";
     case "LRAR":
-      return "Lettre recommandée avec accusé de réception (envoi par SOS Amende)";
+      return "Lettre recommandée avec accusé de réception (envoi par Recours Permis PV)";
   }
 }
 

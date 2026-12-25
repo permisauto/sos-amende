@@ -133,12 +133,12 @@ export async function payerParVirement(_prev: VirementState, formData: FormData)
     const key = process.env.AUTH_RESEND_KEY?.replace(/^\uFEFF/, "").trim();
     if (key) {
       const resend = new Resend(key);
-      const from = process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>";
+      const from = process.env.EMAIL_FROM ?? "Recours Permis PV <onboarding@resend.dev>";
       const libelle = `${prixOffre(offre, optionLrar)} €`;
       await resend.emails.send({
         from,
         to: email,
-        subject: "SOS Amende — votre compte est créé, virement en attente",
+        subject: "Recours Permis PV — votre compte est créé, virement en attente",
         html: `<p>Bonjour ${prenom},</p><p>Votre dossier ${dossier.type} est en attente de virement ${libelle} (${libelleOffre(offre)})${optionLrar ? " (+ lettre recommandée)" : ""}.</p><p><strong>RIB :</strong> ${RIB.iban} / BIC ${RIB.bic} / Titulaire ${RIB.titulaire}</p><p><strong>Référence :</strong> ${dossier.id.slice(0, 8).toUpperCase()} — ${prenom} ${nom}</p><p>Dès que le virement est effectué, envoyez la référence + capture par email à contact@recours-permis-pv.com. Un juriste validera sous 24h.</p>`,
       }, { signal: AbortSignal.timeout(8_000) });
     }

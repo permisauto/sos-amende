@@ -14,7 +14,7 @@ export function SiteFooter() {
     <footer className="border-t border-zinc-200 bg-zinc-50">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-zinc-500 md:flex-row">
         <div className="flex flex-col items-center gap-1 md:items-start">
-          <p>© {new Date().getFullYear()} SOS Amende. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} Recours Permis PV. Tous droits réservés.</p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-6">
           {legal.map((item) => (

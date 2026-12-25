@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** E-mail du support SOS Amende — destinataire des messages reçus. */
+/** E-mail du support Recours Permis PV — destinataire des messages reçus. */
 export const SOS_CONTACT_EMAIL = "contact@recours-permis-pv.com";
 
 /** Sujets proposés dans le formulaire de contact (alignés sur le produit). */

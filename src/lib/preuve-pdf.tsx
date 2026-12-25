@@ -39,7 +39,7 @@ export type PreuveInfo = {
   organisme?: string;
   /** Noms des pièces jointes transmises avec la contestation. */
   preuves?: string[];
-  /** Variant « lettre recommandée avec accusé de réception » (envoi LRAR par SOS Amende). */
+  /** Variant « lettre recommandée avec accusé de réception » (envoi LRAR par Recours Permis PV). */
   lrar?: boolean;
 };
 
@@ -53,7 +53,7 @@ export async function generatePreuvePdf(
       <Page size="A4" style={styles.page}>
         <Text style={styles.title}>
           {info.lrar
-            ? "Accusé de dépôt — lettre recommandée avec accusé de réception (LRAR) envoyée par SOS Amende"
+            ? "Accusé de dépôt — lettre recommandée avec accusé de réception (LRAR) envoyée par Recours Permis PV"
             : `Accusé de dépôt — ${info.organisme ?? "ANTAI"} (portail de simulation)`}
         </Text>
         <View style={styles.row}>
@@ -98,7 +98,7 @@ export async function generatePreuvePdf(
         )}
         <Text style={styles.footer}>
           {info.lrar
-            ? "Document généré par la plateforme SOS Amende (développement). Conservez le récépissé de dépôt La Poste et l'accusé de réception qui fera foi de la notification."
+            ? "Document généré par la plateforme Recours Permis PV (développement). Conservez le récépissé de dépôt La Poste et l'accusé de réception qui fera foi de la notification."
             : `Document généré par la plateforme de simulation ${info.organisme ?? "ANTAI"} (développement). Ne constitue pas un justificatif officiel.`}
         </Text>
       </Page>

@@ -7,7 +7,7 @@
  *     la notification — offre FPS_RAPO (29 €) ;
  *  2. recours devant la Commission du contentieux du stationnement payant
  *     (CCSP, Limoges) dans le mois suivant la décision de rejet (ou le silence
- *     d'un mois) — offre FPS_CCSP (29 €). SOS Amende ne fait que préparer le
+ *     d'un mois) — offre FPS_CCSP (29 €). Recours Permis PV ne fait que préparer le
  *     dossier, n'envoie rien par la poste pour cette étape.
  *
  * Module PUR : aucune dépendance, aucune valeur en dur hors les libellés de

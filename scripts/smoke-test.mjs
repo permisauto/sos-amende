@@ -43,7 +43,7 @@ console.log(`[smoke-test] base=${baseUrl}\n`);
 const accueil = await check("Accueil", `${baseUrl}/`);
 if (accueil) {
   const html = await accueil.text();
-  if (!html.includes("SOS Amende") && !html.includes("amende")) {
+  if (!html.includes("Recours Permis PV") && !html.includes("amende")) {
     echecs++;
     console.log("FAIL contenu inattendu sur l'accueil");
   }

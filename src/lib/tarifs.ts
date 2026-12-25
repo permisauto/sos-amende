@@ -1,11 +1,11 @@
-﻿/**
+/**
  * Tarifs V1 — source unique des prix (plus de 39/59/349 éparpillés dans le
  * code).
  *
  * Offres (codes internes → libellé affiché → prix) :
  * - **AMENDE → « Amende forfaitaire » (classes 1 à 3) → 39 €**
  * - **CONTENTIEUX → « Amende de 4e ou 5e classe » → 149 €** (la consignation est
- *   payée par le client à l'administration, pas à SOS Amende)
+ *   payée par le client à l'administration, pas à Recours Permis PV)
  * - **SUSP_REP → « Recours en annulation » (REP seul) → 149 €**
  * - **SUSP_REP_REFERE → « Recours en annulation + référé urgence »
  *   (REP + référé-suspension, art. L. 521-1 CJA) → 199 €**

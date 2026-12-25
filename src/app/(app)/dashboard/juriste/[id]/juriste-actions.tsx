@@ -65,7 +65,7 @@ export function JuristeActions({
             <p className="rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
               Lettre déjà validée.{" "}
               {canalEnvoi === "LRAR"
-                ? "Canal retenu : lettre recommandée — SOS Amende envoie la lettre par nos soins. Vous pouvez basculer vers un envoi en ligne (ANTAI/Télérecours)."
+                ? "Canal retenu : lettre recommandée — Recours Permis PV envoie la lettre par nos soins. Vous pouvez basculer vers un envoi en ligne (ANTAI/Télérecours)."
                 : "Canal retenu : dépôt en ligne — le client reçoit un lien de dépôt assisté et dépose lui-même sa contestation sur le portail officiel. Relancez le lien ou basculez en lettre recommandée."}
             </p>
           </>
@@ -162,8 +162,8 @@ export function JuristeActions({
  * Envoi / bascule du canal de la contestation (lettre + pièces jointes) —
  * affiché quand la validation a été enregistrée (dossier PRET + validé). Le
  * juriste choisit ou bascule le canal au moment de l'envoi : amende → ANTAI
- * (en ligne) ou lettre recommandée (envoyée par SOS Amende) ; suspension →
- * Télérecours (en ligne) ou lettre recommandée. Pour le canal LRAR, SOS Amende
+ * (en ligne) ou lettre recommandée (envoyée par Recours Permis PV) ; suspension →
+ * Télérecours (en ligne) ou lettre recommandée. Pour le canal LRAR, Recours Permis PV
  * expédie la lettre : le juriste peut saisir le numéro de recommandé.
  */
 export function EnvoyerContestationForm({
@@ -229,7 +229,7 @@ export function EnvoyerContestationForm({
         {pending
           ? "Envoi…"
           : canal === "LRAR"
-            ? "Envoyer la lettre recommandée (SOS Amende)"
+            ? "Envoyer la lettre recommandée (Recours Permis PV)"
             : `Envoyer le lien de dépôt au client (${organisme})`}
       </button>
       {state?.error && (
@@ -239,7 +239,7 @@ export function EnvoyerContestationForm({
       )}
       {canal === "LRAR" ? (
         <p className="text-xs text-zinc-500">
-          SOS Amende expédie la lettre en recommandé avec accusé de réception
+          Recours Permis PV expédie la lettre en recommandé avec accusé de réception
           pour le compte du client : aucune action de sa part.
         </p>
       ) : (

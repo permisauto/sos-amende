@@ -182,7 +182,7 @@ export function detecterProcedure(entree: {
       voie: "DELIT",
       classe: null,
       consignationMontant: null,
-      motif: `Le document mentionne un délit (« ${marqueur} ») : SOS Amende ne traite pas les délits, un avocat est nécessaire.`,
+      motif: `Le document mentionne un délit (« ${marqueur} ») : Recours Permis PV ne traite pas les délits, un avocat est nécessaire.`,
     };
   }
 

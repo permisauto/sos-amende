@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -73,7 +73,7 @@ function isDemoId(id: string): boolean {
  * ANTAI / Télérecours dès la validation du juriste. En cas de succès le
  * dossier passe en ENVOYE avec accusé de dépôt ; en cas d'échec il reste
  * PRET/validé — le juriste peut relancer ou basculer sur le canal lettre
- * recommandée (envoyée par SOS Amende).
+ * recommandée (envoyée par Recours Permis PV).
  */
 export async function soumettreEtMarquerEnvoye(dossierId: string) {
   await requireJuristeRedacteur();
@@ -102,13 +102,13 @@ export async function soumettreEtMarquerEnvoye(dossierId: string) {
     };
   }
   // Garde-fou canal : un dossier au canal lettre recommandée ne doit jamais
-  // partir en soumission en ligne — l'envoi LRAR est effectué par SOS Amende
+  // partir en soumission en ligne — l'envoi LRAR est effectué par Recours Permis PV
   // (`envoyerParLrar`), pas par ce portail.
   if (dossier.canalEnvoi === "LRAR") {
     return {
       ok: false as const,
       error:
-        "Canal lettre recommandée retenu : la contestation est envoyée par SOS Amende (LRAR), pas en ligne.",
+        "Canal lettre recommandée retenu : la contestation est envoyée par Recours Permis PV (LRAR), pas en ligne.",
     };
   }
 
@@ -138,7 +138,7 @@ export async function soumettreEtMarquerEnvoye(dossierId: string) {
   );
   if (!result.ok) {
     // Rollback : retour en PRET (lettre validée) — le juriste relance ou
-    // bascule sur le canal lettre recommandée (SOS Amende) via
+    // bascule sur le canal lettre recommandée (Recours Permis PV) via
     // `envoyerContestation`.
     await prisma.dossier.update({
       where: { id: dossier.id },
@@ -556,7 +556,7 @@ export async function validerDossier(
     redirect(`/dashboard/juriste/${dossier.id}?valide=ok`);
   }
 
-  // Canal LRAR : SOS Amende envoie la lettre par nos soins ; le juriste
+  // Canal LRAR : Recours Permis PV envoie la lettre par nos soins ; le juriste
   // déclenche le dépôt via `envoyerContestation`.
   if (canal === "LRAR") {
     redirect(`/dashboard/juriste/${dossier.id}?valide=ok`);
@@ -570,7 +570,7 @@ export async function validerDossier(
 /**
  * Relance / déclenchement de l'envoi par le juriste quand la validation a été
  * enregistrée (dossier PRET + validé, jamais ENVOYE). Pour le canal LRAR,
- * l'envoi est fait par nos soins (SOS Amende expédie la lettre recommandée) :
+ * l'envoi est fait par nos soins (Recours Permis PV expédie la lettre recommandée) :
  * le juriste enregistre le dépôt et le numéro de recommandé. Pour un canal en
  * ligne (ANTAI / Télérecours), le lien de dépôt assisté est (ré)envoyé au
  * client — pas de soumission automatique.
@@ -628,7 +628,7 @@ export async function envoyerContestation(
     canal = canalSaisi as CanalEnvoi;
   }
 
-  // Canal LRAR : l'envoi est effectué par SOS Amende (par nos soins). Le
+  // Canal LRAR : l'envoi est effectué par Recours Permis PV (par nos soins). Le
   // juriste enregistre le dépôt de la lettre recommandée avec accusé de
   // réception — l'accusé de dépôt est généré sur-le-champ.
   if (canal === "LRAR") {
@@ -669,7 +669,7 @@ export async function envoyerContestation(
 }
 
 /**
- * Envoi LRAR par nos soins : SOS Amende expédie la lettre recommandée avec
+ * Envoi LRAR par nos soins : Recours Permis PV expédie la lettre recommandée avec
  * accusé de réception pour le compte du client. Verrou atomique PRET → ENVOYE
  * (jamais d'envoi en ligne sur ce canal), accusé de dépôt LRAR généré et
  * rattaché au courrier existant.
@@ -762,7 +762,7 @@ async function envoyerParLrar(
       data: {
         dossierId: dossier.id,
         type: "ENVOI",
-        detail: `Envoyé par SOS Amende en lettre recommandée avec accusé de réception (n° ${numero}) — ${destinataireLrar(dossier.type)}.`,
+        detail: `Envoyé par Recours Permis PV en lettre recommandée avec accusé de réception (n° ${numero}) — ${destinataireLrar(dossier.type)}.`,
       },
     }),
   ]);

@@ -10,7 +10,7 @@ export default function ConfidentialitePage() {
     <LegalPage title="Politique de confidentialité" updatedAt="9 novembre 2026">
       <h2 className="text-lg font-semibold text-zinc-900">1. Responsable du traitement</h2>
       <p>
-        SOS Amende est un service édité par DIXIT LLC (30 N Gould St, Ste N,
+        Recours Permis PV est un service édité par DIXIT LLC (30 N Gould St, Ste N,
         Sheridan, WY 82801, États-Unis), qui agit en qualité de responsable de
         traitement des données personnelles collectées dans le cadre du Service,
         conformément au Règlement (UE) 2016/679 (« RGPD ») et à la loi
@@ -26,7 +26,7 @@ export default function ConfidentialitePage() {
         montant), les pièces jointes versées au Dossier, ainsi que la preuve de
         virement téléversée lors d&apos;un paiement par virement (conservée 10 ans au
         titre des obligations comptables). Aucune donnée de carte bancaire
-        n&apos;est traitée ni conservée par SOS Amende : le paiement par carte est
+        n&apos;est traitée ni conservée par Recours Permis PV : le paiement par carte est
         intégralement géré par le prestataire Stripe.
       </p>
       <p>

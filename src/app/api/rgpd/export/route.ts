@@ -56,7 +56,7 @@ export async function GET() {
 
   const exportData = {
     genererLe: new Date().toISOString(),
-    logiciel: "SOS Amende",
+    logiciel: "Recours Permis PV",
     utilisateur: {
       id: user.id,
       email: user.email,

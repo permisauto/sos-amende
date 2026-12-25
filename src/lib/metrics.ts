@@ -12,7 +12,7 @@ const register = new Registry();
 collectDefaultMetrics({ register, prefix: 'nodejs_' });
 
 // ============================================
-// MÉTRIQUES BUSINESS (SOS Amende)
+// MÉTRIQUES BUSINESS (Recours Permis PV)
 // ============================================
 
 // Compteurs

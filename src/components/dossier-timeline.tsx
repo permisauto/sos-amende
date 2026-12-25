@@ -5,7 +5,7 @@ const EVENT_LABELS: Record<string, string> = {
   EN_ATTENTE: "En attente de validation du juriste",
   SIGNATURE: "Lettre signée électroniquement",
   VALIDATION: "Validation par le juriste",
-  ENVOI: "Contestation envoyée par SOS Amende",
+  ENVOI: "Contestation envoyée par Recours Permis PV",
   VERIFICATION_POUSSEE: "Vérification poussée relancée",
   DECISION: "Décision OMP enregistrée",
   REJET: "Dossier rejeté",

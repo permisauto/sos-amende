@@ -11,7 +11,7 @@ export default function RemboursementPage() {
     <LegalPage title="Politique de remboursement" updatedAt="10 novembre 2026">
       <h2 className="text-lg font-semibold text-zinc-900">1. Champ d'application</h2>
       <p>
-        La présente politique concerne SOS Amende (recours-permis-pv.com),
+        La présente politique concerne Recours Permis PV (recours-permis-pv.com),
         service édité par DIXIT LLC, société à responsabilité limitée
         immatriculée dans l'État du Wyoming (États-Unis) sous le numéro
         2026-002016662, dont le siège social est situé 30 N Gould St, Ste N,
@@ -68,11 +68,11 @@ export default function RemboursementPage() {
 
       <h2 className="text-lg font-semibold text-zinc-900">6. Résultat de la contestation</h2>
       <p>
-        SOS Amende fournit un logiciel d'aide administrative avec validation par un
+        Recours Permis PV fournit un logiciel d'aide administrative avec validation par un
         juriste, sans garantie du résultat. Le rejet de votre contestation par
         l'autorité compétente (officier du ministère public, préfet,
         juridiction) n'ouvre pas droit à remboursement, sauf manquement de
-        SOS Amende à ses obligations.
+        Recours Permis PV à ses obligations.
       </p>
 
       <h2 className="text-lg font-semibold text-zinc-900">7. Comment demander un remboursement</h2>

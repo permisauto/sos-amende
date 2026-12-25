@@ -17,7 +17,7 @@ export default function CgvPage() {
         société à responsabilité limitée immatriculée dans l&apos;État du Wyoming
         (États-Unis) sous le numéro 2026-002016662, dont le siège social est
         situé 30 N Gould St, Ste N, Sheridan, WY 82801, États-Unis (ci-après
-        « SOS Amende »). Les coordonnées complètes de l&apos;éditeur figurent dans
+        « Recours Permis PV »). Les coordonnées complètes de l&apos;éditeur figurent dans
         les mentions légales du Site. Contact : contact@recours-permis-pv.com.
       </p>
       <p>
@@ -53,7 +53,7 @@ export default function CgvPage() {
 
       <h2 className="text-lg font-semibold text-zinc-900">Article 3. Description du Service</h2>
       <p>
-        SOS Amende met à la disposition du Client un logiciel en ligne d&apos;aide
+        Recours Permis PV met à la disposition du Client un logiciel en ligne d&apos;aide
         administrative à la
         préparation de la contestation d&apos;une amende forfaitaire (requête en
         exonération) ou d&apos;une décision de rétention, de suspension ou
@@ -75,7 +75,7 @@ export default function CgvPage() {
         <li>
           Transmission de la contestation : soit par lettre recommandée avec
           accusé de réception (option payante) ; soit par dépôt assisté sur le
-          portail officiel, SOS Amende fournissant au Client le lien et les
+          portail officiel, Recours Permis PV fournissant au Client le lien et les
           pièces nécessaires ;
         </li>
         <li>
@@ -92,13 +92,13 @@ export default function CgvPage() {
         dépôt. Le Client dépose lui-même ces documents, en son nom et sous sa
         responsabilité, selon les modalités indiquées dans le guide, notamment
         depuis son propre compte Télérecours Citoyens pour le tribunal
-        administratif. SOS Amende n&apos;agit pas devant le tribunal à la place du
+        administratif. Recours Permis PV n&apos;agit pas devant le tribunal à la place du
         Client et ne garantit pas l&apos;issue de la procédure. Lorsque
         l&apos;assistance d&apos;un avocat est obligatoire, le Client est invité à
         consulter un avocat de son choix.
       </p>
       <p>
-        SOS Amende n&apos;est pas un cabinet d&apos;avocats. Le Client reste libre
+        Recours Permis PV n&apos;est pas un cabinet d&apos;avocats. Le Client reste libre
         d&apos;envoyer la lettre générée ou de contester directement auprès des
         autorités compétentes.
       </p>
@@ -115,7 +115,7 @@ export default function CgvPage() {
       <p>
         Le paiement s&apos;effectue au choix du Client : par carte bancaire
         (paiement sécurisé géré par le prestataire Stripe — aucune donnée de
-        carte n&apos;est traitée ni conservée par SOS Amende) ou par virement
+        carte n&apos;est traitée ni conservée par Recours Permis PV) ou par virement
         bancaire. Pour le virement, les coordonnées du compte bénéficiaire (RIB)
         sont communiquées au Client au moment de la finalisation du Dossier ; le
         Client effectue lui-même le virement depuis son établissement bancaire.
@@ -141,7 +141,7 @@ export default function CgvPage() {
         Les faits qualifiés de délit (notamment convocation devant le tribunal
         correctionnel, amende forfaitaire délictuelle, conduite sans permis ou
         sans assurance) ne relèvent pas du Service : ils exigent l&apos;assistance
-        d&apos;un avocat. SOS Amende oriente alors le Client vers un avocat
+        d&apos;un avocat. Recours Permis PV oriente alors le Client vers un avocat
         partenaire. <strong>Aucun paiement n&apos;est débité</strong> pour un tel
         dossier.
       </p>
@@ -151,7 +151,7 @@ export default function CgvPage() {
         Pour les contraventions de 4e et 5e classe, la contestation suppose une
         consignation préalable du montant de l&apos;amende, versée par le Client
         directement à l&apos;administration. Cette somme ne constitue pas un
-        paiement du Service et n&apos;est jamais encaissée par SOS Amende ; elle
+        paiement du Service et n&apos;est jamais encaissée par Recours Permis PV ; elle
         est restituée au Client si la contestation aboutit.
       </p>
 
@@ -208,7 +208,7 @@ export default function CgvPage() {
         droit de rétractation dès que le Service aura été pleinement exécuté
         (articles L. 221-25 et L. 221-28 du Code de la consommation). Cette
         demande et cette reconnaissance sont matérialisées par une case à cocher
-        obligatoire, dont SOS Amende conserve la trace (date, heure, Client et
+        obligatoire, dont Recours Permis PV conserve la trace (date, heure, Client et
         texte accepté). Sans cette case cochée, la Commande ne peut pas être
         validée.
       </p>
@@ -221,7 +221,7 @@ export default function CgvPage() {
         dans les conditions de l&apos;article 4.
       </p>
       <p>
-        <strong>Comment se rétracter.</strong> Le Client informe SOS Amende de
+        <strong>Comment se rétracter.</strong> Le Client informe Recours Permis PV de
         sa décision de se rétracter par une déclaration dénuée d&apos;ambiguïté
         envoyée à contact@recours-permis-pv.com, en utilisant s&apos;il le souhaite le
         modèle de formulaire ci-dessous. Il suffit que la communication relative
@@ -231,7 +231,7 @@ export default function CgvPage() {
       <p>
         <em>Modèle de formulaire de rétractation</em> (à compléter et renvoyer
         uniquement si vous souhaitez vous rétracter) : « À l&apos;attention de
-        DIXIT LLC (SOS Amende), contact@recours-permis-pv.com. Je vous notifie
+        DIXIT LLC (Recours Permis PV), contact@recours-permis-pv.com. Je vous notifie
         par la présente ma rétractation du contrat portant sur le Service
         suivant : [désignation du Service]. Commandé le : [date]. Nom du
         Client : [nom]. Adresse du Client : [adresse]. Date : [date]. Signature
@@ -247,7 +247,7 @@ export default function CgvPage() {
       </p>
       <p>
         Il appartient au Client de respecter les délais légaux qui s&apos;appliquent
-        à sa situation. Les délais et les rappels indiqués par SOS Amende dans le
+        à sa situation. Les délais et les rappels indiqués par Recours Permis PV dans le
         Dossier sont fournis à titre indicatif, sur la base des informations
         saisies par le Client, et ne constituent pas une garantie de recevabilité
         de la contestation ni de son expédition dans le délai.
@@ -255,14 +255,14 @@ export default function CgvPage() {
 
       <h2 className="text-lg font-semibold text-zinc-900">Article 9. Responsabilité et garanties légales</h2>
       <p>
-        SOS Amende s&apos;engage à mettre en œuvre un outil conforme aux textes en
+        Recours Permis PV s&apos;engage à mettre en œuvre un outil conforme aux textes en
         vigueur et à n&apos;utiliser que des fondements juridiques préalablement
         validés. Le Service ne garantit pas le succès d&apos;une contestation : la
         décision appartient aux autorités compétentes (officier du ministère
         public, préfet, juridiction).
       </p>
       <p>
-        SOS Amende ne saurait être tenue responsable du rejet d&apos;une contestation
+        Recours Permis PV ne saurait être tenue responsable du rejet d&apos;une contestation
         pour un motif étranger à l&apos;exécution du présent contrat (absence de
         consignation, non-respect des délais par le Client, informations
         inexactes fournies par le Client, désistement). Le Service peut être
@@ -305,7 +305,7 @@ export default function CgvPage() {
         réclamation.
       </p>
       <p>
-        SOS Amende s&apos;engage à traiter chaque réclamation avec impartialité,
+        Recours Permis PV s&apos;engage à traiter chaque réclamation avec impartialité,
         équité et gratuité : la réclamation est examinée, lorsque l&apos;organisation
         le permet, par une personne qui n&apos;a pas participé à l&apos;instruction du
         Dossier concerné ; le Client peut présenter ses observations et ses
@@ -314,7 +314,7 @@ export default function CgvPage() {
         réception de sa réclamation.
       </p>
       <p>
-        Cette procédure amiable est interne à SOS Amende. Elle ne constitue pas
+        Cette procédure amiable est interne à Recours Permis PV. Elle ne constitue pas
         une médiation de la consommation au sens des articles L. 611-1 et
         suivants du Code de la consommation et elle ne prive le Client d&apos;aucun
         recours : il reste libre de recourir à tout mode alternatif de
@@ -324,7 +324,7 @@ export default function CgvPage() {
 
       <h2 className="text-lg font-semibold text-zinc-900">Article 13. Force majeure</h2>
       <p>
-        SOS Amende ne saurait être tenue responsable en cas d&apos;inexécution de ses
+        Recours Permis PV ne saurait être tenue responsable en cas d&apos;inexécution de ses
         engagements due à un cas de force majeure au sens de l&apos;article 1218 du
         Code civil (catastrophes naturelles, émeutes, guerres, épidémies,
         défaillance des réseaux de télécommunication hors de son contrôle).
@@ -334,7 +334,7 @@ export default function CgvPage() {
 
       <h2 className="text-lg font-semibold text-zinc-900">Article 14. Modification des CGV, droit applicable et juridiction</h2>
       <p>
-        SOS Amende peut modifier les présentes CGV. Les CGV applicables sont
+        Recours Permis PV peut modifier les présentes CGV. Les CGV applicables sont
         celles en vigueur à la date de la Commande.
       </p>
       <p>

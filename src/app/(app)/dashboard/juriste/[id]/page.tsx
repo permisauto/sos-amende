@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireJuriste } from "@/lib/dal";
@@ -779,11 +779,11 @@ export default async function JuristeCasePage(
     item.statut === "EN_ATTENTE_VALIDATION"
       ? "Lettre générée par le moteur, à relire.                   Corrigez, relancez la vérification des failles si nécessaire, puis approuvez — la contestation sera transmise au canal choisi."
       : item.statut === "EN_ATTENTE_PRE_SIGNATURE"
-        ? "Lettre validée par vos soins : le client doit maintenant la signer. Une fois signée, il recevra le lien de dépôt assisté pour transmettre sa contestation sur le portail officiel (sauf canal LRAR, envoyé par SOS Amende)."
+        ? "Lettre validée par vos soins : le client doit maintenant la signer. Une fois signée, il recevra le lien de dépôt assisté pour transmettre sa contestation sur le portail officiel (sauf canal LRAR, envoyé par Recours Permis PV)."
         : item.statut === "A_VERIFIER"
           ? "Lettre générée par le moteur, à relire et corriger avant la signature du client."
           : item.statut === "PRET"
-            ? "Lettre signée par le client, à consulter en lecture seule. Choisissez le canal d'envoi (en ligne ou lettre recommandée avec accusé de réception — SOS Amende envoie par nos soins) puis approuvez la contestation — la signature du client est conservée en cas de correction."
+            ? "Lettre signée par le client, à consulter en lecture seule. Choisissez le canal d'envoi (en ligne ou lettre recommandée avec accusé de réception — Recours Permis PV envoie par nos soins) puis approuvez la contestation — la signature du client est conservée en cas de correction."
             : `Lettre de contestation transmise à ${organismeEnvoi(item.type)} pour ce dossier.`;
 
   return (
@@ -886,11 +886,11 @@ export default async function JuristeCasePage(
             Lettre validée — le client est notifié et doit maintenant la
             signer. Dès sa signature, il recevra le lien de dépôt pour
             transmettre sa contestation sur le portail officiel (sauf canal
-            LRAR, envoyé par SOS Amende).
+            LRAR, envoyé par Recours Permis PV).
           </div>
         ) : (
           <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            Lettre validée — SOS Amende transmet la contestation par nos soins
+            Lettre validée — Recours Permis PV transmet la contestation par nos soins
             (canal lettre recommandée) : le dépôt est enregistré par le
             juriste. Vous pouvez aussi réenvoyer le lien de dépôt au client.
           </div>
@@ -1214,7 +1214,7 @@ export default async function JuristeCasePage(
                       <p className="rounded-xl bg-sky-50 px-4 py-2.5 text-sm text-sky-800">
                         Valider la lettre finale pour déclencher
                         l&apos;envoi (canal ANTAI, Télérecours, ou lettre
-                        recommandée envoyée par SOS Amende) — la recherche
+                        recommandée envoyée par Recours Permis PV) — la recherche
                         peut être affinée avant validation.
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
@@ -1373,7 +1373,7 @@ export default async function JuristeCasePage(
                 {item.canalEnvoi === "LRAR"
                   ? destinataireLrar(item.type)
                   : organismeEnvoi(item.type)}{" "}
-                — par SOS Amende. À la réception de la réponse de
+                — par Recours Permis PV. À la réception de la réponse de
                 l&apos;OMP, enregistrez la décision pour clore le dossier.
               </p>
 
@@ -1385,7 +1385,7 @@ export default async function JuristeCasePage(
 
               {item.decisionAttendueLe && !item.decisionRecupereeLe && (
                 <p className="mt-3 rounded-xl bg-white px-4 py-2.5 text-xs text-emerald-700">
-                  Décision suivie automatiquement : SOS Amende interroge le
+                  Décision suivie automatiquement : Recours Permis PV interroge le
                   portail (déposé le{" "}
                   {item.decisionAttendueLe.toLocaleDateString("fr-FR")}). Le
                   dossier passera « Résolu » dès que la réponse est lue — sinon
@@ -1442,7 +1442,7 @@ export default async function JuristeCasePage(
               )}
               {item.decisionRecupereeLe && (
                 <p className="mt-2 text-xs text-emerald-700">
-                  Décision récupérée automatiquement par SOS Amende (portail
+                  Décision récupérée automatiquement par Recours Permis PV (portail
                   officiel) le {item.decisionRecupereeLe.toLocaleDateString("fr-FR")}.
                 </p>
               )}

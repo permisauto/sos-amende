@@ -4,7 +4,7 @@ import { verifyEmailToken } from "@/auth";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Vérification d'email - SOS Amende",
+  title: "Vérification d'email - Recours Permis PV",
 };
 
 interface Props {

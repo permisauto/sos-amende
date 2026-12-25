@@ -57,7 +57,7 @@ export async function POST(req: Request) {
 
   const key = process.env.AUTH_RESEND_KEY?.replace(/^\uFEFF/, "").trim();
   const from =
-    process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>";
+    process.env.EMAIL_FROM ?? "Recours Permis PV <onboarding@resend.dev>";
   if (!key) {
     console.log(
       `[contact] Pas de clé Resend — message non envoyé (${email}, sujet « ${sujet} »)`,
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       resend.emails.send({
         from,
         to: email,
-        subject: "SOS Amende — nous avons bien reçu votre message",
+        subject: "Recours Permis PV — nous avons bien reçu votre message",
         html: `<p>Bonjour ${echapper(nom)},</p><p>Nous avons bien reçu votre message. Nous vous répondrons sous 7 jours.</p><p>Rappel : nous répondons aux questions sur le service, pas aux questions juridiques sur votre situation ; n'envoyez pas de documents ni de données sensibles par email.</p>`,
       }),
     ]);

@@ -188,7 +188,7 @@ export function PricingOffres() {
       </div>
 
       <p className="text-center text-xs text-zinc-500">
-        SOS Amende envoie votre contestation en lettre recommandée avec accusé de réception.
+        Recours Permis PV envoie votre contestation en lettre recommandée avec accusé de réception.
         Sans cette option, vous déposez vous-même sur le portail officiel (guide fourni).
       </p>
 
@@ -220,7 +220,7 @@ export function PricingOffres() {
               "Relecture et validation par nos juristes",
               "Guide de dépôt et suivi",
             ]}
-            aSavoir="La consignation est versée par vous à l'administration, pas à SOS Amende."
+            aSavoir="La consignation est versée par vous à l'administration, pas à Recours Permis PV."
             href="/deposer?type=AMENDE&nature=CONTENTIEUX"
             cta="Analyser mon avis"
           />

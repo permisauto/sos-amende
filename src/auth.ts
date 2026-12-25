@@ -16,7 +16,7 @@ const resend = cleanResendKey ? new ResendClient(cleanResendKey) : null;
 // Expéditeur des e-mails (Resend). Configurable via EMAIL_FROM : en prod, il
 // doit être un domaine vérifié sur Resend, sinon Resend refuse l'envoi (le
 // domaine sandbox onboarding@resend.dev n'expédie qu'aux adresses testées).
-const EMAIL_FROM = (process.env.EMAIL_FROM ?? "SOS Amende <onboarding@resend.dev>").replace(/\uFEFF/g, "").trim();
+const EMAIL_FROM = (process.env.EMAIL_FROM ?? "Recours Permis PV <onboarding@resend.dev>").replace(/\uFEFF/g, "").trim();
 
 // Base de données des jetons de vérification d'email
 const EMAIL_TOKEN_EXPIRY_MS = 24 * 60 * 60 * 1000;
@@ -116,10 +116,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await resend.emails.send({
           from: EMAIL_FROM,
           to: identifier,
-          subject: "Vérifiez votre adresse email - SOS Amende",
+          subject: "Vérifiez votre adresse email - Recours Permis PV",
           html: `
             <p>Bonjour,</p>
-            <p>Merci de vous être inscrit à SOS Amende. Veuillez vérifier votre adresse email en cliquant sur le lien ci-dessous :</p>
+            <p>Merci de vous être inscrit à Recours Permis PV. Veuillez vérifier votre adresse email en cliquant sur le lien ci-dessous :</p>
             <p><a href="${verificationUrl}">${verificationUrl}</a></p>
             <p>Ce lien est valable 24 heures.</p>
             <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>

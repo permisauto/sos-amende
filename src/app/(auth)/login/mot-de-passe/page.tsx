@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/dal";
 import { MotDePasseForm } from "./mot-de-passe-form";
 
-export const metadata: Metadata = { title: "Créer mon mot de passe — SOS Amende" };
+export const metadata: Metadata = { title: "Créer mon mot de passe — Recours Permis PV" };
 
 export default async function MotDePassePage({
   searchParams,

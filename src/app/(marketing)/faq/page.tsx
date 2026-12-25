@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PRIX_AMENDE, PRIX_CONTENTIEUX, PRIX_SUSPENSION, PRIX_OPTION_LRAR } from "@/lib/tarifs";
 
 export const metadata: Metadata = {
-  title: "Questions fréquentes (FAQ) — SOS Amende",
+  title: "Questions fréquentes (FAQ) — Recours Permis PV",
   description:
     "Réponses aux questions les plus courantes : fonctionnement, prix, paiement, délais, rétractation et protection des données.",
 };
@@ -14,14 +14,14 @@ const SECTIONS: { titre: string; faqs: Faq[] }[] = [
     titre: "Le service",
     faqs: [
       {
-        question: "Qu'est-ce que SOS Amende ?",
+        question: "Qu'est-ce que Recours Permis PV ?",
         reponse:
-          "SOS Amende est un logiciel en ligne d'aide administrative à la préparation de la contestation d'une amende forfaitaire (requête en exonération) ou d'une décision de rétention, de suspension ou d'invalidation du permis de conduire. Il vous guide de l'analyse de votre document jusqu'à l'envoi de votre contestation.",
+          "Recours Permis PV est un logiciel en ligne d'aide administrative à la préparation de la contestation d'une amende forfaitaire (requête en exonération) ou d'une décision de rétention, de suspension ou d'invalidation du permis de conduire. Il vous guide de l'analyse de votre document jusqu'à l'envoi de votre contestation.",
       },
       {
-        question: "SOS Amende est-il un cabinet d'avocats ?",
+        question: "Recours Permis PV est-il un cabinet d'avocats ?",
         reponse:
-          "Non. SOS Amende est un logiciel d'aide administrative. Il ne fournit pas de conseil juridique, n'assure aucune représentation en justice et ne garantit pas le résultat d'une contestation. Si votre situation relève d'un délit, nous vous orientons vers un avocat.",
+          "Non. Recours Permis PV est un logiciel d'aide administrative. Il ne fournit pas de conseil juridique, n'assure aucune représentation en justice et ne garantit pas le résultat d'une contestation. Si votre situation relève d'un délit, nous vous orientons vers un avocat.",
       },
       {
         question: "Comment se déroule la contestation, étape par étape ?",
@@ -75,7 +75,7 @@ const SECTIONS: { titre: string; faqs: Faq[] }[] = [
       {
         question: "Qu'est-ce que la consignation ?",
         reponse:
-          "Pour les contraventions de 4e et 5e classe, la contestation suppose une consignation préalable du montant de l'amende, versée directement à l'administration. Cette somme n'est jamais encaissée par SOS Amende et vous est restituée si la contestation aboutit.",
+          "Pour les contraventions de 4e et 5e classe, la contestation suppose une consignation préalable du montant de l'amende, versée directement à l'administration. Cette somme n'est jamais encaissée par Recours Permis PV et vous est restituée si la contestation aboutit.",
       },
       {
         question: "Et si c'est un délit ?",
@@ -116,7 +116,7 @@ export default function FaqPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-3xl font-bold">Questions fréquentes</h1>
       <p className="mt-2 text-sm text-zinc-500">
-        Les réponses aux questions les plus courantes sur SOS Amende.
+        Les réponses aux questions les plus courantes sur Recours Permis PV.
       </p>
 
       <div className="mt-10 flex flex-col gap-10">
