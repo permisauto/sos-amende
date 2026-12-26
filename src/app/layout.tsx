@@ -35,20 +35,37 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "Recours Permis PV — Contester vos amendes et défendre votre permis",
+    default: "Recours Permis PV : Contester une amende ou une suspension de permis",
     template: "%s · Recours Permis PV",
   },
   description:
-    "Contestez vos amendes routières et votre suspension de permis en quelques clics : analyse des motifs, courrier de recours prêt à envoyer, suivi des délais.",
+    "Analysez gratuitement votre avis de contravention ou décision de suspension de permis (48SI, référé). Générez votre lettre de recours juridique en 3 minutes.",
   metadataBase: getBaseUrl(),
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Recours Permis PV — Contester vos amendes",
-    description: "Analyse des motifs de contestation, lettre relue, corrigée et validée par nos juristes spécialistes en droit routier, suivi LRAR.",
+    title: "Recours Permis PV : Contester une amende ou une suspension de permis",
+    description:
+      "Analysez gratuitement votre avis de contravention ou décision de suspension de permis (48SI, référé). Générez votre lettre de recours juridique en 3 minutes.",
+    url: "/",
+    siteName: "Recours Permis PV",
     locale: "fr_FR",
     type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Recours Permis PV" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Recours Permis PV : Contester une amende ou une suspension de permis",
+    description:
+      "Analysez gratuitement votre avis de contravention ou décision de suspension de permis (48SI, référé). Générez votre lettre de recours juridique en 3 minutes.",
+    images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
+  // Vérification Google Search Console : renseigner
+  // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION dans Vercel (valeur = le "content"
+  // fourni par Google, méthode « Balise HTML »). Vide = balise absente.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

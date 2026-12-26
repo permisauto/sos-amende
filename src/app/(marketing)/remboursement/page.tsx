@@ -4,6 +4,8 @@ import { PRIX_AMENDE, PRIX_CONTENTIEUX, PRIX_SUSPENSION, PRIX_OPTION_LRAR } from
 
 export const metadata: Metadata = {
   title: "Politique de remboursement",
+  description:
+    "Politique de remboursement de Recours Permis PV : conditions de remboursement, droit de rétractation de 14 jours et cas de remboursement du service de contestation.",
 };
 
 export default function RemboursementPage() {

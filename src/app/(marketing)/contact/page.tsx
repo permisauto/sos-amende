@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { SOS_CONTACT_EMAIL } from "@/lib/contact-form";
 import { ContactForm } from "./contact-form";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Contactez l'équipe Recours Permis PV pour toute question sur la contestation d'une amende ou d'une suspension de permis.",
+};
 
 export default function ContactPage() {
   return (
