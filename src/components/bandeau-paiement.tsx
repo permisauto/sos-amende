@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/prisma/generated-client";
+import { PaiementConfirmeTracker } from "@/components/paiement-confirme-tracker";
 
 // Hors composant : la règle de pureté React ne s'applique pas aux fonctions
 // module — le composant lui reste idempotent.
@@ -19,16 +21,25 @@ function estRecent(d: Date | string | null): boolean {
  */
 export async function BandeauPaiement({ userId }: { userId: string }) {
   let dernier: {
+    id: string;
     status: string;
     refusMotif: string | null;
     valideLe: Date | null;
     payeLe: Date | null;
+    amount: Prisma.Decimal;
   } | null = null;
   try {
     dernier = await prisma.payment.findFirst({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      select: { status: true, refusMotif: true, valideLe: true, payeLe: true },
+      select: {
+        id: true,
+        status: true,
+        refusMotif: true,
+        valideLe: true,
+        payeLe: true,
+        amount: true,
+      },
     });
   } catch {
     return null;
@@ -64,14 +75,20 @@ export async function BandeauPaiement({ userId }: { userId: string }) {
 
   if (dernier.status === "PAID" && estRecent(dernier.payeLe ?? dernier.valideLe)) {
     return (
-      <div
-        data-testid="bandeau-paiement-valide"
-        className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
-      >
-        <p className="font-semibold">
-          ✓ Paiement validé — votre dossier est débloqué.
-        </p>
-      </div>
+      <>
+        <div
+          data-testid="bandeau-paiement-valide"
+          className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+        >
+          <p className="font-semibold">
+            ✓ Paiement validé — votre dossier est débloqué.
+          </p>
+        </div>
+        <PaiementConfirmeTracker
+          paymentId={dernier.id}
+          montant={Number(dernier.amount ?? 0)}
+        />
+      </>
     );
   }
 

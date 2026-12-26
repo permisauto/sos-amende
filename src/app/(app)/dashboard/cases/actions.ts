@@ -72,6 +72,7 @@ import {
   marquerDepotEnvoye,
   peutActiverDepotEnLigne,
 } from "@/lib/lien-depot";
+import { parseAttribution } from "@/lib/attribution";
 
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const MAX_SIZE = 8 * 1024 * 1024; // 8 Mo
@@ -95,6 +96,11 @@ export async function createDossier(
     ["AMENDE", "CONTENTIEUX", "FPS", "SUSPENSION"].includes(rawNature)
       ? rawNature
       : null;
+  // Attribution marketing (UTM/gclid) capturée côté client après consentement.
+  // Stockée dans extractedData (JSON, aucune migration). Whitelist stricte : on
+  // ne retient que les clés connues, bornées en longueur — jamais de données
+  // sensibles (pas de nom, plaque, numéro de permis, contenu de document).
+  const attribution = parseAttribution(formData.get("attribution"));
 
   const parsedType = z.enum(["AMENDE", "SUSPENSION"]).safeParse(type);
   if (!parsedType.success) {
@@ -160,7 +166,13 @@ export async function createDossier(
           pvUrl,
           pvTexte: null, // complété après l'OCR (best-effort)
           prix,
-          extractedData: natureDocument ? { natureDocument } : {},
+          extractedData: {
+            ...(natureDocument ? { natureDocument } : {}),
+            // Attribution marketing : peut être vide — ne bloque jamais.
+            ...(Object.keys(attribution).length > 0
+              ? { attribution }
+              : {}),
+          },
         },
       });
       await tx.dossierEvent.create({
@@ -248,6 +260,9 @@ export async function createDossier(
       );
       // Conserve la nature de document choisie dans le menu (indicative, corrigible).
       if (natureDocument) prefill.natureDocument = natureDocument;
+      // L'écriture OCR remplace extractedData : on reporte aussi l'attribution
+      // marketing capturée au dépôt (elle ne doit pas être perdue au re-update).
+      if (Object.keys(attribution).length > 0) prefill.attribution = attribution;
       await prisma.dossier.update({
         where: { id: dossier.id },
         data: {
@@ -453,6 +468,16 @@ export async function analyserDossier(
     // relances d'analyse — c'est lui qui décide du débit à la validation.
     ...(typeof anterieur.creditConsome === "boolean"
       ? { creditConsome: anterieur.creditConsome }
+      : {}),
+    // Attribution marketing (UTM/gclid) : capturée au dépôt, conservée telle
+    // quelle — elle n'est pas recalculée par l'analyse.
+    ...(typeof anterieur.attribution === "object" &&
+    anterieur.attribution !== null
+      ? {
+          attribution: parseAttribution(
+            JSON.stringify(anterieur.attribution),
+          ),
+        }
       : {}),
   };
 
