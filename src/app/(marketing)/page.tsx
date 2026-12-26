@@ -97,6 +97,14 @@ export default function HomePage() {
             >
               Contester une amende
             </Link>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-emerald-700">
+              <Link href="/contester-amende-exces-vitesse-radar" className="hover:underline">
+                Excès de vitesse
+              </Link>
+              <Link href="/contester-amende-usurpation-plaque" className="hover:underline">
+                Usurpation de plaque
+              </Link>
+            </div>
           </div>
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6">
             <p className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
@@ -127,6 +135,14 @@ export default function HomePage() {
           >
             Défendre mon permis
           </Link>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-emerald-700">
+            <Link href="/contester-suspension-permis-prefet" className="hover:underline">
+              Suspension par le préfet
+            </Link>
+            <Link href="/recours-lettre-48si-permis-invalide" className="hover:underline">
+              Lettre 48SI
+            </Link>
+          </div>
         </div>
       </section>
 
