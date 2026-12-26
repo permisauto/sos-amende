@@ -17,7 +17,10 @@ function libellePrix(type: string, nature?: string): string {
   return `${PRIX_AMENDE} € / amende`;
 }
 
-export const metadata: Metadata = { title: "Paiement — finaliser votre dossier" };
+export const metadata: Metadata = {
+  title: "Paiement — finaliser votre dossier",
+  robots: { index: false, follow: false },
+};
 
 export default async function PaiementPublicPage(props: {
   searchParams: Promise<{ type?: string; nature?: string; offre?: string }>;
