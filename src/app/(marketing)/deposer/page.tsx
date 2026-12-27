@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { DeposerClient } from "./deposer-client";
 
-export const metadata: Metadata = { title: "Déposer votre dossier — analyse gratuite" };
+export const metadata: Metadata = {
+  title: "Déposer votre dossier — analyse gratuite",
+  description:
+    "Déposez votre avis de contravention ou décision de suspension de permis. Analyse gratuite des motifs de contestation, lettre de recours générée en quelques minutes.",
+};
 
 export default async function DeposerPage(props: { searchParams: Promise<{ type?: string; nature?: string }> }) {
   const sp = await props.searchParams;

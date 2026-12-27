@@ -31,6 +31,19 @@ const nextConfig = {
     }
     return config;
   },
+
+  // 4. Redirection www → domaine apex (une seule version canonique du site).
+  //    http → https est géré automatiquement par Vercel.
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.recours-permis-pv.com' }],
+        destination: 'https://recours-permis-pv.com/:path*',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

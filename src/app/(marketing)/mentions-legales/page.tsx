@@ -3,6 +3,8 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
+  description:
+    "Mentions légales de Recours Permis PV : éditeur, hébergement, propriété intellectuelle et statut juridique du service d'aide à la contestation d'amende et de suspension de permis.",
 };
 
 export default function MentionsLegalesPage() {

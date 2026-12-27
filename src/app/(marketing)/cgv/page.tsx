@@ -4,6 +4,8 @@ import { PRIX_AMENDE, PRIX_CONTENTIEUX, PRIX_SUSPENSION, PRIX_OPTION_LRAR } from
 
 export const metadata: Metadata = {
   title: "Conditions générales de vente",
+  description:
+    "Conditions générales de vente de Recours Permis PV : tarifs, droit de rétractation, responsabilité et modalités de paiement du service de contestation d'amende et de suspension de permis.",
 };
 
 export default function CgvPage() {

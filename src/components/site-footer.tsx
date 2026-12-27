@@ -1,5 +1,12 @@
 import Link from "next/link";
 
+const recours = [
+  { href: "/contester-suspension-permis-prefet", label: "Suspension de permis (préfet)" },
+  { href: "/contester-amende-exces-vitesse-radar", label: "Excès de vitesse (radar)" },
+  { href: "/recours-lettre-48si-permis-invalide", label: "Lettre 48SI (permis invalidé)" },
+  { href: "/contester-amende-usurpation-plaque", label: "Usurpation de plaque" },
+];
+
 const legal = [
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -12,11 +19,20 @@ const legal = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-zinc-200 bg-zinc-50">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-zinc-500 md:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 py-8 text-sm text-zinc-500 md:flex-row md:items-start">
         <div className="flex flex-col items-center gap-1 md:items-start">
           <p>© {new Date().getFullYear()} Recours Permis PV. Tous droits réservés.</p>
         </div>
-        <nav className="flex flex-wrap items-center justify-center gap-6">
+        <nav className="flex flex-col items-center gap-1 md:items-start" aria-label="Nos recours">
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Nos recours</p>
+          {recours.map((item) => (
+            <Link key={item.href} href={item.href} className="hover:text-zinc-900">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <nav className="flex flex-col items-center gap-1 md:items-start" aria-label="Informations">
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Informations</p>
           {legal.map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-zinc-900">
               {item.label}

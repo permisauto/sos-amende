@@ -3,6 +3,8 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
+  description:
+    "Politique de confidentialité de Recours Permis PV : données collectées, finalités, hébergement et droits RGPD (accès, rectification, effacement, portabilité).",
 };
 
 export default function ConfidentialitePage() {

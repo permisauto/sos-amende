@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import { createDossier } from "../actions";
 import { compresserImage } from "@/lib/compress-image";
+import { lireAttribution } from "@/lib/attribution";
 
 /** Étapes affichées pendant le traitement, pour que le client comprenne l'attente. */
 const ETAPES_TRAITEMENT = [
@@ -139,6 +140,11 @@ export function UploadForm({
     <form action={formAction} className="flex flex-col gap-5" aria-busy={pending}>
       {panneauTraitement}
       <input type="hidden" name="signature" value={signature ?? ""} />
+      <input
+        type="hidden"
+        name="attribution"
+        value={JSON.stringify(lireAttribution() ?? {})}
+      />
       <div
         role="button"
         tabIndex={0}

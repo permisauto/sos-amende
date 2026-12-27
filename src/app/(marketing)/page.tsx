@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { DemoScan } from "@/components/demo-scan";
+import { JsonLd } from "@/components/json-ld";
+import {
+  ORGANIZATION_JSONLD,
+  WEBSITE_JSONLD,
+  SOFTWARE_APPLICATION_JSONLD,
+  FAQ_ACCUEIL_JSONLD,
+} from "@/lib/json-ld";
 import { PRIX_AMENDE, PRIX_SUSPENSION, PRIX_OPTION_LRAR } from "@/lib/tarifs";
 
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-6">
+      <JsonLd data={ORGANIZATION_JSONLD} />
+      <JsonLd data={WEBSITE_JSONLD} />
+      <JsonLd data={SOFTWARE_APPLICATION_JSONLD} />
+      <JsonLd data={FAQ_ACCUEIL_JSONLD} />
       <section className="grid items-center gap-12 py-24 lg:grid-cols-2">
         <div className="text-center lg:text-left">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -86,6 +97,14 @@ export default function HomePage() {
             >
               Contester une amende
             </Link>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-emerald-700">
+              <Link href="/contester-amende-exces-vitesse-radar" className="hover:underline">
+                Excès de vitesse
+              </Link>
+              <Link href="/contester-amende-usurpation-plaque" className="hover:underline">
+                Usurpation de plaque
+              </Link>
+            </div>
           </div>
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6">
             <p className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
@@ -116,6 +135,14 @@ export default function HomePage() {
           >
             Défendre mon permis
           </Link>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-emerald-700">
+            <Link href="/contester-suspension-permis-prefet" className="hover:underline">
+              Suspension par le préfet
+            </Link>
+            <Link href="/recours-lettre-48si-permis-invalide" className="hover:underline">
+              Lettre 48SI
+            </Link>
+          </div>
         </div>
       </section>
 
